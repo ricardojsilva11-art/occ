@@ -363,8 +363,9 @@ textarea{resize:vertical;min-height:72px;line-height:1.45}
 const ST=[{k:"M",n:"Manhã",h:["06:30","15:00"]},{k:"T",n:"Tarde",h:["14:45","23:15"]},{k:"N",n:"Noite",h:["23:00","07:00"]},{k:"F",n:"Folga"},{k:"V",n:"Férias"}];
 const SK=Object.fromEntries(ST.map(s=>[s.k,s]));
 const hoursOf=k=>SK[k]?.h?((cfg.hours&&cfg.hours[k])||SK[k].h).slice():null;
-const RDO=[{h:"SHIFT MANAGER",f:[["rwy","LPPT RWY in use","rwy"],["wx","WX/HLD"],["rgzfw","RGZFW"],["div","Diverted Flights"],["fuel","Fueled Aircraft"],["sys","System failures"],["smoth","Others"]]},{h:"ATC MANAGEMENT",f:[["rwy","LPPT RWY in use","rwy"],["fl","ATC FL Capping"],["atfcm","ATFCM Regulations"],["oth","Others"]]}];
+const RDO=[{h:"SHIFT MANAGER",f:[["rwy","LPPT RWY in use","rwy"],["wx","WX/HLD"],["rgzfw","RGZFW"],["div","Diverted Flights"],["fuel","Fueled Aircraft"],["sys","System failures"],["smoth","Others"]]},{h:"ATC MANAGEMENT",f:[["rwyatc","LPPT RWY in use","rwy"],["fl","ATC FL Capping"],["atfcm","ATFCM Regulations"],["oth","Others"]]}];
 const RWYS=["02","20"];
+const repV=(d,k)=>{const r=d.rep||{};return String((k==="rwyatc"&&r.rwyatc==null?r.rwy:r[k])||"").trim()};
 const TPL=[
 {id:"ini",g:"Turno",t:"Início de turno",c:"#f59e0b",ic:"sun",i:["Briefing com DM cessante","Log OCC lido","Pendentes identificados","Frota / AOG / MEL revistos","Spares e reservas de tripulação","Meteo e NOTAM revistos","ATFM / slots verificados","Curfews em risco identificados"]},
 {id:"rot",g:"Turno",t:"Rotina horária",c:"#0ea5e9",ic:"clock",i:["Atrasos / OTP","CTOT vs EOBT","Flight watch","Margens FTL","Log OCC atualizado"]},
@@ -704,7 +705,7 @@ function renderDay(){
   <div class="pane" id="pane">${tab==="rep"?repPane(d):tab==="cur"?cwPane(d):chkPane(d)}</div>`}
 let rcol={};try{rcol=JSON.parse(localStorage.getItem("occ-rc")||"{}")||{}}catch(_){}
 const saveRc=()=>{try{localStorage.setItem("occ-rc",JSON.stringify(rcol))}catch(_){}};
-function repPane(d){const val=k=>(d.rep?.[k]||"").trim();
+function repPane(d){const val=k=>repV(d,k);
   return `<div class="rtool"><span>Mostrar:</span><button class="pill" data-rall="open">Tudo aberto</button><button class="pill" data-rall="filled">Só com texto</button><button class="pill" data-rall="close">Tudo fechado</button></div>`+
   RDO.map((g,gi)=>{const sc=!!rcol["s"+gi],nf=g.f.filter(([k])=>val(k)).length;
     return `<div class="rsec${sc?" col":""}"><h3 data-rsec="${gi}" role="button" tabindex="0" aria-expanded="${!sc}"><span class="rch">›</span><span class="rtt">${g.h}</span><small class="rcnt">${nf}/${g.f.length}</small><button class="cp" data-cp="${gi}">⧉ Copiar</button></h3>
@@ -765,7 +766,7 @@ dp.addEventListener("click",async e=>{
   const del=e.target.closest("[data-del]");if(del){const [tid,iid]=del.dataset.del.split("|");
     if(iid.startsWith("b")){cfg.hideIt=cfg.hideIt||{};(cfg.hideIt[tid]=cfg.hideIt[tid]||[]).push(iid)}else cfg.extra[tid]=(cfg.extra[tid]||[]).filter(x=>x.id!==iid);saveCfg();renderDay();renderCal();return}
   const sd=e.target.closest("[data-sdel]");if(sd){const [tid,iid,sid]=sd.dataset.sdel.split("|");cfg.subs[tid][iid]=cfg.subs[tid][iid].filter(x=>x.id!==sid);saveCfg();renderDay();renderCal();return}
-  const rw=e.target.closest("[data-rwy]");if(rw){const [k,r]=rw.dataset.rwy.split("|");edit(sel,d=>{d.rep=d.rep||{};d.rep[k]=d.rep[k]===r?"":r});renderDay();renderCal();return}
+  const rw=e.target.closest("[data-rwy]");if(rw){const [k,r]=rw.dataset.rwy.split("|");edit(sel,d=>{d.rep=d.rep||{};d.rep[k]=repV(d,k)===r?"":r});renderDay();renderCal();return}
   const ra=e.target.closest("[data-rall]");if(ra){const m=ra.dataset.rall,d=getDay(sel);rcol={};RDO.forEach((g,gi)=>{if(m==="close")rcol["s"+gi]=1;g.f.forEach(([k])=>{if(m==="filled"&&!(d.rep?.[k]||"").trim())rcol[k]=1})});saveRc();renderDay();return}
   const rsx=e.target.closest("[data-rsec]");if(rsx&&!e.target.closest(".cp")){const k="s"+rsx.dataset.rsec;rcol[k]=rcol[k]?0:1;saveRc();renderDay();return}
   const rfx=e.target.closest("[data-rfld]");if(rfx){const k=rfx.dataset.rfld;rcol[k]=rcol[k]?0:1;saveRc();renderDay();if(!rcol[k])setTimeout(()=>{const t=document.getElementById("r-"+k);if(t){t.focus();t.selectionStart=t.value.length}},30);return}
@@ -797,7 +798,7 @@ function markSaved(){const s=$("#saved");if(s)s.textContent="Guardado "+new Date
 /* formato do relatório: "LPPT RWY in use: 02" numa linha; restantes campos com o título (a negrito) numa linha e o texto por baixo, linha em branco entre campos */
 function secRich(d,g,withHead){const P=[],H=[];
   if(withHead){P.push(g.h,"");H.push(`<p style="margin:0 0 11pt"><b>${esc(g.h)}</b></p>`)}
-  g.f.forEach(([k,l,ty])=>{const v=(d.rep?.[k]||"").trim()||"nil";
+  g.f.forEach(([k,l,ty])=>{const v=repV(d,k)||"nil";
     if(ty==="rwy"){P.push(`${l}: ${v}`,"");H.push(`<p style="margin:0 0 11pt"><b>${esc(l)}:</b> <span style="font-weight:normal;text-decoration:none;font-style:normal">${esc(v)}</span></p>`)}
     else{P.push(`${l}:`,v,"");H.push(`<p style="margin:0"><b>${esc(l)}:</b></p><p style="margin:0 0 11pt"><span style="font-weight:normal;text-decoration:none;font-style:normal">${esc(v).replace(/\n/g,"<br>")}</span></p>`)}});
   return {t:P.join("\n").replace(/\n+$/,""),h:H.join("")}}
@@ -1047,7 +1048,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="43";
+const APPV="44";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -1059,7 +1060,7 @@ async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){to
   y=40;doc.setTextColor(13,27,42);
   const page=h=>{if(y+h>282){doc.addPage();y=18}};
   RDO.forEach(g=>{page(18);doc.setFillColor(15,27,41);doc.roundedRect(M,y,CW,9,1.5,1.5,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text(g.h,M+4,y+6.2);y+=13;doc.setTextColor(13,27,42);
-    g.f.forEach(([k,l,ty])=>{const v0=(d.rep?.[k]||"").trim(),v=v0?(ty==="rwy"?"RWY "+v0:v0):"NIL";doc.setFontSize(10);doc.setFont("helvetica","normal");const lines=doc.splitTextToSize(v,CW-8);const bh=Math.max(12,lines.length*5+6);page(bh+9);
+    g.f.forEach(([k,l,ty])=>{const v0=repV(d,k),v=v0?(ty==="rwy"?"RWY "+v0:v0):"NIL";doc.setFontSize(10);doc.setFont("helvetica","normal");const lines=doc.splitTextToSize(v,CW-8);const bh=Math.max(12,lines.length*5+6);page(bh+9);
       doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(13,27,42);doc.text(l,M,y+4);y+=6;
       doc.setDrawColor(190,200,212);doc.setFillColor(247,249,251);doc.roundedRect(M,y,CW,bh,1.5,1.5,"FD");
       doc.setFont("helvetica","normal");doc.setTextColor(v==="NIL"?130:13,v==="NIL"?140:27,v==="NIL"?150:42);doc.text(lines,M+4,y+6);doc.setTextColor(13,27,42);y+=bh+5});y+=4});
