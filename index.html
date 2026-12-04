@@ -295,6 +295,8 @@ textarea{resize:vertical;min-height:72px;line-height:1.45}
 .rf-r.on{border-left-color:#A32D2D;background:color-mix(in srgb,#A32D2D 12%,var(--card2))}.rf-r .rf-d{grid-column:1/-1;font-size:12px;color:var(--mute)}.rf-r.on .rf-d{color:#e5534b;font-weight:600}
 .rf-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;background:var(--card2);border-radius:10px;padding:10px 12px;margin-top:6px}.rf-f b{font-size:18px}.rf-f small{flex-basis:100%;font-size:12px;color:var(--mute)}
 .rf-src{font-size:13px;color:var(--mute);line-height:1.6}.rf-src b{color:var(--ink)}
+.rf-w{display:grid;grid-template-columns:auto auto;gap:0 8px;align-items:baseline;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--c) 16%,var(--card));border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:var(--ink);text-align:left;min-height:44px}.rf-w span{font:500 12px 'IBM Plex Mono',monospace}.rf-w small{grid-column:1/-1;font-size:11px;font-weight:700;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+.rf-mt{background:var(--card2);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;word-break:break-word}.rf-mn{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .cw-reg{font:600 12px 'IBM Plex Mono',monospace;background:var(--card2);border-radius:6px;padding:2px 6px;margin-left:4px}
 .cw-ib{background:light-dark(#FBEAF0,#72243E);color:light-dark(#72243E,#FBEAF0)}
 .cw-xt{background:light-dark(#EEEDFE,#3C3489);color:light-dark(#3C3489,#EEEDFE)}
@@ -553,6 +555,8 @@ function cwRow(fl,c,SE){const ne=c.st[2]===4,nc=c.st[2]===7,id=fl.id,v=c.v,big=c
   <div class="cw-tags">${!c.air&&c.ain!=null?`<span class="cw-tag cw-ib">↩ ${esc((v.inbd??fl.inb)||"Inbound")} ETA ${cwF(c.ain)}${cwT(v.ain)!=null&&cwT(c.s.sta)!=null&&v.inbd==null&&cwT(v.ain)-cwT(c.s.sta)>0?" +"+(cwT(v.ain)-cwT(c.s.sta))+"′":""}</span>`:""}
   ${!c.air&&c.rot?`<span class="cw-tag" style="background:${c.rot[0]};color:#fff">${c.rot[1]}</span>`:""}
   ${v.hci?`<span class="cw-tag" style="background:#0F6E56;color:#fff">HIGH CI</span>`:""}
+  ${(()=>{const t=wxTag(fl.d);if(!t)return "";const ap=refAp(fl.d),r=refReg(v.reg),na=r&&ap&&refAl(r).some(e=>e.k==="d"&&e.i===ap.i&&refYm(sel)>=e.y),S=ap&&wxStat(ap.i);
+    return `<span class="cw-tag" style="background:${t[0]};color:#fff">${esc(t[1])}</span>`+(na&&S&&S.s[2]<=2?`<span class="cw-tag" style="background:#791F1F;color:#fff">LVP + NO AUTOLAND</span>`:"")})()}
   ${refWarn(v.reg,fl.d,c.eta!=null?c.eta:(c.std!=null&&cwT(c.s.ref)!=null?c.std+cwT(c.s.ref):null),sel).map(([cl,t])=>`<span class="cw-tag" style="background:${cl};color:#fff">${esc(t)}</span>`).join("")}
   ${c.req!=null?`<span class="cw-tag" style="background:#3C3489;color:#fff">✓ Ext requested until ${cwF(c.req)}</span>`:v.xr?`<span class="cw-tag" style="background:#A32D2D;color:#fff">Ext requested · time missing</span>`:c.ext!=null?`<span class="cw-tag cw-xt">Ext until ${cwF(c.ext)}</span>`:""}
   ${!c.air&&c.lat!=null?`<span class="cw-sm">Latest dep ${cwF(c.lat)}${c.latx!=null?" · with ext "+cwF(c.latx):""}</span>`:""}</div></div>
@@ -764,7 +768,7 @@ const refChip=(c,t,j)=>`<${j?`button data-refj="${esc(j)}"`:"span"} class="rf-c"
 function refPane(){const R=refD();
   return `<div class="rf"><div class="cw-seg rf-seg">${[["reg","Matrícula"],["ap","Aeroporto"]].map(([k,n])=>`<button data-refm="${k}" class="${refM===k?"on":""}">${n}</button>`).join("")}</div>
   <label class="rf-q"><span aria-hidden="true">⌕</span><input id="refq" value="${esc(refQ)}" autocapitalize="characters" autocomplete="off" placeholder="${refM==="reg"?"CS-TNM ou TNM":"LHR ou EGLL"}" aria-label="${refM==="reg"?"Matrícula":"Aeroporto"}"></label>
-  <div id="refr">${refRes()}</div>
+  <div id="wxc">${refQ.trim()?"":wxCard()}</div><div id="refr">${refRes()}</div>
   <div class="rf-src"><b>Fontes</b><br>SR degradation ${esc(R.sr.rev)}<br>Autoland/Rollout ${esc(R.al.rev)}<br>Extra fuel ${esc(R.fu.rev)}${cfg.ref?`<br><small>Atualizado ${esc(cfg.ref.at||"")}</small>`:""}
   <div class="bar" style="margin-top:10px"><label class="btn sec" style="cursor:pointer">📄 Atualizar com PDF<input type="file" id="refpf" accept="application/pdf,.pdf" hidden></label>${cfg.ref?`<button class="btn sec" data-refreset>Repor originais</button>`:""}</div>
   <p class="cw-note" style="margin:8px 0 0">O PDF do briefing package atualiza SR e extra fuel. Confirmar sempre com os documentos aprovados.</p></div></div>`}
@@ -790,6 +794,7 @@ function refRes(){const I=refIdx(),q=refQ.trim();
   const fr=(n,f)=>`<div class="rf-f"><span>${n}</span><b class="mono">${f?[f.x!==""?"+"+f.x+"′":"",f.h?"HLDDST "+f.h+"′":""].filter(Boolean).join(" · "):"—"}</b>${f&&f.rm?`<small>${esc(f.rm)}</small>`:""}</div>`;
   return `<div class="card rf-k"><div class="rf-t"><h3 class="mono">${esc(iata||ap.i)}</h3><span class="mono">${esc(ap.i)}</span><span style="margin-left:auto">${esc(ap.n)}</span></div>
     ${cf?`<div class="rf-g"><div><small>Curfew ❄ inverno</small><b class="mono">${esc(cf.W||"—")}</b>${cf.WX?`<small>ext ${esc(cf.WX)}</small>`:""}</div><div><small>Curfew ☀ verão</small><b class="mono">${esc(cf.S||"—")}</b>${cf.SX?`<small>ext ${esc(cf.SX)}</small>`:""}</div></div>`:`<p class="cw-note" style="margin:0">Sem curfew na tabela.</p>`}</div>
+    ${(wx.m[ap.i]===undefined&&setTimeout(()=>wxFetch(false,[ap.i]),0),"")}${wxAp(ap.i)}
     <div class="card rf-k"><div class="rf-t"><h3>Extra fuel</h3><span>${esc(refD().fu.rev)}</span></div>
     ${f1||f2?`${fr("A320 family",f1)}${f2?fr("A330",f2):`<div class="rf-f"><span>A330</span><b style="font-size:13px">${f1?"rota A320F → política A320F":"—"}</b></div>`}`:`<p class="cw-note" style="margin:0">Sem extra fuel definido.</p>`}</div>
     <div class="card rf-k"><div class="rf-t"><h3>Autoland / Rollout</h3><span>${esc(refD().al.rev)}</span></div>
@@ -815,9 +820,68 @@ function refParse(rows){const all=rows.map(r=>r.t).join("\n"),R=clone(refD()),re
     if(x===""&&!h)continue;const row=[m[1],m[2],x,h];if(rm)row.push(rm);fu[sec].push(row)}
   if(fu.A320.length>=5){const rv=/N143\s+REV(\d+)\s+(\d{2}-\d{2}-\d{4})/.exec(all);R.fu={rev:rv?`N143 REV${rv[1]} · ${rv[2]}`:"PDF "+new Date().toLocaleDateString("pt-PT"),A320:fu.A320,A330:fu.A330.length?fu.A330:R.fu.A330};res.fu=fu.A320.length+fu.A330.length}
   return {R,res}}
+/* ===== Meteo: METAR/TAF (Worker do TAF Monitor → aviationweather.gov) e mínimos CAT I / II / III ===== */
+const WX_URL="https://taf.ricardo-j-silva11.workers.dev/";
+/* RVR mínima por categoria, melhor pista (m). Valores Lido onde conhecidos; restantes padrão EASA a confirmar */
+const MIN_DEF={LPPT:{c1:550,c2:300,c3:75,src:"Lido 23/11/26"},LPPR:{c1:550,c2:300,c3:0,src:"Lido 23/11/26"},LPFR:{c1:750,c2:300,c3:0,src:"Lido 23/11/26"}};
+const MIN_STD={c1:550,c2:300,c3:75,src:"padrão EASA — confirmar no Lido"};
+let wx={m:{},t:{},at:0,err:"",busy:false};try{const o=JSON.parse(localStorage.getItem("occ-wx")||"null");if(o&&o.m)wx=Object.assign(wx,o,{busy:false})}catch(_){}
+const wxMin=ic=>Object.assign({},MIN_STD,MIN_DEF[ic]||{},(cfg.min||{})[ic]||{},{own:!!(cfg.min||{})[ic]||!!MIN_DEF[ic]});
+function wxList(){const I=refIdx(),s=new Set(["LPPT"]);
+  Object.keys(cwC().ap).forEach(a=>{const o=refAp(a);if(o)s.add(o.i)});
+  cwC().fl.forEach(f=>{const o=refAp(f.d);if(o)s.add(o.i)});
+  I.al.forEach(g=>g.d.forEach(e=>s.add(e.i)));Object.keys(cfg.min||{}).forEach(i=>s.add(i));return [...s].filter(i=>/^[A-Z]{4}$/.test(i)).sort()}
+async function wxFetch(force,extra){if(wx.busy)return;if(!force&&wx.errAt&&Date.now()-wx.errAt<60e3)return;const ids=[...new Set(wxList().concat(extra||[]))];
+  if(!force&&Date.now()-wx.at<5*60e3&&ids.every(i=>wx.m[i]!==undefined))return;
+  wx.busy=true;try{
+    const g=async q=>{const c=new AbortController(),to=setTimeout(()=>c.abort(),20000);try{const r=await fetch(WX_URL+"?"+q+"ids="+ids.join(","),{signal:c.signal,cache:"no-store"});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(to)}};
+    const [M,T]=await Promise.all([g("type=metar&"),g("")]);const m={},t={};ids.forEach(i=>{m[i]=null;t[i]=null});
+    (M||[]).forEach(x=>{if(x.icaoId&&x.rawOb&&(!m[x.icaoId]||x.obsTime>m[x.icaoId].o))m[x.icaoId]={r:x.rawOb,o:x.obsTime}});
+    (T||[]).forEach(x=>{if(x.icaoId&&x.rawTAF)t[x.icaoId]=x.rawTAF});
+    wx=Object.assign(wx,{m:Object.assign({},wx.m,m),t:Object.assign({},wx.t,t),at:Date.now(),err:""});try{localStorage.setItem("occ-wx",JSON.stringify({m:wx.m,t:wx.t,at:wx.at}))}catch(_){}}
+  catch(e){wx.err="Sem ligação à meteo";wx.errAt=Date.now()}finally{wx.busy=false}
+  if(tab==="ref"&&document.activeElement&&document.activeElement.id==="refq"){const r=$("#refr");if(r)r.innerHTML=refRes()}else if(tab==="ref"||tab==="cur")renderDay()}
+const smM=s=>{const m=/^(P|M)?(?:(\d+)\s)?(\d+)(?:\/(\d+))?SM$/.exec(s);if(!m)return null;let v=+m[3];if(m[4])v=(m[2]?+m[2]:0)+v/ +m[4];return Math.round(v*1609)};
+/* METAR: menor RVR (m) e visibilidade */
+function wxObs(raw){if(!raw)return null;const tk=raw.split(/\s+/);let vis=null,rvr=null,rv=[],cav=/\bCAVOK\b/.test(raw);
+  for(const x of tk){let m;
+    if(m=/^R(\d{2}[LRC]?)\/([PM])?(\d{4})(?:V([PM])?(\d{4}))?(?:FT)?[UDN]?$/.exec(x)){const v=+m[3]*(/FT$/.test(x)?0.3048:1);rv.push({rw:m[1],v:Math.round(v),m:m[2]==="M",p:m[2]==="P"});if(rvr==null||v<rvr)rvr=Math.round(v)}
+    else if(vis==null&&/^\d{4}$/.test(x)&&tk.indexOf(x)>1)vis=+x;else if(vis==null&&/SM$/.test(x))vis=smM(x)}
+  if(cav)vis=9999;return {vis,rvr,rv}}
+/* estado face aos mínimos: usa RVR; sem RVR usa a visibilidade como indicação */
+function wxStat(ic){const raw=wx.m[ic]?.r,o=wxObs(raw),M=wxMin(ic);if(!o)return null;const v=o.rvr??o.vis,src=o.rvr!=null?"RVR":"VIS";
+  if(v==null)return {o,M,v,src,s:["#5F5E5A","?",9]};
+  let s;if(v>=Math.max(M.c1,800))s=["#3B6D11","OK",4];else if(v>=M.c1)s=["#BA7517","CAT I",3];
+  else if(v>=M.c2)s=["#BA7517","CAT II/III",2];else if(M.c3&&v>=M.c3)s=["#A32D2D","< CAT II · só CAT III",1];else s=["#791F1F",M.c3?"< CAT III":"< CAT II · sem CAT III",0];
+  return {o,M,v,src,s}}
+/* TAF: pior visibilidade prevista e o grupo onde aparece */
+function wxTaf(raw){if(!raw)return null;const tk=raw.replace(/=$/,"").split(/\s+/);let g="BASE",best=null;
+  for(let i=0;i<tk.length;i++){const x=tk[i];
+    if(/^(BECMG|TEMPO|FM\d{6}|PROB\d{2})$/.test(x)){g=x;if(/^PROB/.test(x)&&tk[i+1]==="TEMPO"){g+=" TEMPO";i++}const p=tk[i+1];if(p&&/^\d{4}\/\d{4}$/.test(p)){g+=" "+p;i++}continue}
+    let v=null;if(/^\d{4}$/.test(x)&&i>3)v=+x;else if(/SM$/.test(x))v=smM(x);else if(x==="CAVOK")v=9999;
+    if(v!=null&&(best==null||v<best.v))best={v,g}}
+  return best}
+const wxV=v=>v==null?"—":v>=9999?"10km+":v+" m";
+function wxTag(dest){const o=refAp(dest);if(!o)return null;const S=wxStat(o.i);if(!S||S.s[2]>=3)return null;return [S.s[0],"WX "+S.src+" "+S.v+" · "+S.s[1]]}
+function wxCard(){const L=wxList().map(i=>({i,S:wxStat(i)})).sort((a,b)=>(a.S?a.S.s[2]:8)-(b.S?b.S.s[2]:8));
+  const age=wx.at?Math.round((Date.now()-wx.at)/60000):null;
+  return `<div class="card rf-k"><div class="rf-t"><h3>Meteo · mínimos CAT II / III</h3><span>${wx.busy?"a atualizar…":age!=null?"METAR há "+age+" min":""}${wx.err?" · "+esc(wx.err):""}</span><button class="pill" data-wxr style="margin-left:auto;height:34px;font-size:13px">↻</button></div>
+  <div class="rf-cs">${L.map(({i,S})=>{const ap=refIdx().ap[i]||{};return `<button class="rf-w" data-refj="ap|${esc(i)}" style="--c:${S?S.s[0]:"#5F5E5A"}"><b class="mono">${esc(ap.a||i)}</b><span>${S?(S.v==null?"—":S.src+" "+(S.v>=9999?"10km+":S.v)):"sem METAR"}</span><small>${S?esc(S.s[1]):""}</small></button>`}).join("")}</div>
+  <p class="cw-note" style="margin:8px 0 0">Compara a menor RVR do METAR (sem RVR, a visibilidade) com os mínimos da melhor pista. Indicativo — confirmar no Lido/ATIS.</p></div>`}
+function wxAp(ic){const S=wxStat(ic),M=wxMin(ic),T=wxTaf(wx.t[ic]),raw=wx.m[ic]?.r;
+  const mi=(k,l)=>`<label>${l}<input inputmode="numeric" data-wxm="${ic}|${k}" value="${M[k]||""}" placeholder="${k==="c3"?"sem":""}"></label>`;
+  return `<div class="card rf-k"><div class="rf-t"><h3>Meteo</h3>${S?`<span class="cw-pill" style="background:${S.s[0]};color:#fff;margin-left:auto">${esc(S.s[1])}</span>`:""}</div>
+  ${raw?`<div class="rf-mt mono">${esc(raw)}</div>`:`<p class="cw-note" style="margin:0">${wx.m[ic]===undefined?"A carregar…":"Sem METAR."}</p>`}
+  ${S&&S.o.rv.length?`<div class="rf-cs" style="margin-top:6px">${S.o.rv.map(r=>refChip(r.v<M.c2?"#A32D2D":r.v<M.c1?"#BA7517":"#3B6D11","RWY "+r.rw+" "+(r.m?"<":r.p?">":"")+r.v+" m")).join("")}</div>`:""}
+  ${T?`<div class="rf-f"><span>TAF · pior visibilidade</span><b class="mono">${wxV(T.v)}</b><small>${esc(T.g)}${T.v<M.c2?" · abaixo de CAT II":T.v<M.c1?" · abaixo de CAT I":""}</small></div>`:""}
+  ${wx.t[ic]?`<details style="margin-top:6px"><summary class="rf-h" style="cursor:pointer">TAF completo</summary><div class="rf-mt mono">${esc(wx.t[ic])}</div></details>`:""}
+  <div class="rf-h">Mínimos RVR (m) · melhor pista</div><div class="cw-eg rf-mn">${mi("c1","CAT I")}${mi("c2","CAT II")}${mi("c3","CAT III")}</div>
+  <p class="cw-note" style="margin:4px 0 0">${esc(M.src)}${(cfg.min||{})[ic]?` · <u data-wxmr="${ic}" style="cursor:pointer">repor</u>`:""}</p></div>`}
 function refClick(e){const g=s=>e.target.closest(s);let x;
   if(x=g("[data-refm]")){refM=x.dataset.refm;refQ="";renderDay();setTimeout(()=>$("#refq")?.focus(),30);return true}
   if(x=g("[data-refj]")){const [m,v]=x.dataset.refj.split("|");refM=m;refQ=m==="reg"?"CS-"+v:(refIdx().ap[v]?.a||v);renderDay();$("#pane")?.scrollIntoView({block:"start",behavior:"smooth"});return true}
+  if(g("[data-wxr]")){wxFetch(true);renderDay();return true}
+  if(x=g("[data-wxmr]")){if(cfg.min){delete cfg.min[x.dataset.wxmr];saveCfg()}renderDay();return true}
   if(g("[data-refreset]")){cfg.ref=null;saveCfg();renderDay();toast("Dados originais repostos");return true}
   return false}
 async function refFile(inp){const f=inp.files[0];if(!f)return;toast("A ler o PDF…");
@@ -826,6 +890,7 @@ async function refFile(inp){const f=inp.files[0];if(!f)return;toast("A ler o PDF
     toast([res.sr?"SR: "+res.sr+" matrículas":"",res.fu?"Extra fuel: "+res.fu+" aeroportos":"","autoland mantém "+R.al.rev].filter(Boolean).join(" · "))}
   catch(_){toast("Não foi possível ler o PDF")}}
 function renderDay(){
+  if(tab==="ref"||tab==="cur")setTimeout(()=>wxFetch(false),0);
   const d=getDay(sel),dt=fromKey(sel),s=SK[d.shift];
   const nC=allT().filter(t=>t.g==="Turno").reduce((a,t)=>a+doneOf(d,t),0),tC=allT().filter(t=>t.g==="Turno").reduce((a,t)=>a+pts(t).length,0);
   const title=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"});
@@ -909,7 +974,9 @@ dp.addEventListener("click",async e=>{
   const cp=e.target.closest("[data-cp]");if(cp)copyText(secText(getDay(sel),RDO[+cp.dataset.cp]),RDO[+cp.dataset.cp].h);
 });
 function togC(v){const [tid,iid]=v.split("|");edit(sel,d=>{d.checks=d.checks||{};const a=d.checks[tid]||[];d.checks[tid]=a.includes(iid)?a.filter(x=>x!==iid):a.concat(iid)});renderDay();renderCal();const n=document.querySelector(`[data-c="${v}"]`);n&&n.focus({preventScroll:true})}
-dp.addEventListener("change",e=>{if(tab==="cur"&&cwChange(e))return;if(e.target.id==="refpf"){refFile(e.target);return}const t=e.target,v=(t.value||"").trim();
+dp.addEventListener("change",e=>{if(tab==="cur"&&cwChange(e))return;if(e.target.id==="refpf"){refFile(e.target);return}
+  if(e.target.dataset.wxm){const [ic,k]=e.target.dataset.wxm.split("|"),v=e.target.value.trim(),n=v===""?0:parseInt(v,10);if(v!==""&&!(n>=0&&n<=5000)){toast("RVR em metros");renderDay();return}
+    cfg.min=cfg.min||{};const o=Object.assign({},wxMin(ic));delete o.own;o[k]=n;o.src="Ricardo · "+new Date().toLocaleDateString("pt-PT");cfg.min[ic]=o;saveCfg();renderDay();toast("Mínimos guardados");return}const t=e.target,v=(t.value||"").trim();
   if(t.dataset.ren){if(!v){renderDay();return}const [tid,iid]=t.dataset.ren.split("|");
     if(iid.startsWith("b")){cfg.ren=cfg.ren||{};(cfg.ren[tid]=cfg.ren[tid]||{})[iid]=v.slice(0,200)}else{const x=(cfg.extra[tid]||[]).find(x=>x.id===iid);if(x)x.t=v.slice(0,200)}saveCfg();toast("Item alterado")}
   if(t.dataset.sren){if(!v){renderDay();return}const [tid,iid,sid]=t.dataset.sren.split("|");const x=(((cfg.subs||{})[tid]||{})[iid]||[]).find(x=>x.id===sid);if(x){x.t=v.slice(0,200);saveCfg();toast("Ponto alterado")}}});
@@ -923,7 +990,7 @@ dp.addEventListener("submit",e=>{e.preventDefault();
   const f=e.target.closest("[data-add]");if(!f)return;const v=f.querySelector("input").value.trim();if(!v)return;
   const tid=f.dataset.add;(cfg.extra[tid]=cfg.extra[tid]||[]).push({id:"x"+Date.now().toString(36),t:v});saveCfg();renderDay();document.querySelector(`[data-add="${tid}"] input`)?.focus()});
 dp.addEventListener("input",e=>{const t=e.target;
-  if(t.id==="refq"){refQ=t.value;$("#refr").innerHTML=refRes();return}
+  if(t.id==="refq"){refQ=t.value;$("#refr").innerHTML=refRes();$("#wxc").innerHTML=refQ.trim()?"":wxCard();return}
   if(t.dataset.rep){fit(t);edit(sel,d=>{d.rep=d.rep||{};d.rep[t.dataset.rep]=t.value},700);renderCal();markSaved()}
 
   else if(t.id==="hs"||t.id==="he"){edit(sel,d=>{d[t.id==="hs"?"start":"end"]=t.value},700);const sub=$("#dsub");const d=getDay(sel);if(sub)sub.textContent=`${d.start}–${d.end}`}});
@@ -1181,7 +1248,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="47";
+const APPV="48";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
