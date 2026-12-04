@@ -798,7 +798,7 @@ function refRes(){const I=refIdx(),q=refQ.trim();
   if(!q){const L=[...new Set([...Object.keys(cwC().ap),...(refD().fu.A320||[]).map(r=>r[1])])].sort();return `<div class="card rf-k rf-sec" style="--sc:#4aa3ff"><div class="rf-t"><h3>Aeroportos</h3><span>toca para ver curfew, extra fuel, autoland e TAF</span></div><div class="rf-cs">${L.map(a=>refChip("#3d4b5c",a,"ap|"+a)).join("")}</div></div>`}
   if(!ap)return `<p class="cw-note">Escreve o código IATA (LHR) ou ICAO (EGLL).</p>`;
   const iata=ap.a,cf=iata&&cwC().ap[iata],f1=refFuel("A320",ap.i),f2=(refD().fu.A330||[]).some(r=>r[0]===ap.i)?refFuel("A330",ap.i):null,al=refAlAp(ap.i),y=refYm(sel);
-  const fr=(n,f)=>`<div class="rf-f"><span>${n}</span><b class="mono">${f?[f.x!==""?"+"+f.x+"′":"",f.h?"HLDDST "+f.h+"′":""].filter(Boolean).join(" · "):"—"}</b>${f&&f.rm?`<small>${esc(f.rm)}</small>`:""}</div>`;
+  const fr=(n,f)=>`<div class="rf-f"><span>${n}</span><b class="mono">${f?[f.x!==""?"+"+f.x+"′":"",f.h?"HLDDST "+f.h+"′":""].filter(Boolean).join(" · "):"—"}</b>${f&&f.rm?`<small style="color:#e5534b;font-weight:600">${esc(f.rm)}</small>`:""}</div>`;
   return `<div class="card rf-k rf-sec" style="--sc:#4aa3ff"><div class="rf-t"><h3 class="mono">${esc(iata||ap.i)}</h3><span class="mono">${esc(ap.i)}</span><span style="margin-left:auto">${esc(ap.n)}</span></div>
     ${cf?`<div class="rf-g"><div><small>Curfew ❄ inverno</small><b class="mono">${esc(cf.W||"—")}</b>${cf.WX?`<small>ext ${esc(cf.WX)}</small>`:""}</div><div><small>Curfew ☀ verão</small><b class="mono">${esc(cf.S||"—")}</b>${cf.SX?`<small>ext ${esc(cf.SX)}</small>`:""}</div></div>`:`<p class="cw-note" style="margin:0">Sem curfew na tabela.</p>`}</div>
     ${(wx.m[ap.i]===undefined&&setTimeout(()=>wxFetch(false,[ap.i]),0),"")}${wxAp(ap.i)}
@@ -1325,7 +1325,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="55";
+const APPV="56";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
