@@ -559,8 +559,6 @@ function cwRow(fl,c,SE){const ne=c.st[2]===4,nc=c.st[2]===7,id=fl.id,v=c.v,big=c
   <div class="cw-tags">${!c.air&&c.ain!=null?`<span class="cw-tag cw-ib">↩ ${esc((v.inbd??fl.inb)||"Inbound")} ETA ${cwF(c.ain)}${cwT(v.ain)!=null&&cwT(c.s.sta)!=null&&v.inbd==null&&cwT(v.ain)-cwT(c.s.sta)>0?" +"+(cwT(v.ain)-cwT(c.s.sta))+"′":""}</span>`:""}
   ${!c.air&&c.rot?`<span class="cw-tag" style="background:${c.rot[0]};color:#fff">${c.rot[1]}</span>`:""}
   ${v.hci?`<span class="cw-tag" style="background:#0F6E56;color:#fff">HIGH CI</span>`:""}
-  ${(()=>{const t=wxTag(fl.d,c.eta!=null?c.eta:(c.std!=null&&cwT(c.s.ref)!=null?c.std+cwT(c.s.ref):null));if(!t)return "";const ap=refAp(fl.d),r=refReg(v.reg),na=r&&ap&&refAl(r).some(e=>e.k==="d"&&e.i===ap.i&&refYm(sel)>=e.y),S=t[2];
-    return `<span class="cw-tag" style="background:${t[0]};color:#fff">${esc(t[1])}</span>`+(na&&S&&S.s[2]<=2?`<span class="cw-tag" style="background:#791F1F;color:#fff">LVP + NO AUTOLAND</span>`:"")})()}
   ${refWarn(v.reg,fl.d,c.eta!=null?c.eta:(c.std!=null&&cwT(c.s.ref)!=null?c.std+cwT(c.s.ref):null),sel).filter(([cl,t])=>!/^(EXTRA|HLDDST|SR |CS-T.* not in SR)/.test(t)&&!/ if STA /.test(t)).map(([cl,t])=>`<span class="cw-tag" style="background:${cl};color:#fff">${esc(t)}</span>`).join("")}
   ${c.req!=null?`<span class="cw-tag" style="background:#3C3489;color:#fff">✓ Ext requested until ${cwF(c.req)}</span>`:v.xr?`<span class="cw-tag" style="background:#A32D2D;color:#fff">Ext requested · time missing</span>`:c.ext!=null?`<span class="cw-tag cw-xt">Ext until ${cwF(c.ext)}</span>`:""}
   ${!c.air&&c.lat!=null?`<span class="cw-sm">Latest dep ${cwF(c.lat)}${c.latx!=null?" · with ext "+cwF(c.latx):""}</span>`:""}</div></div>
@@ -891,7 +889,7 @@ async function wxFetch(force,extra){if(wx.busy)return;if(!force&&wx.errAt&&Date.
     (T||[]).forEach(x=>{if(x.icaoId&&x.rawTAF)t[x.icaoId]=x.rawTAF});
     wx=Object.assign(wx,{m:Object.assign({},wx.m,m),t:Object.assign({},wx.t,t),at:Date.now(),err:""});try{localStorage.setItem("occ-wx",JSON.stringify({m:wx.m,t:wx.t,at:wx.at}))}catch(_){}}
   catch(e){wx.err="Sem ligação à meteo";wx.errAt=Date.now()}finally{wx.busy=false}
-  if(tab==="ref"&&document.activeElement&&document.activeElement.id==="refq"){const r=$("#refr");if(r)r.innerHTML=refRes()}else if(tab==="ref"||tab==="cur")renderDay()}
+  if(tab==="ref"&&document.activeElement&&document.activeElement.id==="refq"){const r=$("#refr");if(r)r.innerHTML=refRes()}else if(tab==="ref")renderDay()}
 const smM=s=>{const m=/^(P|M)?(?:(\d+)\s)?(\d+)(?:\/(\d+))?SM$/.exec(s);if(!m)return null;let v=+m[3];if(m[4])v=(m[2]?+m[2]:0)+v/ +m[4];return Math.round(v*1609)};
 /* METAR: menor RVR (m) e visibilidade */
 function wxObs(raw){if(!raw)return null;const tk=raw.split(/\s+/);let vis=null,rvr=null,rv=[],cav=/\bCAVOK\b/.test(raw);
@@ -1010,7 +1008,7 @@ async function refFile(inp){const f=inp.files[0];if(!f)return;toast("A ler o PDF
     toast([res.sr?"SR: "+res.sr+" matrículas":"",res.fu?"Extra fuel: "+res.fu+" aeroportos":"","autoland mantém "+R.al.rev].filter(Boolean).join(" · "))}
   catch(_){toast("Não foi possível ler o PDF")}}
 function renderDay(){
-  if(tab==="ref"||tab==="cur")setTimeout(()=>wxFetch(false),0);
+  if(tab==="ref")setTimeout(()=>wxFetch(false),0);
   const d=getDay(sel),dt=fromKey(sel),s=SK[d.shift];
   const nC=allT().filter(t=>t.g==="Turno").reduce((a,t)=>a+doneOf(d,t),0),tC=allT().filter(t=>t.g==="Turno").reduce((a,t)=>a+pts(t).length,0);
   const title=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"});
@@ -1369,7 +1367,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="60";
+const APPV="61";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
