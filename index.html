@@ -660,27 +660,71 @@ async function cwPdfText(file){await loadJs("vendor/pdf.min.js");const lib=windo
     for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=it.transform[5],x=it.transform[4];let r=rows.find(q=>Math.abs(q.y-y)<2.5);if(!r){r={y,parts:[]};rows.push(r)}r.parts.push({x,t:it.str.trim()})}
     rows.sort((a,b)=>b.y-a.y).forEach(r=>lines.push(r.parts.sort((a,b)=>a.x-b.x).map(q=>q.t).join("   ")))}
   return lines.join("\n")}
+/* Ops Gantt Export (PDF): uma linha por avião, barras com STD/STA programadas e ETD/ETA estimadas por baixo */
+async function cwPdfItems(file){await loadJs("vendor/pdf.min.js");const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.js";
+  const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise,P=[];
+  for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),H=pg.getViewport({scale:1}).height,tc=await pg.getTextContent(),it=[];
+    for(const x of tc.items){const t=(x.str||"").trim();if(!t)continue;let dx=0;t.split(/\s+/).forEach(w=>{it.push({x:x.transform[4]+dx,y:H-x.transform[5],t:w});dx+=w.length*(x.width/Math.max(1,t.length))+2})}
+    P.push(it)}
+  return P}
+const GT_NOT=new Set(["OIL","REC","WIC","PUR","SPR","AOG","CHK","RES","STB","SBY","MNT","AG1","CRW","ACM","TOW","DLY"]);
+function ganttParse(P){const isT=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s),mi=s=>+s.slice(0,2)*60+ +s.slice(3);
+  const h=P[0]||[],top=h.filter(w=>w.y<h.reduce((m,w)=>Math.min(m,w.y),1e9)+14);
+  const zeros=top.filter(w=>w.t==="0"&&w.x>20).sort((a,b)=>a.x-b.x),one=top.find(w=>w.t==="1"&&zeros[0]&&w.x>zeros[0].x);
+  if(!zeros.length||!one)return null;const x0=zeros[0].x,pph=zeros[1]?(zeros[1].x-x0)/24:one.x-x0;
+  const dm=top.map(w=>/^(\d{2})([A-Z][a-z]{2})(\d{2})$/.exec(w.t)&&{w,m:/^(\d{2})([A-Z][a-z]{2})(\d{2})$/.exec(w.t)}).filter(Boolean).sort((a,b)=>a.w.x-b.w.x)[0];
+  if(!dm)return null;const MM={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};const d0=Date.UTC(2000+ +dm.m[3],MM[dm.m[2]],+dm.m[1]);
+  const tx=x=>(x-x0)/pph*60;const bars=[];
+  P.forEach(it=>{const regs=it.filter(w=>w.x<20&&/^T[A-Z]{2}$/.test(w.t)).sort((a,b)=>a.y-b.y);
+    regs.forEach((r,ri)=>{const y0=r.y,y1=ri+1<regs.length?regs[ri+1].y:y0+14;const band=it.filter(w=>w.x>20&&w.y>y0-3&&w.y<Math.min(y1-3,y0+10));
+      const fy=band.filter(w=>/^TP\d{2,4}$/.test(w.t)).map(w=>w.y).sort((p,q)=>p-q);if(!fy.length)return;
+      const sy=fy[0],ey=(fy.find(v=>v>sy+2.5))??sy+5;const ln=(c)=>band.filter(w=>Math.abs(w.y-c)<1.3).sort((p,q)=>p.x-q.x);const S=ln(sy),E=ln(ey);
+      const mid=w=>w.t==="00:00"&&[24,48].some(h=>Math.abs(w.x-(x0+h*pph))<5);
+      const pick=L=>{const F=L.filter(w=>/^TP\d{2,4}$/.test(w.t)),T=L.filter(w=>isT(w.t)&&!mid(w)&&(()=>{const d=((tx(w.x)-mi(w.t))%1440+2160)%1440-720;return Math.abs(d)<90})()),o=F.map(f=>({f,a:null,b:null}));
+        const stx=L.filter(w=>/^[A-Z]{3}$/.test(w.t)).map(w=>w.x);
+        T.forEach(t=>{let best=null;o.forEach(b=>{const d=Math.abs(b.f.x-t.x),lo=Math.min(b.f.x,t.x),hi=Math.max(b.f.x,t.x);if(stx.some(x=>x>lo+1&&x<hi-1))return;if(!best||d<best.d)best={b,d}});if(!best)return;const side=t.x<best.b.f.x?"a":"b";
+          if(!best.b[side]||Math.abs(best.b[side].x-best.b.f.x)>best.d)best.b[side]=t});return o};
+      const ss=pick(S),ee=pick(E),st=E.filter(w=>/^[A-Z]{3}$/.test(w.t)&&!GT_NOT.has(w.t)&&!/^T[A-Z]{2}$/.test(w.t)||false).concat(S.filter(w=>/^[A-Z]{3}$/.test(w.t)&&!GT_NOT.has(w.t))).sort((a,b)=>a.x-b.x);
+      const row=ss.map(s=>{const e=ee.filter(x=>x.f.t===s.f.t).sort((a,b)=>Math.abs(a.f.x-s.f.x)-Math.abs(b.f.x-s.f.x))[0];
+        const at=(w)=>{if(!w)return null;const v=mi(w.t),t=tx(w.x);let k=Math.round((t-v)/1440);return k*1440+v};
+        const std=at(s.a),sta=at(s.b),etd=e?at(e.a):null,eta=e?at(e.b):null,xa=(s.a||s.f).x,xb=(s.b||s.f).x;
+        return {reg:"CS-"+r.t,fn:s.f.t.replace(/^TP0*/,""),std,sta,etd,eta,xa,xb}});
+      row.forEach((b,i)=>{const nx=row[i+1]?(row[i+1].a?row[i+1].xa:row[i+1].xa):1e9;b.arr=(st.find(w=>w.x>b.xb-2&&w.x<nx+2)||{}).t||null;b.prev=row[i-1]||null;bars.push(b)})})});
+  return {d0,bars}}
+const gHM=m=>m==null?null:cwF(((m%1440)+1440)%1440);
+function cwGantt(G){const C=cwC(),num=x=>String(x).replace(/\D/g,"").replace(/^0+/,""),dv=getDay(sel).cw||{};
+  const day=Math.round((Date.UTC(+sel.slice(0,4),+sel.slice(5,7)-1,+sel.slice(8,10))-G.d0)/864e5),inDay=m=>m!=null&&Math.floor(m/1440)===day;
+  const rows=[],add=[],seen=new Set();
+  G.bars.filter(b=>inDay(b.std??b.etd)).forEach(b=>{const f=C.fl.find(x=>num(x.cs)===b.fn);
+    if(f){if(seen.has(f.id))return;seen.add(f.id);const r={f,et:gHM(b.etd??b.std),ct:null,ts:null,ain:null,inb:null,reg:b.reg,src:"gantt"};
+      if(b.prev){const pn="TAP"+b.prev.fn,cur=(dv[f.id]?.inbd??f.inb)||"";r.ain=gHM(b.prev.eta??b.prev.sta);r.inb="TP"+b.prev.fn;if(num(pn)!==num(f.inb||""))r.inbd=pn;else if(dv[f.id]?.inbd!=null)r.inbd=f.inb||""}
+      rows.push(r)}
+    else if(b.arr&&C.ap[b.arr]&&!add.some(a=>a.cs==="TAP"+b.fn))add.push({cs:"TAP"+b.fn,d:b.arr,std:gHM(b.std??b.etd),etd:b.etd!=null&&b.etd!==b.std?gHM(b.etd):null,ct:null,reg:b.reg,inb:b.prev?"TAP"+b.prev.fn:"",ain:b.prev?gHM(b.prev.eta??b.prev.sta):null})});
+  return {rows,add,unk:[],gantt:true,n:G.bars.length}}
 function cwPaste(){mbox.innerHTML=`<div class="mtop"><h3 id="mt">Paste flight list</h3><button class="mclose" id="mx" aria-label="Close">✕</button></div>
   <p>Same as in the TAF: paste the list from the operations system (TP1234 LIS ORY 270850 270915E) or a list with STD STA ETD ETA, or load the PDF. Times UTC. CTOT/TSAT are read when labelled (CTOT 2010).</p>
-  <label class="drop" style="padding:14px;margin-bottom:8px">📄 Load PDF of the flight list<small>read only on this device</small><input type="file" id="cwpf" accept="application/pdf,.pdf"></label>
+  <label class="drop" style="padding:14px;margin-bottom:8px">📄 Load PDF — flight list or Ops Gantt Export<small>read only on this device</small><input type="file" id="cwpf" accept="application/pdf,.pdf"></label>
   <textarea id="cwpt" rows="7" style="width:100%;font-family:'IBM Plex Mono',monospace;font-size:13px" placeholder="TP442   LIS   ORY   271930   272005E&#10;TP1234  LIS  ZRH  06:15  09:00  06:40  09:25&#10;TP574 CTOT 1905"></textarea>
   <div class="bar" style="justify-content:flex-end"><button class="btn sec" data-close>Cancel</button><button class="btn" id="cwpread">Read</button></div><div id="cwpres"></div>`;
   (document.body.style.overflow="hidden",mod.classList.add("on"));setTimeout(()=>$("#cwpt").focus(),50);
-  $("#cwpf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{$("#cwpt").value=await cwPdfText(f);$("#cwpread").click()}catch(_){toast("Could not read the PDF")}};
-  $("#cwpread").onclick=()=>{const r=cwParse($("#cwpt").value);const cur=getDay(sel).cw||{};
-    const rows=r.rows.map(x=>{const o=cur[x.f.id]||{};const parts=[x.et&&"ETD "+x.et,x.ct&&"CTOT "+x.ct,x.ts&&"TSAT "+x.ts,x.ain&&"ETA "+(x.inb||"inb")+" "+x.ain,x.reg].filter(Boolean).join(" · ");
+  $("#cwpf").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("#cwpres").innerHTML=`<p class="note">Reading…</p>`;
+    try{const P=await cwPdfItems(f),G=ganttParse(P);if(G&&G.bars.length>5){show(cwGantt(G));return}
+      $("#cwpt").value=await cwPdfText(f);$("#cwpread").click()}catch(_){toast("Could not read the PDF");$("#cwpres").innerHTML=""}};
+  $("#cwpread").onclick=()=>show(cwParse($("#cwpt").value));
+  function show(r){const cur=getDay(sel).cw||{};
+    const rows=r.rows.map(x=>{const o=cur[x.f.id]||{};const parts=[x.et&&"ETD "+x.et,x.ct&&"CTOT "+x.ct,x.ts&&"TSAT "+x.ts,x.ain&&"ETA "+(x.inb||"inb")+" "+x.ain,x.reg,x.inbd&&!x.ain?"inbound "+x.inb+" (no ETA)":"",x.inbd&&x.ain?"inbound changed":""].filter(Boolean).join(" · ");
       return `<label class="pr"><input type="checkbox" data-cwpr="${x.f.id}" checked style="width:20px;height:20px;min-height:0"><span class="d"><b>${esc(x.f.cs)}</b> → ${esc(x.f.d)}</span><span class="mono">${esc(parts)}</span>${(o.etd||o.ct)?`<small style="color:var(--mute)">now ${esc(o.etd||"—")}/${esc(o.ct||"—")}</small>`:""}</label>`}).join("");
-    const adds=r.add.map((a,i)=>`<label class="pr"><input type="checkbox" data-cwpa="${i}" style="width:20px;height:20px;min-height:0"><span class="d"><b>${esc(a.cs)}</b> → ${esc(a.d)}</span><span class="mono">STD ${esc(a.std)}${a.etd?" · ETD "+esc(a.etd):""}</span><small style="color:var(--mute)">not in table</small></label>`).join("");
+    const adds=r.add.map((a,i)=>`<label class="pr"><input type="checkbox" data-cwpa="${i}" style="width:20px;height:20px;min-height:0"><span class="d"><b>${esc(a.cs)}</b> → ${esc(a.d)}</span><span class="mono">STD ${esc(a.std)}${a.etd?" · ETD "+esc(a.etd):""}${a.reg?" · "+esc(a.reg):""}</span><small style="color:var(--mute)">not in table</small></label>`).join("");
     $("#cwpres").innerHTML=(rows||adds)?`${rows?`<p style="margin:10px 0 4px;font-weight:600;color:var(--ink)">Flights in the table</p><div class="prev">${rows}</div>`:""}
       ${adds?`<p style="margin:10px 0 4px;font-weight:600;color:var(--ink)">Flights to curfew airports not in the table — tick to add</p><div class="prev">${adds}</div>`:""}
-      <p class="note" style="margin:6px 0 0">${r.unk.length} other flight(s) in the list ignored (not to curfew airports).</p>
+      <p class="note" style="margin:6px 0 0">${r.gantt?`Ops Gantt · ${fromKey(sel).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})} · registration, ETD and the aircraft's previous flight (inbound) read from the Gantt.`:`${r.unk.length} other flight(s) in the list ignored (not to curfew airports).`}</p>
       <div class="bar" style="justify-content:flex-end"><button class="btn" id="cwpapply">Apply</button></div>`
-      :`<p class="err">No flights for the curfew table found in the text.</p>`;
+      :`<p class="err">No flights for the curfew table found${r.gantt?" on this day in the Gantt":" in the text"}.</p>`;
     const ap=$("#cwpapply");if(ap)ap.onclick=()=>{let n=0;
       const picks=r.add.filter((a,i)=>document.querySelector(`[data-cwpa="${i}"]`)?.checked);const SE=cwSeason();
-      if(picks.length){const D=clone(cwC());delete D.sample;picks.forEach(a=>{const fl={id:"f"+num36(),cs:a.cs,d:a.d,inb:"",mtt:45,W:{std:"",sta:"",ref:""},S:{std:"",sta:"",ref:""}};fl[SE].std=a.std;D.fl.push(fl);a.id=fl.id});cfg.cw=D;saveCfg()}
-      edit(sel,d=>{d.cw=d.cw||{};r.rows.forEach(x=>{const cb=document.querySelector(`[data-cwpr="${x.f.id}"]`);if(!cb||!cb.checked)return;const v=Object.assign({},d.cw[x.f.id]);if(x.et)v.etd=x.et;if(x.ct)v.ct=x.ct;if(x.ts)v.ts=x.ts;if(x.ain)v.ain=x.ain;if(x.reg)v.reg=x.reg;d.cw[x.f.id]=v;n++});
-        picks.forEach(a=>{const v={};if(a.etd)v.etd=a.etd;if(a.ct)v.ct=a.ct;d.cw[a.id]=v;n++})});
+      if(picks.length){const D=clone(cwC());delete D.sample;picks.forEach(a=>{const fl={id:"f"+num36(),cs:a.cs,d:a.d,inb:a.inb||"",mtt:45,W:{std:"",sta:"",ref:""},S:{std:"",sta:"",ref:""}};fl[SE].std=a.std;D.fl.push(fl);a.id=fl.id});cfg.cw=D;saveCfg()}
+      edit(sel,d=>{d.cw=d.cw||{};r.rows.forEach(x=>{const cb=document.querySelector(`[data-cwpr="${x.f.id}"]`);if(!cb||!cb.checked)return;const v=Object.assign({},d.cw[x.f.id]);if(x.et)v.etd=x.et;if(x.ct)v.ct=x.ct;if(x.ts)v.ts=x.ts;if(x.inbd!==undefined){if(x.inbd===(x.f.inb||""))delete v.inbd;else v.inbd=x.inbd}if(x.ain)v.ain=x.ain;if(x.reg)v.reg=x.reg;d.cw[x.f.id]=v;n++});
+        picks.forEach(a=>{const v={};if(a.etd)v.etd=a.etd;if(a.ct)v.ct=a.ct;if(a.reg)v.reg=a.reg;if(a.ain)v.ain=a.ain;d.cw[a.id]=v;n++})});
       closeM();renderDay();toast(n+" flight(s) updated")}}}
 const num36=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function cwClick(e){const g=s=>e.target.closest(s);let x;
@@ -1325,7 +1369,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="56";
+const APPV="59";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
