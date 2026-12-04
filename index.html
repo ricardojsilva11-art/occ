@@ -555,7 +555,7 @@ function cwRow(fl,c,SE){const ne=c.st[2]===4,nc=c.st[2]===7,id=fl.id,v=c.v,big=c
   <div class="cw-tags">${!c.air&&c.ain!=null?`<span class="cw-tag cw-ib">↩ ${esc((v.inbd??fl.inb)||"Inbound")} ETA ${cwF(c.ain)}${cwT(v.ain)!=null&&cwT(c.s.sta)!=null&&v.inbd==null&&cwT(v.ain)-cwT(c.s.sta)>0?" +"+(cwT(v.ain)-cwT(c.s.sta))+"′":""}</span>`:""}
   ${!c.air&&c.rot?`<span class="cw-tag" style="background:${c.rot[0]};color:#fff">${c.rot[1]}</span>`:""}
   ${v.hci?`<span class="cw-tag" style="background:#0F6E56;color:#fff">HIGH CI</span>`:""}
-  ${(()=>{const t=wxTag(fl.d);if(!t)return "";const ap=refAp(fl.d),r=refReg(v.reg),na=r&&ap&&refAl(r).some(e=>e.k==="d"&&e.i===ap.i&&refYm(sel)>=e.y),S=ap&&wxStat(ap.i);
+  ${(()=>{const t=wxTag(fl.d,c.eta!=null?c.eta:(c.std!=null&&cwT(c.s.ref)!=null?c.std+cwT(c.s.ref):null));if(!t)return "";const ap=refAp(fl.d),r=refReg(v.reg),na=r&&ap&&refAl(r).some(e=>e.k==="d"&&e.i===ap.i&&refYm(sel)>=e.y),S=t[2];
     return `<span class="cw-tag" style="background:${t[0]};color:#fff">${esc(t[1])}</span>`+(na&&S&&S.s[2]<=2?`<span class="cw-tag" style="background:#791F1F;color:#fff">LVP + NO AUTOLAND</span>`:"")})()}
   ${refWarn(v.reg,fl.d,c.eta!=null?c.eta:(c.std!=null&&cwT(c.s.ref)!=null?c.std+cwT(c.s.ref):null),sel).map(([cl,t])=>`<span class="cw-tag" style="background:${cl};color:#fff">${esc(t)}</span>`).join("")}
   ${c.req!=null?`<span class="cw-tag" style="background:#3C3489;color:#fff">✓ Ext requested until ${cwF(c.req)}</span>`:v.xr?`<span class="cw-tag" style="background:#A32D2D;color:#fff">Ext requested · time missing</span>`:c.ext!=null?`<span class="cw-tag cw-xt">Ext until ${cwF(c.ext)}</span>`:""}
@@ -849,37 +849,53 @@ function wxObs(raw){if(!raw)return null;const tk=raw.split(/\s+/);let vis=null,r
     else if(vis==null&&/^\d{4}$/.test(x)&&tk.indexOf(x)>1)vis=+x;else if(vis==null&&/SM$/.test(x))vis=smM(x)}
   if(cav)vis=9999;return {vis,rvr,rv}}
 /* estado face aos mínimos: usa RVR; sem RVR usa a visibilidade como indicação */
-function wxStat(ic){const raw=wx.m[ic]?.r,o=wxObs(raw),M=wxMin(ic);if(!o)return null;const v=o.rvr??o.vis,src=o.rvr!=null?"RVR":"VIS";
-  if(v==null)return {o,M,v,src,s:["#5F5E5A","?",9]};
-  let s;if(v>=Math.max(M.c1,800))s=["#3B6D11","OK",4];else if(v>=M.c1)s=["#BA7517","CAT I",3];
-  else if(v>=M.c2)s=["#BA7517","CAT II/III",2];else if(M.c3&&v>=M.c3)s=["#A32D2D","< CAT II · só CAT III",1];else s=["#791F1F",M.c3?"< CAT III":"< CAT II · sem CAT III",0];
-  return {o,M,v,src,s}}
-/* TAF: pior visibilidade prevista e o grupo onde aparece */
-function wxTaf(raw){if(!raw)return null;const tk=raw.replace(/=$/,"").split(/\s+/);let g="BASE",best=null;
-  for(let i=0;i<tk.length;i++){const x=tk[i];
-    if(/^(BECMG|TEMPO|FM\d{6}|PROB\d{2})$/.test(x)){g=x;if(/^PROB/.test(x)&&tk[i+1]==="TEMPO"){g+=" TEMPO";i++}const p=tk[i+1];if(p&&/^\d{4}\/\d{4}$/.test(p)){g+=" "+p;i++}continue}
-    let v=null;if(/^\d{4}$/.test(x)&&i>3)v=+x;else if(/SM$/.test(x))v=smM(x);else if(x==="CAVOK")v=9999;
-    if(v!=null&&(best==null||v<best.v))best={v,g}}
-  return best}
+const wxEv=(v,M)=>v==null?["#5F5E5A","?",9]:v>=Math.max(M.c1,800)?["#3B6D11","OK",4]:v>=M.c1?["#BA7517","CAT I",3]:v>=M.c2?["#BA7517","CAT II/III",2]:M.c3&&v>=M.c3?["#A32D2D","< CAT II · só CAT III",1]:["#791F1F",M.c3?"< CAT III":"< CAT II · sem CAT III",0];
+let wxH=+(localStorage.getItem("occ-wxh")||12)||12;
+/* hora DDHH do TAF → ms UTC, no mês mais próximo de agora */
+function wxDT(dd,hh,mm){const n=new Date();let best=null;for(const d of[-1,0,1]){const t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+d,+dd,+hh,+(mm||0));if(best==null||Math.abs(t-n)<Math.abs(best-n))best=t}return best}
+/* TAF em segmentos de visibilidade predominante (base, FM, BECMG) e temporários (TEMPO, PROB) */
+function wxSegs(raw){if(!raw)return null;const tk=raw.replace(/=$/,"").split(/\s+/);let i=0,vs=null,ve=null;
+  for(;i<tk.length;i++){const m=/^(\d{2})(\d{2})\/(\d{2})(\d{2})$/.exec(tk[i]);if(m){vs=wxDT(m[1],m[2]);ve=wxDT(m[3],m[4]);if(ve<=vs)ve+=864e5*30;i++;break}}
+  if(vs==null)return null;const G=[{k:"BASE",a:vs,b:ve,v:null,lb:"BASE"}];
+  for(;i<tk.length;i++){const x=tk[i];let m;
+    if(m=/^FM(\d{2})(\d{2})(\d{2})$/.exec(x)){const t=wxDT(m[1],m[2],m[3]);G.push({k:"FM",a:t,b:ve,v:null,lb:x});continue}
+    if(/^(BECMG|TEMPO|PROB\d{2})$/.test(x)){let k=x,lb=x;if(/^PROB/.test(x)&&tk[i+1]==="TEMPO"){lb+=" TEMPO";i++}
+      const p=/^(\d{2})(\d{2})\/(\d{2})(\d{2})$/.exec(tk[i+1]||"");let a=vs,b=ve;if(p){a=wxDT(p[1],p[2]);b=wxDT(p[3],p[4]);if(b<=a)b+=864e5;lb+=" "+tk[i+1];i++}
+      G.push({k:k==="BECMG"?"BECMG":"TEMPO",a,b,v:null,lb});continue}
+    let v=null;if(/^\d{4}$/.test(x))v=+x;else if(/SM$/.test(x))v=smM(x);else if(x==="CAVOK")v=9999;
+    const g=G[G.length-1];if(v!=null&&g.v==null)g.v=v}
+  const segs=[],tmp=[];let cur={a:vs,v:G[0].v,lb:"BASE"};
+  G.slice(1).forEach(g=>{if(g.k==="FM"){segs.push({a:cur.a,b:g.a,v:cur.v,lb:cur.lb});cur={a:g.a,v:g.v??cur.v,lb:g.lb}}
+    else if(g.k==="BECMG"){if(g.v==null)return;segs.push({a:cur.a,b:g.a,v:cur.v,lb:cur.lb});segs.push({a:g.a,b:g.b,v:Math.min(cur.v??9999,g.v),lb:g.lb});cur={a:g.b,v:g.v,lb:g.lb}}
+    else if(g.v!=null)tmp.push({a:g.a,b:g.b,v:g.v,lb:g.lb})});
+  segs.push({a:cur.a,b:ve,v:cur.v,lb:cur.lb});return {vs,ve,s:segs.concat(tmp).filter(x=>x.v!=null&&x.b>x.a)}}
+/* pior visibilidade do TAF entre t0 e t1 (ms) */
+function wxTafW(raw,t0,t1){const S=wxSegs(raw);if(!S)return null;let best=null;S.s.forEach(x=>{if(x.a<t1&&x.b>t0&&(best==null||x.v<best.v))best=x});return best?Object.assign({vs:S.vs,ve:S.ve},best):(t0>=S.ve?{out:true}:null)}
+const wxHM=t=>{const d=new Date(t);return p2(d.getUTCDate())+" "+p2(d.getUTCHours())+"Z"};
+function wxStat(ic,t0,t1){const M=wxMin(ic);if(t0==null){t0=Date.now();t1=t0+wxH*36e5}const T=wxTafW(wx.t[ic],t0,t1);if(!T||T.out)return T&&T.out?{M,out:true,s:["#5F5E5A","fora do TAF",8]}:null;
+  return {M,v:T.v,T,src:"TAF",s:wxEv(T.v,M)}}
 const wxV=v=>v==null?"—":v>=9999?"10km+":v+" m";
-function wxTag(dest){const o=refAp(dest);if(!o)return null;const S=wxStat(o.i);if(!S||S.s[2]>=3)return null;return [S.s[0],"WX "+S.src+" "+S.v+" · "+S.s[1]]}
+/* voo: TAF do destino entre ETA−1h e ETA+1h */
+function wxTag(dest,eta){const o=refAp(dest);if(!o||eta==null)return null;const t=Date.UTC(+sel.slice(0,4),+sel.slice(5,7)-1,+sel.slice(8,10))+eta*6e4;
+  const S=wxStat(o.i,t-36e5,t+36e5);if(!S||S.out||S.s[2]>=3)return null;return [S.s[0],"TAF "+S.v+" m · "+S.s[1]+" ("+S.T.lb+")",S]}
 function wxCard(){const L=wxList().map(i=>({i,S:wxStat(i)})).sort((a,b)=>(a.S?a.S.s[2]:8)-(b.S?b.S.s[2]:8));
   const age=wx.at?Math.round((Date.now()-wx.at)/60000):null;
-  return `<div class="card rf-k"><div class="rf-t"><h3>Meteo · mínimos CAT II / III</h3><span>${wx.busy?"a atualizar…":age!=null?"METAR há "+age+" min":""}${wx.err?" · "+esc(wx.err):""}</span><button class="pill" data-wxr style="margin-left:auto;height:34px;font-size:13px">↻</button></div>
-  <div class="rf-cs">${L.map(({i,S})=>{const ap=refIdx().ap[i]||{};return `<button class="rf-w" data-refj="ap|${esc(i)}" style="--c:${S?S.s[0]:"#5F5E5A"}"><b class="mono">${esc(ap.a||i)}</b><span>${S?(S.v==null?"—":S.src+" "+(S.v>=9999?"10km+":S.v)):"sem METAR"}</span><small>${S?esc(S.s[1]):""}</small></button>`}).join("")}</div>
-  <p class="cw-note" style="margin:8px 0 0">Compara a menor RVR do METAR (sem RVR, a visibilidade) com os mínimos da melhor pista. Indicativo — confirmar no Lido/ATIS.</p></div>`}
-function wxAp(ic){const S=wxStat(ic),M=wxMin(ic),T=wxTaf(wx.t[ic]),raw=wx.m[ic]?.r;
+  return `<div class="card rf-k"><div class="rf-t"><h3>Meteo TAF · mínimos CAT II / III</h3><span>${wx.busy?"a atualizar…":age!=null?"há "+age+" min":""}${wx.err?" · "+esc(wx.err):""}</span>
+  <span class="cw-seg" style="margin-left:auto">${[6,12,24].map(h=>`<button data-wxh="${h}" class="${wxH===h?"on":""}" style="height:34px;padding:0 10px">${h}h</button>`).join("")}</span><button class="pill" data-wxr style="height:34px;font-size:13px" aria-label="Atualizar">↻</button></div>
+  <div class="rf-cs">${L.map(({i,S})=>{const ap=refIdx().ap[i]||{};return `<button class="rf-w" data-refj="ap|${esc(i)}" style="--c:${S?S.s[0]:"#5F5E5A"}"><b class="mono">${esc(ap.a||i)}</b><span>${S&&!S.out?wxV(S.v):wx.t[i]===undefined?"…":S&&S.out?"TAF expirado":"sem TAF"}</span><small>${S&&!S.out?esc(S.s[1])+(S.s[2]<4&&S.T.lb!=="BASE"?" · "+esc(S.T.lb.split(" ")[0]):""):""}</small></button>`}).join("")}</div>
+  <p class="cw-note" style="margin:8px 0 0">Pior visibilidade prevista no TAF (incl. TEMPO/PROB) nas próximas ${wxH}h, comparada com os mínimos de RVR da melhor pista. Nos voos: TAF do destino entre ETA−1h e ETA+1h. Indicativo — confirmar no Lido.</p></div>`}
+function wxAp(ic){const S=wxStat(ic),M=wxMin(ic),raw=wx.m[ic]?.r,G=wxSegs(wx.t[ic]),now=Date.now();
   const mi=(k,l)=>`<label>${l}<input inputmode="numeric" data-wxm="${ic}|${k}" value="${M[k]||""}" placeholder="${k==="c3"?"sem":""}"></label>`;
-  return `<div class="card rf-k"><div class="rf-t"><h3>Meteo</h3>${S?`<span class="cw-pill" style="background:${S.s[0]};color:#fff;margin-left:auto">${esc(S.s[1])}</span>`:""}</div>
-  ${raw?`<div class="rf-mt mono">${esc(raw)}</div>`:`<p class="cw-note" style="margin:0">${wx.m[ic]===undefined?"A carregar…":"Sem METAR."}</p>`}
-  ${S&&S.o.rv.length?`<div class="rf-cs" style="margin-top:6px">${S.o.rv.map(r=>refChip(r.v<M.c2?"#A32D2D":r.v<M.c1?"#BA7517":"#3B6D11","RWY "+r.rw+" "+(r.m?"<":r.p?">":"")+r.v+" m")).join("")}</div>`:""}
-  ${T?`<div class="rf-f"><span>TAF · pior visibilidade</span><b class="mono">${wxV(T.v)}</b><small>${esc(T.g)}${T.v<M.c2?" · abaixo de CAT II":T.v<M.c1?" · abaixo de CAT I":""}</small></div>`:""}
-  ${wx.t[ic]?`<details style="margin-top:6px"><summary class="rf-h" style="cursor:pointer">TAF completo</summary><div class="rf-mt mono">${esc(wx.t[ic])}</div></details>`:""}
+  const rows=G?G.s.filter(x=>x.b>now).sort((a,b)=>a.a-b.a).map(x=>{const s=wxEv(x.v,M);return `<div class="rf-f" style="border-left:4px solid ${s[0]}"><span class="mono" style="font-size:13px">${esc(x.lb)}</span><b class="mono">${wxV(x.v)}</b><small>${wxHM(Math.max(x.a,now))} → ${wxHM(x.b)} · ${esc(s[1])}</small></div>`}).join(""):"";
+  return `<div class="card rf-k"><div class="rf-t"><h3>Meteo TAF</h3>${S&&!S.out?`<span class="cw-pill" style="background:${S.s[0]};color:#fff;margin-left:auto">${esc(S.s[1])} · ${wxH}h</span>`:""}</div>
+  ${wx.t[ic]?`<div class="rf-mt mono">${esc(wx.t[ic])}</div>${rows}`:`<p class="cw-note" style="margin:0">${wx.t[ic]===undefined?"A carregar…":"Sem TAF."}</p>`}
+  ${raw?`<details style="margin-top:6px"><summary class="rf-h" style="cursor:pointer">METAR atual</summary><div class="rf-mt mono">${esc(raw)}</div></details>`:""}
   <div class="rf-h">Mínimos RVR (m) · melhor pista</div><div class="cw-eg rf-mn">${mi("c1","CAT I")}${mi("c2","CAT II")}${mi("c3","CAT III")}</div>
-  <p class="cw-note" style="margin:4px 0 0">${esc(M.src)}${(cfg.min||{})[ic]?` · <u data-wxmr="${ic}" style="cursor:pointer">repor</u>`:""}</p></div>`}
+  <p class="cw-note" style="margin:4px 0 0">${esc(M.src)}${(cfg.min||{})[ic]?` · <u data-wxmr="${ic}" style="cursor:pointer">repor</u>`:""}. O TAF dá visibilidade, não RVR.</p></div>`}
 function refClick(e){const g=s=>e.target.closest(s);let x;
   if(x=g("[data-refm]")){refM=x.dataset.refm;refQ="";renderDay();setTimeout(()=>$("#refq")?.focus(),30);return true}
   if(x=g("[data-refj]")){const [m,v]=x.dataset.refj.split("|");refM=m;refQ=m==="reg"?"CS-"+v:(refIdx().ap[v]?.a||v);renderDay();$("#pane")?.scrollIntoView({block:"start",behavior:"smooth"});return true}
+  if(x=g("[data-wxh]")){wxH=+x.dataset.wxh;try{localStorage.setItem("occ-wxh",wxH)}catch(_){}renderDay();return true}
   if(g("[data-wxr]")){wxFetch(true);renderDay();return true}
   if(x=g("[data-wxmr]")){if(cfg.min){delete cfg.min[x.dataset.wxmr];saveCfg()}renderDay();return true}
   if(g("[data-refreset]")){cfg.ref=null;saveCfg();renderDay();toast("Dados originais repostos");return true}
@@ -1248,7 +1264,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="48";
+const APPV="49";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
