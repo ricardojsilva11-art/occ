@@ -774,7 +774,7 @@ function refPane(){const R=refD();
   <label class="rf-q"><span aria-hidden="true">⌕</span><input id="refq" value="${esc(refQ)}" autocapitalize="characters" autocomplete="off" placeholder="${refM==="reg"?"CS-TNM ou TNM":"LHR ou EGLL"}" aria-label="${refM==="reg"?"Matrícula":"Aeroporto"}"></label>
   <div id="wxc">${refQ.trim()?"":wxCard()}</div><div id="refr">${refRes()}</div>
   ${refQ.trim()?"":fCard()}
-  <div class="rf-src"><b>Fontes</b><br>SR degradation ${esc(R.sr.rev)}<br>Autoland/Rollout ${esc(R.al.rev)}<br>Extra fuel ${esc(R.fu.rev)}${cfg.ref?`<br><small>Atualizado ${esc(cfg.ref.at||"")}</small>`:""}
+  <div class="rf-src"><b>Fontes</b><br>SR degradation ${esc(R.sr.rev)}<br>Autoland/Rollout ${esc(R.al.rev)}<br>Fuel policy - extra fuel ${esc(R.fu.rev)}${cfg.ref?`<br><small>Atualizado ${esc(cfg.ref.at||"")}</small>`:""}
   <div class="bar" style="margin-top:10px"><label class="btn sec" style="cursor:pointer">📄 Atualizar com PDF<input type="file" id="refpf" accept="application/pdf,.pdf" hidden></label>${cfg.ref?`<button class="btn sec" data-refreset>Repor originais</button>`:""}</div>
   <p class="cw-note" style="margin:8px 0 0">O PDF do briefing package atualiza SR e extra fuel. Confirmar sempre com os documentos aprovados.</p></div></div>`}
 function refRes(){const I=refIdx(),q=refQ.trim();
@@ -802,7 +802,7 @@ function refRes(){const I=refIdx(),q=refQ.trim();
   return `<div class="card rf-k rf-sec" style="--sc:#4aa3ff"><div class="rf-t"><h3 class="mono">${esc(iata||ap.i)}</h3><span class="mono">${esc(ap.i)}</span><span style="margin-left:auto">${esc(ap.n)}</span></div>
     ${cf?`<div class="rf-g"><div><small>Curfew ❄ inverno</small><b class="mono">${esc(cf.W||"—")}</b>${cf.WX?`<small>ext ${esc(cf.WX)}</small>`:""}</div><div><small>Curfew ☀ verão</small><b class="mono">${esc(cf.S||"—")}</b>${cf.SX?`<small>ext ${esc(cf.SX)}</small>`:""}</div></div>`:`<p class="cw-note" style="margin:0">Sem curfew na tabela.</p>`}</div>
     ${(wx.m[ap.i]===undefined&&setTimeout(()=>wxFetch(false,[ap.i]),0),"")}${wxAp(ap.i)}
-    <div class="card rf-k rf-sec" style="--sc:#0F9E76"><div class="rf-t"><h3>Extra fuel</h3><span>${esc(refD().fu.rev)}</span></div>
+    <div class="card rf-k rf-sec" style="--sc:#0F9E76"><div class="rf-t"><h3>FUEL POLICY - EXTRA FUEL</h3><span>${esc(refD().fu.rev)}</span></div>
     ${f1||f2?`${fr("A320 family",f1)}${f2?fr("A330",f2):`<div class="rf-f"><span>A330</span><b style="font-size:13px">${f1?"rota A320F → política A320F":"—"}</b></div>`}`:`<p class="cw-note" style="margin:0">Sem extra fuel definido.</p>`}</div>
     <div class="card rf-k rf-sec" style="--sc:#A32D2D"><div class="rf-t"><h3>Autoland / Rollout</h3><span>${esc(refD().al.rev)}</span></div>
     ${al.length?al.map(e=>{const on=y>=e.y;return `<div class="rf-r${on?" on":""}"><b>${e.k==="d"?"Destino":"Alternante"}</b><span class="mono">${e.r.map(r=>"CS-"+r).join(" ")}</span><span class="rf-d">${on?"proibido desde "+refMes(e.y):"a partir de 01 "+refMes(e.y)}</span></div>`}).join(""):`<p class="cw-note" style="margin:0">Sem restrições neste aeroporto.</p>`}</div>`}
@@ -973,7 +973,7 @@ function renderDay(){
   $("#dp").innerHTML=`<div class="dh"><h2>${esc(title.charAt(0).toUpperCase()+title.slice(1))}<small>${sel===todayK?"Hoje · ":""}${s?esc(s.n)+(d.code?" "+esc(d.code):"")+(d.start?` · <span class="mono" id="dsub">${esc(d.start)}–${esc(d.end)}</span>`:""):"Sem turno marcado"}</small></h2>
     ${showEd?`<div class="seg">${ST.map(x=>`<button class="sb${d.shift===x.k?" on":""}" data-s="${x.k}" style="--c:var(--${x.k})"><i></i>${x.n}</button>`).join("")}</div>`:""}
     ${showEd&&s&&s.h?`<div class="hrs">Horário <input type="time" id="hs" value="${esc(d.start)}" aria-label="Início"> até <input type="time" id="he" value="${esc(d.end)}" aria-label="Fim"></div>`:""}</div>
-  <div class="tabs" role="tablist"><button class="tab" role="tab" data-t="rep" aria-selected="${tab==="rep"}">RDO</button><button class="tab" role="tab" data-t="chk" aria-selected="${tab==="chk"}">Checklists<span>${nC}/${tC}</span></button><button class="tab" role="tab" data-t="cur" aria-selected="${tab==="cur"}">Curfews${(()=>{const b=cwBadge(d);return b?`<span style="background:#A32D2D;color:#fff">${b}</span>`:""})()}</button><button class="tab" role="tab" data-t="ref" aria-selected="${tab==="ref"}">Ref</button></div>
+  <div class="tabs" role="tablist"><button class="tab" role="tab" data-t="rep" aria-selected="${tab==="rep"}">RDO</button><button class="tab" role="tab" data-t="chk" aria-selected="${tab==="chk"}">Checklists<span>${nC}/${tC}</span></button><button class="tab" role="tab" data-t="cur" aria-selected="${tab==="cur"}">Curfews${(()=>{const b=cwBadge(d);return b?`<span style="background:#A32D2D;color:#fff">${b}</span>`:""})()}</button><button class="tab" role="tab" data-t="ref" aria-selected="${tab==="ref"}">Aircraft</button></div>
   <div class="pane" id="pane">${tab==="rep"?repPane(d):tab==="cur"?cwPane(d):tab==="ref"?refPane():chkPane(d)}</div>`}
 let rcol={};try{rcol=JSON.parse(localStorage.getItem("occ-rc")||"{}")||{}}catch(_){}
 const saveRc=()=>{try{localStorage.setItem("occ-rc",JSON.stringify(rcol))}catch(_){}};
@@ -1325,7 +1325,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="54";
+const APPV="55";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
