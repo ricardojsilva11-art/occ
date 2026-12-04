@@ -289,8 +289,9 @@ textarea{resize:vertical;min-height:72px;line-height:1.45}
 .rf-q input{flex:1;border:0!important;background:transparent!important;box-shadow:none!important;font:600 20px 'IBM Plex Mono',monospace;color:var(--ink);letter-spacing:.04em;min-height:48px;padding:0!important;outline:none}
 .rf-k{padding:14px}.rf-t{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}.rf-t h3{margin:0;font-size:18px}.rf-t>span{font-size:12px;color:var(--mute)}
 .rf-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rf-g>div{background:var(--card2);border-radius:12px;padding:10px;display:flex;flex-direction:column}.rf-g small{font-size:12px;color:var(--mute)}.rf-g b{font-size:24px;font-weight:600}
-.rf-h{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;margin:10px 0 6px}.rf-cs{display:flex;flex-wrap:wrap;gap:6px}
-.rf-c{display:inline-block;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--ink);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);font:600 13px 'IBM Plex Mono',monospace;min-height:34px}
+.rf-h{font-size:15px;font-weight:700;color:var(--ink);margin:12px 0 8px;display:flex;align-items:center;gap:8px}.rf-h span{font-size:12px;font-weight:600;color:var(--mute);background:var(--card2);border-radius:999px;padding:1px 8px}.rf-cs{display:flex;flex-wrap:wrap;gap:8px}
+.rf-sec{border-top:4px solid var(--sc)}.rf-sec .rf-t h3{font-size:19px}.rf-fl{padding:4px 0 12px;border-bottom:1px solid var(--line)}.rf-fl:last-child{border-bottom:0;padding-bottom:0}.rf-lg{margin:0 0 4px;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rf-lg .rf-c{min-height:28px;padding:3px 8px}
+.rf-c{display:inline-flex;align-items:center;padding:8px 14px;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,var(--card));color:var(--ink);border:1.5px solid color-mix(in srgb,var(--c) 65%,transparent);font:700 17px 'IBM Plex Mono',monospace;min-height:44px;letter-spacing:.03em}
 .rf-r{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;width:100%;text-align:left;background:var(--card2);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:14px;color:var(--ink);border-left:4px solid #BA7517}
 .rf-r.on{border-left-color:#A32D2D;background:color-mix(in srgb,#A32D2D 12%,var(--card2))}.rf-r .rf-d{grid-column:1/-1;font-size:12px;color:var(--mute)}.rf-r.on .rf-d{color:#e5534b;font-weight:600}
 .rf-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;background:var(--card2);border-radius:10px;padding:10px 12px;margin-top:6px}.rf-f b{font-size:18px}.rf-f small{flex-basis:100%;font-size:12px;color:var(--mute)}
@@ -780,8 +781,10 @@ function refRes(){const I=refIdx(),q=refQ.trim();
   if(refM==="reg"){const reg=refReg(q);
     if(!q){const by={};Object.entries(I.sr).forEach(([r,s])=>(by[s.f]=by[s.f]||[]).push(r));
       const al=[...new Set(I.al.filter(g=>g.d.length).flatMap(g=>g.r))];
-      return `${al.length?`<div class="rf-h">Com restrição de autoland em destino</div><div class="rf-cs">${al.map(r=>refChip("#A32D2D","CS-"+r,"reg|"+r)).join("")}</div>`:""}
-      ${Object.entries(by).map(([f,rs])=>`<div class="rf-h">${esc(f)}</div><div class="rf-cs">${rs.map(r=>refChip(I.sr[r].n?"#8a5a00":"#3d4b5c",r,"reg|"+r)).join("")}</div>`).join("")}`}
+      return `${al.length?`<div class="card rf-k rf-sec" style="--sc:#A32D2D"><div class="rf-t"><h3>Autoland / Rollout proibido em destino</h3><span>${esc(refD().al.rev)}</span></div><div class="rf-cs">${al.map(r=>refChip("#A32D2D","CS-"+r,"reg|"+r)).join("")}</div></div>`:""}
+      <div class="card rf-k rf-sec" style="--sc:#4aa3ff"><div class="rf-t"><h3>Frota · SR degradation</h3><span>${esc(refD().sr.rev)}</span></div>
+      <p class="rf-lg">${refChip("#8a5a00","N")} nota de consumo assimétrico · toca numa matrícula para ver os detalhes</p>
+      ${Object.entries(by).map(([f,rs])=>`<div class="rf-fl"><div class="rf-h">${esc(f)}<span>${rs.length}</span></div><div class="rf-cs">${rs.map(r=>refChip(I.sr[r].n?"#c98a00":"#3d4b5c",r+(I.sr[r].n?" · N":""),"reg|"+r)).join("")}</div></div>`).join("")}</div>`}
     if(!reg)return `<p class="cw-note">Escreve a matrícula (ex.: CS-TNM ou TNM).</p>`;
     const s=I.sr[reg],al=refAl(reg),k=sel,y=refYm(k),D=al.filter(e=>e.k==="d"),A=al.filter(e=>e.k==="a");
     const lst=(L)=>L.sort((a,b)=>a.y.localeCompare(b.y)).map(e=>{const on=y>=e.y,ap=I.ap[e.i]||{};return `<button class="rf-r${on?" on":""}" data-refj="ap|${esc(e.i)}"><b class="mono">${esc(ap.a||e.i)}</b><span>${esc(ap.n||e.i)}</span><span class="rf-d">${on?"proibido desde "+refMes(e.y):"a partir de 01 "+refMes(e.y)}</span></button>`}).join("");
@@ -792,7 +795,7 @@ function refRes(){const I=refIdx(),q=refQ.trim();
       ${al.length?`${D.length?`<div class="rf-h">Destino</div>${lst(D)}`:""}${A.length?`<details${D.length?"":" open"}><summary class="rf-h" style="cursor:pointer">Alternantes · ${A.filter(e=>y>=e.y).length} ativos${A.some(e=>y<e.y)?", "+A.filter(e=>y<e.y).length+" futuros":""}</summary>${lst(A)}</details>`:""}`
       :`<p class="cw-note" style="margin:0">Sem restrições de autoland/rollout.</p>`}</div>`}
   const ap=refAp(q);
-  if(!q){const L=[...new Set([...Object.keys(cwC().ap),...(refD().fu.A320||[]).map(r=>r[1])])].sort();return `<div class="rf-h">Aeroportos</div><div class="rf-cs">${L.map(a=>refChip("#3d4b5c",a,"ap|"+a)).join("")}</div>`}
+  if(!q){const L=[...new Set([...Object.keys(cwC().ap),...(refD().fu.A320||[]).map(r=>r[1])])].sort();return `<div class="card rf-k rf-sec" style="--sc:#4aa3ff"><div class="rf-t"><h3>Aeroportos</h3><span>toca para ver curfew, extra fuel, autoland e TAF</span></div><div class="rf-cs">${L.map(a=>refChip("#3d4b5c",a,"ap|"+a)).join("")}</div></div>`}
   if(!ap)return `<p class="cw-note">Escreve o código IATA (LHR) ou ICAO (EGLL).</p>`;
   const iata=ap.a,cf=iata&&cwC().ap[iata],f1=refFuel("A320",ap.i),f2=(refD().fu.A330||[]).some(r=>r[0]===ap.i)?refFuel("A330",ap.i):null,al=refAlAp(ap.i),y=refYm(sel);
   const fr=(n,f)=>`<div class="rf-f"><span>${n}</span><b class="mono">${f?[f.x!==""?"+"+f.x+"′":"",f.h?"HLDDST "+f.h+"′":""].filter(Boolean).join(" · "):"—"}</b>${f&&f.rm?`<small>${esc(f.rm)}</small>`:""}</div>`;
@@ -1322,7 +1325,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="52";
+const APPV="53";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
