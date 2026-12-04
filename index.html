@@ -297,6 +297,8 @@ textarea{resize:vertical;min-height:72px;line-height:1.45}
 .rf-src{font-size:13px;color:var(--mute);line-height:1.6}.rf-src b{color:var(--ink)}
 .rf-w{display:grid;grid-template-columns:auto auto;gap:0 8px;align-items:baseline;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--c) 16%,var(--card));border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:var(--ink);text-align:left;min-height:44px}.rf-w span{font:500 12px 'IBM Plex Mono',monospace}.rf-w small{grid-column:1/-1;font-size:11px;font-weight:700;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
 .wx-mk{background:color-mix(in srgb,var(--c) 30%,transparent);color:var(--ink);border-radius:4px;padding:1px 3px;box-shadow:inset 0 -2px 0 var(--c)}.wx-mk b{text-decoration:underline}
+#pdfv{position:fixed;inset:0;z-index:200;background:#0c1117;display:flex;flex-direction:column}.pv-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:#0b2a4a;color:#fff}.pv-top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pv-top .pill{display:grid;place-items:center;color:#fff;background:rgb(255 255 255/.12);text-decoration:none}
+.pv-pg{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px}.pv-pg canvas{background:#fff;border-radius:4px;flex:none}.pv-pg{align-items:safe center}
 .rf-mt{background:var(--card2);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;word-break:break-word}.rf-mn{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .cw-reg{font:600 12px 'IBM Plex Mono',monospace;background:var(--card2);border-radius:6px;padding:2px 6px;margin-left:4px}
 .cw-ib{background:light-dark(#FBEAF0,#72243E);color:light-dark(#72243E,#FBEAF0)}
@@ -439,12 +441,12 @@ async function sync(){if(!KEY)return;if(syncing){syncAgain=true;return}
     const j=await r.json();
     sent.forEach(s=>{if(upd(docOf(s.id))===s.updated)dirty.delete(s.id)});
     let ch=false;
-    (j.docs||[]).forEach(x=>{if(dirty.has(x.id)||!x.data)return;const cur=docOf(x.id);if(cur&&upd(cur)>=x.updated)return;
+    (j.docs||[]).forEach(x=>{if(x.id.startsWith("f-")){fPut(x.id,x.data).catch(()=>{});return}if(dirty.has(x.id)||!x.data)return;const cur=docOf(x.id);if(cur&&upd(cur)>=x.updated)return;
       if(x.id==="cfg"){cfg=x.data;cfg.extra=cfg.extra||{};ch=true}else if(x.id.startsWith("d-")){days[x.id.slice(2)]=x.data;ch=true}});
     since=j.now||since;lastSync=Date.now();if(ch)migrateHours();local();live=true;setSync(true,dirty.size?"A gravar…":"Sincronizado");
     if(ch){renderCal();const a=document.activeElement;if(!(a&&dp.contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT")))renderDay()}}
   catch(e){live=false;setSync(false,"Sem rede · guardado no dispositivo")}
-  syncing=false;if(syncAgain||(live&&dirty.size))setTimeout(sync,800)}
+  syncing=false;if(live&&fQ().length)fUpload();if(syncAgain||(live&&dirty.size))setTimeout(sync,800)}
 function setSync(on,t){const s=$("#sync");s.classList.toggle("on",on);s.innerHTML="<i></i>"+esc(t)}
 function edit(k,fn,wait){const d=clone(getDay(k));fn(d);d.updated=new Date().toISOString();days[k]=d;saveDay(k,wait)}
 const hasRep=d=>d&&Object.values(d.rep||{}).some(v=>v&&String(v).trim());
@@ -770,6 +772,7 @@ function refPane(){const R=refD();
   return `<div class="rf"><div class="cw-seg rf-seg">${[["reg","Matrícula"],["ap","Aeroporto"]].map(([k,n])=>`<button data-refm="${k}" class="${refM===k?"on":""}">${n}</button>`).join("")}</div>
   <label class="rf-q"><span aria-hidden="true">⌕</span><input id="refq" value="${esc(refQ)}" autocapitalize="characters" autocomplete="off" placeholder="${refM==="reg"?"CS-TNM ou TNM":"LHR ou EGLL"}" aria-label="${refM==="reg"?"Matrícula":"Aeroporto"}"></label>
   <div id="wxc">${refQ.trim()?"":wxCard()}</div><div id="refr">${refRes()}</div>
+  ${refQ.trim()?"":fCard()}
   <div class="rf-src"><b>Fontes</b><br>SR degradation ${esc(R.sr.rev)}<br>Autoland/Rollout ${esc(R.al.rev)}<br>Extra fuel ${esc(R.fu.rev)}${cfg.ref?`<br><small>Atualizado ${esc(cfg.ref.at||"")}</small>`:""}
   <div class="bar" style="margin-top:10px"><label class="btn sec" style="cursor:pointer">📄 Atualizar com PDF<input type="file" id="refpf" accept="application/pdf,.pdf" hidden></label>${cfg.ref?`<button class="btn sec" data-refreset>Repor originais</button>`:""}</div>
   <p class="cw-note" style="margin:8px 0 0">O PDF do briefing package atualiza SR e extra fuel. Confirmar sempre com os documentos aprovados.</p></div></div>`}
@@ -899,17 +902,64 @@ function wxAp(ic){const S=wxStat(ic),M=wxMin(ic),raw=wx.m[ic]?.r,G=wxSegs(wx.t[i
   ${raw?`<details style="margin-top:6px"><summary class="rf-h" style="cursor:pointer">METAR atual</summary><div class="rf-mt mono">${esc(raw)}</div></details>`:""}
   <div class="rf-h">Mínimos RVR (m) · melhor pista</div><div class="cw-eg rf-mn">${mi("c1","CAT I")}${mi("c2","CAT II")}${mi("c3","CAT III")}</div>
   <p class="cw-note" style="margin:4px 0 0">${esc(M.src)}${(cfg.min||{})[ic]?` · <u data-wxmr="${ic}" style="cursor:pointer">repor</u>`:""}. O TAF dá visibilidade, não RVR.</p></div>`}
+/* ===== Documentos PDF: guardados no dispositivo (IndexedDB) e sincronizados com o código pessoal, em partes ===== */
+const FCH=180000;let fdb=null;
+const fOpen=()=>fdb||(fdb=new Promise((ok,ko)=>{const r=indexedDB.open("occ-files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+const fTx=async(m,fn)=>{const db=await fOpen();return new Promise((ok,ko)=>{const t=db.transaction("f",m),st=t.objectStore("f");const q=fn(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)})};
+const fPut=(id,v)=>fTx("readwrite",st=>st.put(v,LK+"|"+id));
+const fGet=id=>fTx("readonly",st=>st.get(LK+"|"+id));
+const fQ=()=>{try{return JSON.parse(localStorage.getItem(LK+"-fq")||"[]")}catch(_){return[]}},fQs=a=>{try{localStorage.setItem(LK+"-fq",JSON.stringify(a))}catch(_){}};
+async function fUpload(){if(!KEY||!navigator.onLine)return;let q=fQ();while(q.length){const ids=q.slice(0,2),docs=[];
+  for(const id of ids){const d=await fGet(id);docs.push({id,data:d===undefined?null:d,updated:(d&&d.u)||Date.now()})}
+  try{const r=await fetch(API.replace(/\/$/,"")+"/sync",{method:"POST",headers:{"Content-Type":"application/json","X-Key":KEY},body:JSON.stringify({since:9e15,docs})});if(!r.ok)return}catch(_){return}
+  q=fQ().filter(x=>!ids.includes(x));fQs(q)}}
+const b64=buf=>{let s="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+async function fSave(file,id,title){if(file.size>8e6){toast("PDF demasiado grande (máx. 8 MB)");return false}
+  const s=b64(await file.arrayBuffer()),n=Math.ceil(s.length/FCH),u=Date.now(),fid=id||"d"+u.toString(36),old=(cfg.files||[]).find(x=>x.id===fid);
+  for(let i=0;i<n;i++)await fPut("f-"+fid+"-"+i,{u,b:s.slice(i*FCH,(i+1)*FCH)});
+  const ids=Array.from({length:n},(_,i)=>"f-"+fid+"-"+i);if(old&&old.n>n)for(let i=n;i<old.n;i++){await fPut("f-"+fid+"-"+i,null);ids.push("f-"+fid+"-"+i)}
+  fQs([...new Set(fQ().concat(ids))]);
+  cfg.files=(cfg.files||[]).filter(x=>x.id!==fid);cfg.files.unshift({id:fid,t:title||file.name.replace(/\.pdf$/i,""),fn:file.name,sz:file.size,n,u,at:new Date().toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})});
+  saveCfg();fUpload();return true}
+async function fBytes(f){let s="";for(let i=0;i<f.n;i++){const c=await fGet("f-"+f.id+"-"+i);if(!c||c.u!==f.u)return null;s+=c.b}
+  const bin=atob(s),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8}
+/* visualizador dentro da app (pdf.js): funciona offline e na app instalada do iPhone */
+async function fOpenPdf(fid){const f=(cfg.files||[]).find(x=>x.id===fid);if(!f)return;
+  try{const u8=await fBytes(f);if(!u8){toast(navigator.onLine?"Ainda a descarregar — tenta daqui a pouco":"PDF ainda não está neste dispositivo");sync();return}
+    const url=URL.createObjectURL(new Blob([u8],{type:"application/pdf"}));
+    const v=document.createElement("div");v.id="pdfv";v.setAttribute("role","dialog");v.setAttribute("aria-label",f.t);
+    v.innerHTML=`<div class="pv-top"><b>${esc(f.t)}</b><button class="pill" data-z="-1" aria-label="Diminuir">−</button><button class="pill" data-z="1" aria-label="Aumentar">+</button><a class="pill" href="${url}" download="${esc(f.fn||"documento.pdf")}" target="_blank" rel="noopener">⤓</a><button class="pill" id="pvx" aria-label="Fechar">✕</button></div><div class="pv-pg" id="pvp"><p class="cw-note" style="color:#fff">A abrir…</p></div>`;
+    document.body.appendChild(v);document.body.style.overflow="hidden";
+    const close=()=>{v.remove();document.body.style.overflow="";URL.revokeObjectURL(url);removeEventListener("keydown",esc_)},esc_=e=>{if(e.key==="Escape")close()};
+    v.querySelector("#pvx").onclick=close;let z=1;v.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{z=Math.max(1,Math.min(3,z+ +b.dataset.z*0.5));v.querySelectorAll("canvas").forEach(c=>c.style.width=(+c.dataset.w*z)+"px")});addEventListener("keydown",esc_);
+    await loadJs("vendor/pdf.min.js");const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.js";
+    const doc=await lib.getDocument({data:u8.slice()}).promise,box=v.querySelector("#pvp");box.innerHTML="";
+    for(let p=1;p<=doc.numPages;p++){if(!v.isConnected)return;const pg=await doc.getPage(p),w=Math.min(box.clientWidth-16,1000),vp0=pg.getViewport({scale:1}),sc=w/vp0.width,dpr=Math.min((devicePixelRatio||1)*1.5,3),vp=pg.getViewport({scale:sc*dpr});
+      const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;c.dataset.w=w;c.style.width=(w*z)+"px";c.setAttribute("aria-label","Página "+p);box.appendChild(c);
+      await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise}}
+  catch(_){toast("Não foi possível abrir o PDF")}}
+async function fDel(fid){const f=(cfg.files||[]).find(x=>x.id===fid);if(!f)return;const ids=[];for(let i=0;i<f.n;i++){await fPut("f-"+fid+"-"+i,null);ids.push("f-"+fid+"-"+i)}
+  fQs([...new Set(fQ().concat(ids))]);cfg.files=cfg.files.filter(x=>x.id!==fid);saveCfg();fUpload();renderDay();toast("PDF apagado")}
+function fCard(){const L=cfg.files||[];
+  return `<div class="card rf-k"><div class="rf-t"><h3>Documentos</h3><span>${L.length} PDF</span></div>
+  ${L.map(f=>`<div class="rf-f"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1"><b style="font-size:15px">${esc(f.t)}</b><br><small style="color:var(--mute)">${esc(f.at)} · ${Math.round(f.sz/1024)} KB</small></span>
+    <button class="btn" data-fopen="${f.id}" style="height:40px">Abrir</button><button class="pill" data-fdel="${f.id}" style="height:40px;font-size:13px" aria-label="Apagar ${esc(f.t)}">✕</button></div>`).join("")||`<p class="cw-note" style="margin:0">Sem PDFs guardados.</p>`}
+  <label class="btn sec" style="cursor:pointer;margin-top:8px;display:inline-flex;align-items:center">+ Guardar PDF<input type="file" id="fadd" accept="application/pdf,.pdf" hidden></label>
+  <p class="cw-note" style="margin:6px 0 0">Ficam na app, disponíveis offline e nos teus dispositivos com o mesmo código. O "Atualizar com PDF" guarda também o briefing package aqui.</p></div>`}
 function refClick(e){const g=s=>e.target.closest(s);let x;
   if(x=g("[data-refm]")){refM=x.dataset.refm;refQ="";renderDay();setTimeout(()=>$("#refq")?.focus(),30);return true}
   if(x=g("[data-refj]")){const [m,v]=x.dataset.refj.split("|");refM=m;refQ=m==="reg"?"CS-"+v:(refIdx().ap[v]?.a||v);renderDay();$("#pane")?.scrollIntoView({block:"start",behavior:"smooth"});return true}
   if(x=g("[data-wxh]")){wxH=+x.dataset.wxh;try{localStorage.setItem("occ-wxh",wxH)}catch(_){}renderDay();return true}
+  if(x=g("[data-fopen]")){fOpenPdf(x.dataset.fopen);return true}
+  if(x=g("[data-fdel]")){if(x.dataset.sure){fDel(x.dataset.fdel)}else{x.dataset.sure=1;x.textContent="Apagar?";setTimeout(()=>{if(x.isConnected){delete x.dataset.sure;x.textContent="✕"}},3000)}return true}
   if(g("[data-wxr]")){wxFetch(true);renderDay();return true}
   if(x=g("[data-wxmr]")){if(cfg.min){delete cfg.min[x.dataset.wxmr];saveCfg()}renderDay();return true}
   if(g("[data-refreset]")){cfg.ref=null;saveCfg();renderDay();toast("Dados originais repostos");return true}
   return false}
 async function refFile(inp){const f=inp.files[0];if(!f)return;toast("A ler o PDF…");
   try{const {R,res}=refParse(await refPdf(f));if(!res.sr&&!res.fu){toast("Não encontrei as tabelas SR / extra fuel neste PDF");return}
-    R.at=new Date().toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});cfg.ref=R;saveCfg();renderDay();
+    R.at=new Date().toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});cfg.ref=R;saveCfg();
+    try{await fSave(f,"brief","Briefing package · "+(R.sr.rev||""))}catch(_){}renderDay();
     toast([res.sr?"SR: "+res.sr+" matrículas":"",res.fu?"Extra fuel: "+res.fu+" aeroportos":"","autoland mantém "+R.al.rev].filter(Boolean).join(" · "))}
   catch(_){toast("Não foi possível ler o PDF")}}
 function renderDay(){
@@ -998,6 +1048,7 @@ dp.addEventListener("click",async e=>{
 });
 function togC(v){const [tid,iid]=v.split("|");edit(sel,d=>{d.checks=d.checks||{};const a=d.checks[tid]||[];d.checks[tid]=a.includes(iid)?a.filter(x=>x!==iid):a.concat(iid)});renderDay();renderCal();const n=document.querySelector(`[data-c="${v}"]`);n&&n.focus({preventScroll:true})}
 dp.addEventListener("change",e=>{if(tab==="cur"&&cwChange(e))return;if(e.target.id==="refpf"){refFile(e.target);return}
+  if(e.target.id==="fadd"){const f=e.target.files[0];if(f)fSave(f).then(ok=>{if(ok){renderDay();toast("PDF guardado")}}).catch(()=>toast("Não foi possível guardar o PDF"));return}
   if(e.target.dataset.wxm){const [ic,k]=e.target.dataset.wxm.split("|"),v=e.target.value.trim(),n=v===""?0:parseInt(v,10);if(v!==""&&!(n>=0&&n<=5000)){toast("RVR em metros");renderDay();return}
     cfg.min=cfg.min||{};const o=Object.assign({},wxMin(ic));delete o.own;o[k]=n;o.src="Ricardo · "+new Date().toLocaleDateString("pt-PT");cfg.min[ic]=o;saveCfg();renderDay();toast("Mínimos guardados");return}const t=e.target,v=(t.value||"").trim();
   if(t.dataset.ren){if(!v){renderDay();return}const [tid,iid]=t.dataset.ren.split("|");
@@ -1271,7 +1322,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="50";
+const APPV="52";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -1311,7 +1362,7 @@ function fixHours(){const def={M:["06:30","15:00"],T:["14:45","23:15"],N:["23:00
   Object.keys(days).forEach(dk=>{const d=days[dk];if(!def[d.shift]||(d.code&&KNOWN[String(d.code).toUpperCase()]))return;const mine=hoursOf(d.shift);
     const wrong=ST.some(x=>x.h&&x.k!==d.shift&&(()=>{const h=hoursOf(x.k);return d.start===h[0]&&d.end===h[1]})())||old.some(h=>d.start===h[0]&&d.end===h[1]&&!(mine[0]===h[0]&&mine[1]===h[1]));
     if(wrong)edit(dk,x=>{x.start=mine[0];x.end=mine[1]})})}
-function migrateHours(){fixHours();cwRev40();if(cfg.hmig)return;let n=0;Object.keys(days).forEach(dk=>{const d=days[dk];
+function migrateHours(){/* dispositivo novo: não gravar nada antes de receber os dados do servidor (evita apagar a configuração) */if(!since&&!cfg._u)return;fixHours();cwRev40();if(cfg.hmig)return;let n=0;Object.keys(days).forEach(dk=>{const d=days[dk];
     if(d.shift==="M"&&d.start==="07:00"&&d.end==="15:00"&&!/^M046$/i.test(d.code||"")){edit(dk,x=>{x.start="06:30";x.end="15:00"});n++}
     else if(d.shift==="T"&&d.start==="15:00"&&d.end==="23:00"){edit(dk,x=>{x.start="14:45";x.end="23:15"});n++}});cfg.hmig=1;saveCfg()}
 function startWith(k){KEY=k;try{localStorage.setItem("occ-key",k)}catch(_){}LK="occ-"+fnv(k);loadLocal();migrateHours();lg.classList.remove("on");render();setSync(false,"A ligar…");sync()}
