@@ -561,7 +561,7 @@ function cwRow(fl,c,SE){const ne=c.st[2]===4,nc=c.st[2]===7,id=fl.id,v=c.v,big=c
   ${v.hci?`<span class="cw-tag" style="background:#0F6E56;color:#fff">HIGH CI</span>`:""}
   ${(()=>{const t=wxTag(fl.d,c.eta!=null?c.eta:(c.std!=null&&cwT(c.s.ref)!=null?c.std+cwT(c.s.ref):null));if(!t)return "";const ap=refAp(fl.d),r=refReg(v.reg),na=r&&ap&&refAl(r).some(e=>e.k==="d"&&e.i===ap.i&&refYm(sel)>=e.y),S=t[2];
     return `<span class="cw-tag" style="background:${t[0]};color:#fff">${esc(t[1])}</span>`+(na&&S&&S.s[2]<=2?`<span class="cw-tag" style="background:#791F1F;color:#fff">LVP + NO AUTOLAND</span>`:"")})()}
-  ${refWarn(v.reg,fl.d,c.eta!=null?c.eta:(c.std!=null&&cwT(c.s.ref)!=null?c.std+cwT(c.s.ref):null),sel).map(([cl,t])=>`<span class="cw-tag" style="background:${cl};color:#fff">${esc(t)}</span>`).join("")}
+  ${refWarn(v.reg,fl.d,c.eta!=null?c.eta:(c.std!=null&&cwT(c.s.ref)!=null?c.std+cwT(c.s.ref):null),sel).filter(([cl,t])=>!/^(EXTRA|HLDDST|SR |CS-T.* not in SR)/.test(t)&&!/ if STA /.test(t)).map(([cl,t])=>`<span class="cw-tag" style="background:${cl};color:#fff">${esc(t)}</span>`).join("")}
   ${c.req!=null?`<span class="cw-tag" style="background:#3C3489;color:#fff">✓ Ext requested until ${cwF(c.req)}</span>`:v.xr?`<span class="cw-tag" style="background:#A32D2D;color:#fff">Ext requested · time missing</span>`:c.ext!=null?`<span class="cw-tag cw-xt">Ext until ${cwF(c.ext)}</span>`:""}
   ${!c.air&&c.lat!=null?`<span class="cw-sm">Latest dep ${cwF(c.lat)}${c.latx!=null?" · with ext "+cwF(c.latx):""}</span>`:""}</div></div>
   <div style="text-align:right"><span class="cw-pill" style="background:${c.st[0]}">${c.st[1]}</span><div class="mono" style="font-size:15px;font-weight:600;margin-top:4px;color:${c.st[0]}">${big}</div>
@@ -1369,7 +1369,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="59";
+const APPV="60";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
