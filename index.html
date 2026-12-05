@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OC Diário</title>
-<meta name="theme-color" content="#0b2a4a">
+<meta name="theme-color" content="#101923">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="OC Diário">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm operational tool, EFB-like, quick to scan on a phone or at the OCC desk
    IDEA: an ops logbook — the roster calendar is the cover, each day opens its report and checklists
@@ -336,16 +336,162 @@ textarea{resize:vertical;min-height:72px;line-height:1.45}
 @media(max-width:600px){.cw-fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cw-note{font-size:12px;color:var(--mute);margin:8px 0}
 .cw-warn{color:#BA7517}
+/* ===== REDESIGN OCC · dark (camada visual; a lógica não muda) ===== */
+:root{color-scheme:dark;--bg:#101923;--card:#1B2A3A;--card2:#142334;--ink:#E8EEF5;--mute:#9BAABD;--line:#304154;--nav:#142334;--acc:#4B9DDA;--ok:#4B9DDA;--sh:none;
+--side:#142334;--g:#36B37E;--y:#E5AD45;--r:#E05252;--b:#4B9DDA;--gT:#7FD3AE;--yT:#F0C46E;--rT:#F08A8A;--bT:#7DBAE8}
+body{font-family:Inter,"IBM Plex Sans",system-ui,sans-serif;font-size:14px;background:var(--bg)}
+.card{border-radius:8px;box-shadow:none}
+.btn,.ib,.pill,.sb,.lg,.atc,.edt,.tab span,input,textarea,select,.mbox,.lbox,.toast,.rsec,.attb,.day,.day .sh{border-radius:6px}
+.btn{height:38px;font-size:13px;color:#0B1520}.btn.sec{color:var(--ink);border:1px solid var(--line)}
+.ib,.pill{height:38px;font-size:13px;border:1px solid var(--line)}.ib{width:38px}
+input,textarea{font-size:14px;min-height:38px}
+.rsec h3{background:#172636;text-decoration:none;font-size:12.5px;min-height:42px;border-bottom:1px solid var(--line)}
+.tab{height:40px;font-size:13px}
+.pane{padding:14px 16px 18px}.dh{padding:14px 16px 12px}.dh h2{font-size:18px}
+.day{min-height:120px;flex-basis:86px}.day .xn{font-size:24px}.day .sh{height:48px;box-shadow:none}
+.login{background:#101923}.lbox{border:1px solid var(--line)}
+.toast{background:#E8EEF5;color:#101923}
+[hidden]{display:none!important}
+/* invólucro */
+.app{display:flex;min-height:100vh;min-height:100dvh}
+.side{position:sticky;top:0;align-self:flex-start;height:100vh;height:100dvh;width:224px;flex:0 0 224px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;padding:14px 10px;overflow-y:auto;z-index:15}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 14px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.brand img{width:32px;height:32px;border-radius:6px;flex:none}
+.brand b{display:block;font-size:13px;letter-spacing:.06em}.brand small{display:block;font-size:10.5px;color:var(--mute);line-height:1.2}
+.ng{font-size:10.5px;font-weight:600;letter-spacing:.1em;color:#7F90A6;padding:10px 10px 4px}
+.nv{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 10px;border-radius:6px;color:var(--mute);font-size:13px;font-weight:500;border-left:2px solid transparent;text-align:left}
+.nv svg{flex:none}.nv:hover{background:var(--card);color:var(--ink)}
+.nv.on{background:var(--card);color:var(--ink);border-left-color:var(--acc)}
+.nv .lbl{flex:1}.nb{font:600 11px "IBM Plex Mono",monospace;color:var(--rT);background:rgb(224 82 82/.16);border-radius:4px;padding:1px 6px}
+.sideT{margin-top:auto;display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:6px;color:var(--mute);font-size:12px}
+.app.col .side{width:62px;flex-basis:62px}.app.col .side .lbl,.app.col .ng,.app.col .brand span,.app.col .nb{display:none}.app.col .sideT svg{transform:rotate(180deg)}
+.mainc{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);padding:8px 20px;gap:8px 16px;flex-wrap:wrap;z-index:12}
+.top .tt{flex:1 1 200px;min-width:0;display:flex;align-items:baseline;gap:10px}
+.top h1{flex:none;font-size:16px;font-weight:600}.top .tt small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tinfo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:12px;color:var(--mute)}
+.dnav{display:flex;align-items:center;gap:4px}
+.dnav button,.tbtn{height:32px;min-width:32px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-size:12px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative}
+.dnav label{position:relative;cursor:pointer}
+.dnav input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;padding:0;border:0}
+.clock{font:600 15px "IBM Plex Mono",monospace;color:var(--ink)}.clock small{font:600 11px Inter,sans-serif;letter-spacing:.06em;color:var(--mute);opacity:1}
+.sync{opacity:1;color:var(--mute)}.sync i{background:var(--y)}.sync.on i{background:var(--g)}
+#tshift b{color:var(--ink);font-weight:600}
+.tbtn .cnt{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:8px;background:var(--r);color:#fff;font:600 10px Inter,sans-serif;display:grid;place-items:center;padding:0 3px}
+.who{display:flex;align-items:center;gap:8px}.who i{width:30px;height:30px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:600;color:var(--ink)}
+.who span{display:flex;flex-direction:column;line-height:1.2}.who b{color:var(--ink);font-weight:600}
+.gear{width:32px;height:32px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);display:grid;place-items:center}
+.gear svg{width:17px;height:17px}
+.wrap{max-width:none;margin:0;padding:16px 20px 32px;gap:14px}
+/* vistas */
+.app[data-v=dash] .cal,.app[data-v=fw] .cal,.app[data-v=ho] .cal,.app[data-v=adm] .cal,.app[data-v=go] .cal,.app[data-v=cf] .cal,.app[data-v=ac] .cal{display:none}
+.app[data-v=dash] #dp,.app[data-v=fw] #dp,.app[data-v=ho] #dp,.app[data-v=adm] #dp{display:none}
+.app[data-v=esc] #vw,.app[data-v=go] #vw,.app[data-v=cf] #vw,.app[data-v=ac] #vw{display:none}
+.app[data-v=cf] #dp .tabs,.app[data-v=ac] #dp .tabs{display:none}
+.app[data-v=go] #dp .tab[data-t=cur],.app[data-v=go] #dp .tab[data-t=ref]{display:none}
+#vw{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pn{background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:0}
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;letter-spacing:.06em}
+.ph .xn{font:500 11px "IBM Plex Mono",monospace;color:var(--mute);background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;letter-spacing:0}
+.ph .lk{margin-left:auto;font-size:12px;font-weight:500;letter-spacing:0;color:var(--acc)}
+.row2{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.row2>.big{flex:999 1 560px;min-width:0}.row2>.aside{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.kps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kp{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:6px;text-align:left;min-height:44px;color:var(--ink)}
+.kp:hover{border-color:var(--acc)}.kp.crit{border-color:#7A3A40}
+.kp small{font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--mute)}.kp b{font:600 24px "IBM Plex Mono",monospace}.kp span{font-size:11px;color:var(--mute)}
+.tw{overflow-x:auto}
+.xt{width:100%;border-collapse:collapse;font-size:12.5px}
+.xt th{text-align:left;padding:8px 9px;font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--mute);background:#172636;white-space:nowrap}
+.xt td{padding:8px 9px;border-top:1px solid #26384C;white-space:nowrap}
+.xt tr[data-fwo]{cursor:pointer}.xt tbody tr:hover{background:#21324A}.xt tr.xsel{background:#22364E}
+.xt td.xbar{padding:0;width:4px}.xt .xr{text-align:right}
+.thb{all:unset;cursor:pointer;display:inline-flex;gap:4px}.thb:hover,.thb:focus-visible{color:var(--ink)}
+.xm{font-family:"IBM Plex Mono",monospace}.xmu{color:var(--mute)}
+.bdg{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;border-radius:4px;padding:2px 7px;white-space:nowrap}
+.k-crit{color:var(--rT);background:rgb(224 82 82/.16)}.k-att{color:var(--yT);background:rgb(229 173 69/.15)}.k-ok{color:var(--gT);background:rgb(54 179 126/.14)}.k-info{color:var(--bT);background:rgb(75 157 218/.15)}.k-mute{color:#B9C4D2;background:rgb(155 170 189/.14)}
+.c-crit{background:var(--r)}.c-att{background:var(--y)}.c-ok{background:var(--g)}.c-info{background:var(--b)}.c-mute{background:var(--mute)}
+.t-crit{color:var(--rT)}.t-att{color:var(--yT)}.t-info{color:var(--bT)}
+.tool{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.srch{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;background:var(--card);border:1px solid var(--line);border-radius:6px;flex:0 1 260px}
+.srch input{border:0;background:transparent;min-height:0;padding:0;font-size:13px}
+.fb{height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:12.5px;font-weight:500}
+.fb[aria-pressed=true]{border-color:var(--acc);background:rgb(75 157 218/.16);color:var(--ink)}
+.fb .xm{opacity:.8;margin-left:4px}
+.xnote{font-size:11px;color:var(--mute);margin:0;padding:8px 14px;border-top:1px solid var(--line)}
+.xal{list-style:none;margin:0;padding:6px 0;font-size:12.5px}.xal li{padding:8px 14px;border-left:3px solid var(--mute)}
+.xal li.crit{border-color:var(--r)}.xal li.att{border-color:var(--y)}.xal li.info{border-color:var(--b)}
+.xpg{padding:10px 14px;display:flex;flex-direction:column;gap:10px;font-size:12.5px}
+.xpg button{all:unset;cursor:pointer;display:block}.xpg .xl{display:flex;justify-content:space-between}
+.pb{height:4px;background:var(--card2);border-radius:2px;margin-top:5px}.pb i{display:block;height:4px;border-radius:2px;background:var(--b)}
+.xemp{padding:16px 14px;color:var(--mute);font-size:12.5px;margin:0}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:12px 14px}
+.kv small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--mute)}.kv b{font:600 14px "IBM Plex Mono",monospace}
+.mbx{margin:0 14px;padding:10px 12px;background:var(--card2);border:1px solid var(--line);border-radius:6px}
+.mbx .big{font:600 22px "IBM Plex Mono",monospace}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.lnk{all:unset;cursor:pointer;color:var(--acc);font-size:12px}
+.hg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
+.li{display:flex;gap:10px;align-items:flex-start;padding:8px 14px;border-top:1px solid #26384C;font-size:12.5px}.li:first-of-type{border-top:0}
+.dt{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.adm{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding:14px}
+.adm label,.adm .xlb{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.cw-ac,.cw-pill,.cw-tag{border-radius:4px}.cw-ac{font-size:11px;padding:3px 8px}.cw-ban,.cw-seg,.cw-seg button,.cw-tb,.cw-row,.cw-ed,.cw-grp{border-radius:6px}
+.xt th:last-child,.xt td:last-child{padding-right:12px}
+/* telemóvel e tablet estreito: menu passa para barra inferior */
+@media(max-width:760px){
+ .app{display:block}
+ .side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;width:auto;flex-direction:row;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+ .brand,.ng,.sideT{display:none}
+ .nv{flex:1 0 66px;flex-direction:column;justify-content:center;gap:3px;min-height:50px;padding:2px 4px;font-size:10.5px;border-left:0;border-top:2px solid transparent;border-radius:0;text-align:center;position:relative}
+ .nv.on{border-top-color:var(--acc)}
+ .nv .lbl{display:none}.nv::after{content:attr(data-s);white-space:nowrap}
+ .sync{font-size:0}.sync i{margin:0}#dtoday{display:none}.nb{position:absolute;top:2px;right:8px;padding:0 4px}
+ .app.col .side{width:auto}
+ .mainc{padding-bottom:72px}
+ .top{padding:8px 12px;position:sticky}.top .tt small{display:none}.who span{display:none}
+ .wrap{padding:12px 10px 24px}
+ .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
+<div class="app" id="app" data-v="dash">
+<nav class="side" id="side" aria-label="Menu principal">
+  <div class="brand"><img src="icon-192.png" alt=""><span><b>OC DIÁRIO</b><small>Operational Control Management</small></span></div>
+  <div class="ng">OPERAÇÃO</div>
+  <button class="nv" data-v="dash" data-s="Painel" title="Dashboard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></svg><span class="lbl">Dashboard</span></button>
+  <button class="nv" data-v="fw" data-s="Flights" title="Flight Watch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 21l1.5-6-7-2 1-2 7 .5L17 4a1.5 1.5 0 0 1 2.5 1.5L16 12l2 7-2 1-3.5-5-2 6z"/></svg><span class="lbl">Flight Watch</span></button>
+  <button class="nv" data-v="cf" data-s="Curfew" title="Curfew"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="lbl">Curfew</span><span class="nb" id="nbCf" hidden></span></button>
+  <div class="ng">TURNO</div>
+  <button class="nv" data-v="go" data-s="Gestão" title="Gestão Operacional"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2 2 4-4M8 17h8"/></svg><span class="lbl">Gestão Operacional</span></button>
+  <button class="nv" data-v="ho" data-s="Handover" title="Handover"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg><span class="lbl">Handover</span></button>
+  <button class="nv" data-v="esc" data-s="Escala" title="Escala"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM16 3v4M8 3v4M3 10h18"/></svg><span class="lbl">Escala</span></button>
+  <div class="ng">REFERÊNCIA</div>
+  <button class="nv" data-v="ac" data-s="Aircraft" title="Aircraft"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4zM14 4v6h6M8 14h8M8 17h5"/></svg><span class="lbl">Aircraft</span></button>
+  <div class="ng">SISTEMA</div>
+  <button class="nv" data-v="adm" data-s="Admin" title="Administração"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span class="lbl">Administração</span></button>
+  <button class="sideT" id="sideT" aria-label="Recolher menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="lbl">Recolher menu</span></button>
+</nav>
+<div class="mainc">
 <header class="top">
-  <h1>OC Diário<small id="uname">Escala · RDO · checklists</small></h1>
-  <span class="sync" id="sync"><i></i>A ligar…</span>
-  <span class="clock" id="clk">--:--<small>UTC</small></span>
-  <button class="gear" id="setBtn" aria-label="Definições"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <div class="tt"><h1 id="vt">Dashboard</h1><small id="vs"></small></div>
+  <div class="tinfo">
+    <div class="dnav" role="group" aria-label="Dia em análise">
+      <button id="dprev" aria-label="Dia anterior">‹</button>
+      <label class="tbtn" title="Escolher dia"><span id="dlab">—</span><input type="date" id="dgo" aria-label="Escolher dia"></label>
+      <button id="dnext" aria-label="Dia seguinte">›</button>
+      <button id="dtoday">Hoje</button>
+    </div>
+    <span class="clock" id="clk">--:--<small>UTC</small></span>
+    <span id="tshift">—</span>
+    <span class="sync" id="sync"><i></i>A ligar…</span>
+    <button class="tbtn" id="bell" aria-label="Notificações operacionais"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span class="cnt" id="bellN" hidden></span></button>
+    <span class="who"><i id="uini">·</i><span><b id="uname">—</b><small>Shift Manager</small></span></span>
+    <button class="gear" id="setBtn" aria-label="Definições"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
 </header>
 <div class="wrap">
+  <section id="vw"></section>
   <section class="card cal">
     <div class="ch">
       <button class="ib" id="prev" aria-label="Semana anterior">‹</button>
@@ -365,6 +511,8 @@ textarea{resize:vertical;min-height:72px;line-height:1.45}
     </div>
   </section>
   <section class="card dp" id="dp"></section>
+</div>
+</div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="login" id="login"><form class="lbox" id="lf" autocomplete="off">
@@ -1051,8 +1199,153 @@ function chkPane(d){
   <p class="grp">IROPS · toque quando acontecer</p><div class="tls">${allT().filter(t=>t.g==="IROPS").map(tile).join("")}${addT("IROPS")}</div>
   ${editing&&hid?`<button class="pill" data-restore style="margin-bottom:8px">Repor ${hid} checklist(s) original(is) apagada(s)</button>`:""}
   <p class="note">Modelo genérico — os procedimentos da companhia (OM-A, ERP, MCC) prevalecem. Itens adicionados ficam em todos os dias.</p>`}
-function render(){renderCal();renderDay();applyEd();const u=$("#uname");if(u)u.textContent=cfg.pname?cfg.pname:"Escala · RDO · checklists"}
+function render(){renderCal();renderDay();applyEd();const u=$("#uname");if(u)u.textContent=cfg.pname||"Utilizador"}
 const _rd=renderDay;renderDay=function(){_rd();document.querySelectorAll("[data-rep]").forEach(fit)};
+/* ===== REDESIGN: navegação por módulos e vistas novas (só leitura dos dados existentes) ===== */
+const VIEWS={dash:["Dashboard","Situação do turno"],fw:["Flight Watch","Partidas · janela de curfew"],cf:["Curfew","Night stops · limites e extensões"],go:["Gestão Operacional","RDO · checklists"],ho:["Handover","Passagem de turno"],esc:["Escala","Escala pessoal · RDO, checklists e curfews do dia"],ac:["Aircraft","SR degradation · Autoland · Fuel policy"],adm:["Administração","Configurações"]};
+let view="dash";try{const v=localStorage.getItem("occ-view");if(VIEWS[v])view=v}catch(_){}
+let fwQ="",fwF="all",fwS="k",fwD=1,fwSel=null,lastV="";
+function setView(v,opt){if(!VIEWS[v])return;view=v;try{localStorage.setItem("occ-view",v)}catch(_){}
+  if(v==="cf")tab="cur";else if(v==="ac")tab="ref";else if(v==="go"&&tab!=="rep"&&tab!=="chk")tab="rep";
+  if(opt&&opt.chk){tab="chk";chk=opt.chk}
+  render();scrollTo(0,0)}
+const STC=c=>c.air?["info","NO AR"]:({0:["crit",c.st[1]==="OUTSIDE EXT"?"FORA EXT":"FORA CURFEW"],1:["crit","CRÍTICO"],2:["att","ATENÇÃO"],3:["ok","NORMAL"],4:["mute","EET EM FALTA"],5:["crit","EXT NECESSÁRIA"],6:["info","EXT PEDIDA"],7:["mute","SEM CURFEW"]})[c.st[2]]||["mute",c.st[1]];
+const dlyOf=(a,b)=>{const x=cwT(a),y=cwT(b);if(x==null||y==null)return 0;return((x-y+720)%1440+1440)%1440-720};
+function fwRows(R){return R.map(({fl,c})=>{const v=c.v,std=c.s.std||"",etd=v.etd||std,[k,lab]=STC(c);
+  return {id:fl.id,cs:fl.cs||"",reg:v.reg||"",d:fl.d||"",inb:(v.inbd??fl.inb)||"",ain:c.ain!=null?cwF(c.ain):"",std,etd,dly:v.etd?dlyOf(v.etd,std):0,ts:v.ts||"",ct:v.ct||"",eet:v.eet||"",
+    eta:c.eta!=null?cwF(c.eta):"",cf:c.cf!=null?cwF(c.cf):"",m:c.m,mT:c.m==null?"—":cwHM(c.m),k,lab,air:c.air,atd:v.atd||"",srt:c.air?1e7+(c.eta||0):c.k,c,fl}})}
+const isCrit=r=>!r.air&&r.k==="crit";
+const tFil={all:()=>true,crit:r=>isCrit(r),att:r=>!r.air&&r.k==="att",dly:r=>r.dly>15,reg:r=>!!r.ct,eet:r=>!r.air&&r.c.st[2]===4,air:r=>r.air};
+const dash0=v=>v||'<span class="xmu">—</span>';
+function fwBody(rows){if(!rows.length)return `<tr><td colspan="15" class="xemp" style="text-align:center">${cwAll(getDay(sel)).length?"Nenhum voo corresponde aos filtros.":"Sem voos para este dia. Adicione-os no Curfew (colar lista ou + voo)."}</td></tr>`;
+  return rows.map(r=>`<tr data-fwo="${esc(r.id)}" tabindex="0" class="${r.id===fwSel?"xsel":""}"><td class="xbar c-${r.k}"></td><td class="xm"><b>${esc(r.cs)}</b></td><td class="xm">${dash0(esc(r.reg))}</td><td class="xm">${esc(r.d)}</td>
+  <td class="xm xmu">${dash0(esc(r.inb))}${r.ain?` <span class="xmu">${esc(r.ain)}</span>`:""}</td><td class="xm xmu">${dash0(esc(r.std))}</td><td class="xm">${r.air?"ATD "+esc(r.atd):dash0(esc(r.etd))}</td>
+  <td class="xm ${r.dly>=60?"t-crit":r.dly>15?"t-att":"xmu"}"><b>${r.dly>0?"+"+r.dly+"′":"—"}</b></td><td class="xm">${dash0(esc(r.ts))}</td><td class="xm ${r.ct?"t-info":""}">${dash0(esc(r.ct))}</td><td class="xm">${dash0(esc(r.eet))}</td>
+  <td class="xm">${dash0(r.eta)}</td><td class="xm xmu">${dash0(r.cf)}</td><td class="xm xr ${r.k==="crit"?"t-crit":r.k==="att"?"t-att":""}"><b>${r.mT}</b></td><td><span class="bdg k-${r.k}" title="${esc(r.c.st[1])}">${r.lab}</span></td></tr>`).join("")}
+function fwList(R){const q=fwQ.trim().toUpperCase();let rows=fwRows(R).filter(tFil[fwF]||tFil.all).filter(r=>!q||(r.cs+" "+r.reg+" "+r.d+" "+r.inb).toUpperCase().includes(q));
+  const k=fwS;rows.sort((a,b)=>{const x=a[k],y=b[k];if(x==null||x==="")return 1;if(y==null||y==="")return -1;return(x>y?1:x<y?-1:0)*fwD});return rows}
+function fwV(d,R){const all=fwRows(R),F=[["all","Todos"],["crit","Críticos"],["att","Atenção"],["dly","Atrasados"],["reg","Regulados"],["eet","Sem EET"],["air","No ar"]];
+  const C=[["cs","VOO"],["reg","MATR."],["d","DEST"],["inb","INBOUND · ETA"],["std","STD"],["etd","ETD"],["dly","DELAY"],["ts","TSAT"],["ct","CTOT"],["eet","EET"],["eta","ETA"],["cf","CURFEW"],["srt","MARGEM"],["k","ESTADO"]];
+  const x=all.find(r=>r.id===fwSel);
+  return `<div class="tool"><label class="srch"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--mute)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="fwq" value="${esc(fwQ)}" placeholder="Voo, matrícula, destino" aria-label="Pesquisar voo, matrícula ou destino" autocomplete="off"></label>
+    ${F.map(([id,l])=>`<button class="fb" data-fwf="${id}" aria-pressed="${fwF===id}">${l}<span class="xm">${all.filter(tFil[id]).length}</span></button>`).join("")}
+    <button class="fb" data-go="cf" style="margin-left:auto">Editar voos no Curfew →</button></div>
+  ${cwC().sample?`<p class="xmu" style="margin:0;font-size:12px;color:var(--yT)">⚠ Voos e curfews de exemplo do Excel antigo. Substituir em Curfew → Curfew table antes de uso operacional.</p>`:""}
+  <div class="row2"><section class="pn big" aria-label="Lista de voos"><div class="tw"><table class="xt" style="min-width:980px"><thead><tr><th style="padding:0;width:4px"></th>${C.map(([k,l])=>`<th class="${k==="srt"?"xr":""}" aria-sort="${fwS===k?(fwD>0?"ascending":"descending"):"none"}"><button class="thb" data-fws="${k}">${l}<span>${fwS===k?(fwD>0?"▲":"▼"):""}</span></button></th>`).join("")}</tr></thead>
+    <tbody id="fwtb">${fwBody(fwList(R))}</tbody></table></div>
+    <p class="xnote">Horas UTC · ${CWS[cwSeason()].n} · ETD, EET, TSAT, CTOT, matrícula e ATD introduzem-se no Curfew. Resultados não validados operacionalmente — confirmar com os procedimentos aprovados.</p></section>
+  ${x?fwDet(x):""}</div>`}
+function fwDet(x){const c=x.c,v=c.v,w=refWarn(v.reg,x.fl.d,c.eta!=null?c.eta:(c.std!=null&&cwT(c.s.ref)!=null?c.std+cwT(c.s.ref):null),sel).filter(([cl,t])=>!/^(EXTRA|HLDDST|SR |CS-T.* not in SR)/.test(t)&&!/ if STA /.test(t));
+  const all=refWarn(v.reg,x.fl.d,c.eta,sel),pct=c.m==null?0:Math.max(3,Math.min(100,Math.round(c.m/180*100)));
+  const kv=[["STD",x.std],["ETD",x.air?"—":x.etd],["DELAY",x.dly>0?"+"+x.dly+"′":"—"],["TSAT",x.ts],["CTOT",x.ct],["EET",x.eet],["ETA",x.eta],["INBOUND",x.inb+(x.ain?" "+x.ain:"")],["ATD",x.atd]];
+  return `<aside class="pn aside" aria-label="Detalhe do voo" style="gap:0"><div class="ph" style="letter-spacing:0"><div><div class="xm" style="font-size:18px">${esc(x.cs)}</div><div class="xmu" style="font-size:12px;font-weight:400">LIS → ${esc(x.d)}${x.reg?" · "+esc(x.reg):""}</div></div><span class="bdg k-${x.k}" style="margin-left:auto">${x.lab}</span><button class="tbtn" data-fwx aria-label="Fechar detalhe">✕</button></div>
+   <div class="kv">${kv.map(([k,v])=>`<div><small>${k}</small><b>${v?esc(v):"—"}</b></div>`).join("")}</div>
+   <div class="mbx"><small class="xmu" style="font-size:10.5px;font-weight:600;letter-spacing:.08em">CURFEW ${esc(x.d)} · ${CWS[cwSeason()].n}</small><div style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span class="big ${x.k==="crit"?"t-crit":x.k==="att"?"t-att":""}">${x.mT}</span><span class="xmu" style="font-size:12px">${x.cf?"até "+x.cf:"sem curfew definido"}</span></div>
+    <div class="pb" style="height:6px"><i class="c-${x.k}" style="width:${pct}%;height:6px"></i></div>${c.rot&&!x.air?`<div class="xmu" style="font-size:11px;margin-top:6px">${esc(c.rot[1])}${c.lat!=null?" · Latest dep "+cwF(c.lat):""}</div>`:""}</div>
+   <div style="padding:12px 14px;display:flex;flex-direction:column;gap:6px"><small class="xmu" style="font-size:10.5px;font-weight:600;letter-spacing:.08em">REFERÊNCIA AIRCRAFT</small><div class="chips">${all.length?all.map(([cl,t])=>refChip(cl,t)).join(""):`<span class="xmu" style="font-size:12px">Sem avisos${v.reg?"":" · introduza a matrícula no Curfew"}</span>`}</div></div>
+   <div style="display:flex;gap:8px;padding:0 14px 14px"><button class="btn" data-fwedit="${esc(x.id)}" style="flex:1;white-space:nowrap;padding:0 10px">Editar no Curfew</button><button class="btn sec" data-go="go" data-chk="cur" style="flex:1;white-space:nowrap;padding:0 10px">Checklist curfew</button></div></aside>`}
+function openIrops(d){return allT().filter(t=>t.g==="IROPS").map(t=>({t,n:doneOf(d,t),N:pts(t).length})).filter(o=>o.n>0&&o.n<o.N)}
+function repCount(d,g){return g.f.filter(([k])=>repV(d,k)).length}
+function prevHo(){const k=key(addD(fromKey(sel),-1));return (getDay(k).hon||"").trim()}
+function dashV(d,R){const rows=fwRows(R),G=rows.filter(r=>!r.air),crit=G.filter(isCrit),dly=rows.filter(r=>r.dly>15),reg=G.filter(r=>r.ct),ir=openIrops(d);
+  const nct=reg.map(r=>r.ct).sort()[0];
+  const kp=(cls,lab,val,sub,go,f)=>`<button class="kp ${cls}" data-go="${go}"${f?` data-fwf="${f}"`:""}><small>${lab}</small><b class="${cls==="crit"&&+val?"t-crit":""}">${val}</b><span>${sub}</span></button>`;
+  const att=[...G.filter(r=>["crit","att","mute"].includes(r.k)||r.c.st[2]===6),...G.filter(r=>r.k==="ok"&&(r.ct||r.dly>15))];
+  const sev={crit:0,att:1,info:2,mute:3,ok:4};att.sort((a,b)=>sev[a.k]-sev[b.k]||a.srt-b.srt);
+  const det=r=>r.c.st[2]===4?`STD ${esc(r.std)} · curfew ${esc(r.cf)} · introduzir EET/TTOT`:r.c.st[2]===7?`Sem curfew para ${esc(r.d)} nesta época`:`ETD ${esc(r.etd)}${r.dly>0?" (+"+r.dly+"′)":""}${r.ct?" · CTOT "+esc(r.ct):""} · ETA ${esc(r.eta)} · curfew ${esc(r.cf)}`;
+  const typ=r=>[r.k==="crit"||r.k==="att"?"Curfew":r.c.st[2]===4?"EET em falta":r.c.st[2]===6?"Extensão":"",r.ct?"CTOT":"",r.dly>15?"Atraso":""].filter(Boolean).join(" · ")||"—";
+  const tr=att.map(r=>`<tr data-fwo="${esc(r.id)}" tabindex="0"><td><span class="bdg k-${r.k}">${r.lab}</span></td><td class="xm"><b>${esc(r.cs)}</b></td><td class="xm">${esc(r.d)}</td><td class="xmu">${typ(r)}</td><td style="white-space:normal">${det(r)}</td><td class="xm xr ${r.k==="crit"?"t-crit":r.k==="att"?"t-att":"xmu"}"><b>${r.mT}</b></td></tr>`).join("")+
+    ir.map(o=>`<tr data-go="go" data-chk="${esc(o.t.id)}" tabindex="0" style="cursor:pointer"><td><span class="bdg k-att">IROPS</span></td><td class="xm">—</td><td class="xm">—</td><td class="xmu">${esc(o.t.t)}</td><td>Checklist aberta · ${o.n} de ${o.N} itens</td><td class="xm xr xmu">—</td></tr>`).join("");
+  const n=att.length+ir.length;
+  const al=[...crit.map(r=>["crit",`${esc(r.cs)} ${esc(r.d)} — ${r.lab.toLowerCase()} · margem ${r.mT}`]),
+    ...(()=>{const e=G.filter(r=>r.c.st[2]===4);return e.length?[["",`${e.length} voo(s) sem EET: ${e.map(r=>esc(r.d)).join(", ")}`]]:[]})(),
+    ...G.filter(r=>r.c.v.xr&&r.c.req==null).map(r=>["att",`${esc(r.cs)}: extensão pedida sem hora`]),
+    ...reg.map(r=>["info",`${esc(r.cs)} regulado · CTOT ${esc(r.ct)}`]),
+    ...(cwC().sample?[["att","Curfews de exemplo do Excel antigo — confirmar antes de uso operacional"]]:[])];
+  const turno=allT().filter(t=>t.g==="Turno"),ph=prevHo();
+  return `<section class="kps" aria-label="Indicadores do turno">
+    ${kp("","TOTAL DE VOOS",rows.length,`${G.length} em terra · ${rows.length-G.length} no ar`,"fw","all")}
+    ${kp("","ATRASADOS",dly.length,"ETD > STD +15′","fw","dly")}
+    ${kp("","REGULADOS · CTOT",reg.length,nct?"próximo CTOT "+esc(nct):"sem CTOT","fw","reg")}
+    ${kp(crit.length?"crit":"","CRÍTICOS · CURFEW",crit.length,crit.length?crit.map(r=>esc(r.d)).join(" · "):"nenhum","cf")}
+    ${kp("","IROPS ABERTAS",ir.length,ir.length?ir.map(o=>esc(o.t.t)).join(" · "):`${allT().filter(t=>t.g==="IROPS").length} checklists IROPS`,"go")}
+  </section>
+  <div class="row2"><section class="pn big" aria-labelledby="att"><h2 class="ph" id="att">SITUAÇÕES QUE EXIGEM ATENÇÃO<span class="xn">${n}</span><button class="lnk lk" data-go="fw">Abrir Flight Watch →</button></h2>
+    ${n?`<div class="tw"><table class="xt" style="min-width:640px"><thead><tr><th>ESTADO</th><th>VOO</th><th>DEST</th><th>TIPO</th><th>DETALHE</th><th class="xr">MARGEM</th></tr></thead><tbody>${tr}</tbody></table></div>`:`<p class="xemp">Sem situações a exigir atenção neste dia.</p>`}</section>
+   <aside class="aside" aria-label="Alertas e pendentes">
+    <section class="pn"><h2 class="ph">ALERTAS<span class="xn">${al.length}</span></h2>${al.length?`<ul class="xal">${al.map(([c,t])=>`<li class="${c}">${t}</li>`).join("")}</ul>`:`<p class="xemp">Sem alertas.</p>`}</section>
+    <section class="pn"><h2 class="ph">CHECKLISTS DO TURNO</h2><div class="xpg">${turno.map(t=>{const a=doneOf(d,t),N=pts(t).length,p=N?Math.round(a/N*100):0;return `<button data-go="go" data-chk="${esc(t.id)}"><span class="xl"><span>${esc(t.t)}</span><span class="xm ${a===N&&N?"":"xmu"}" style="${a===N&&N?"color:var(--gT)":""}">${a}/${N}</span></span><span class="pb" style="display:block"><i style="width:${p}%;${a===N&&N?"background:var(--g)":""}"></i></span></button>`}).join("")}</div></section>
+    <section class="pn"><h2 class="ph">RDO · PREENCHIMENTO</h2><div class="xpg">${RDO.map(g=>`<span class="xl"><span>${esc(g.h)}</span><span class="xm xmu">${repCount(d,g)}/${g.f.length}</span></span>`).join("")}<button class="lnk" data-go="go">Abrir RDO →</button></div></section>
+    <section class="pn"><h2 class="ph">DO HANDOVER ANTERIOR</h2><p class="xemp" style="white-space:pre-line;${ph?"color:var(--ink)":""}">${ph?esc(ph):"Sem notas do dia anterior."}</p></section>
+   </aside></div>`}
+function hoText(d,R){const rows=fwRows(R).filter(r=>!r.air),L=[];const dt=fromKey(sel).toLocaleDateString("pt-PT");L.push("HANDOVER "+dt+(SK[d.shift]?" · "+SK[d.shift].n:""),"");
+  const a=rows.filter(r=>r.k==="crit"||r.k==="att");L.push("VOOS CRÍTICOS / ATENÇÃO:",a.length?a.map(r=>`${r.cs} ${r.d} · ${r.lab} · margem ${r.mT}`).join("\n"):"nil","");
+  const e=rows.filter(r=>r.c.st[2]===4);L.push("PENDENTES:",e.length?"Sem EET: "+e.map(r=>r.cs+" "+r.d).join(", "):"nil","");
+  const ir=openIrops(d);L.push("IROPS:",ir.length?ir.map(o=>`${o.t.t} ${o.n}/${o.N}`).join("\n"):"nil","");
+  const oc=[["sys","System failures"],["smoth","Others (Shift Manager)"],["oth","Others (ATC)"]].filter(([k])=>repV(d,k));L.push("OCORRÊNCIAS:",oc.length?oc.map(([k,l])=>l+": "+repV(d,k)).join("\n"):"nil","");
+  L.push("NOTAS:",(d.hon||"").trim()||"nil");return L.join("\n")}
+function hoV(d,R){const rows=fwRows(R).filter(r=>!r.air),a=rows.filter(r=>r.k==="crit"||r.k==="att"),e=rows.filter(r=>r.c.st[2]===4||(r.c.v.xr&&r.c.req==null)),ir=openIrops(d);
+  const aog=allT().find(t=>t.id==="aog"),aN=aog?doneOf(d,aog):0,oc=[["sys","System failures"],["smoth","Others · Shift Manager"],["oth","Others · ATC"],["div","Diverted Flights"]].filter(([k])=>repV(d,k));
+  const fim=allT().find(t=>t.id==="fim"),fc=(d.checks||{}).fim||[],ph=prevHo();
+  const sec=(dot,t,n,body)=>`<section class="pn"><h2 class="ph"><span class="dt" style="background:${dot}"></span>${t}${n!=null?`<span class="xn">${n}</span>`:""}</h2>${body}</section>`;
+  const emp=t=>`<p class="xemp">${t}</p>`;
+  return `<div class="tool"><span class="xmu" style="font-size:12px">Preenche-se com os dados do dia: curfews, checklists e RDO. As notas ficam guardadas no dia e sincronizam.</span><button class="btn sec" data-hocopy style="margin-left:auto">Copiar handover</button></div>
+  <div class="hg">
+   ${sec(a.length?"var(--r)":"var(--line)","VOOS CRÍTICOS",a.length,a.length?a.map(r=>`<div class="li"><span class="xm" style="font-weight:600;min-width:70px">${esc(r.cs)}</span><span style="flex:1">${esc(r.d)} · ${r.lab} · margem ${r.mT}${r.cf?" para "+r.cf:""}</span></div>`).join(""):emp("Nenhum voo crítico."))}
+   ${sec(e.length?"var(--y)":"var(--line)","SITUAÇÕES PENDENTES",e.length,e.length?e.map(r=>`<div class="li"><span class="xm" style="font-weight:600;min-width:70px">${esc(r.cs)}</span><span style="flex:1">${esc(r.d)} · ${r.c.st[2]===4?"EET em falta":"extensão pedida sem hora"}</span></div>`).join(""):emp("Sem pendentes."))}
+   ${sec(ir.length?"var(--y)":"var(--line)","IROPS",ir.length,ir.length?ir.map(o=>`<button class="li" data-go="go" data-chk="${esc(o.t.id)}" style="width:100%;text-align:left"><span style="flex:1">${esc(o.t.t)}</span><span class="xm t-att">${o.n}/${o.N}</span></button>`).join(""):emp("Nenhuma checklist IROPS aberta."))}
+   ${sec(aN?"var(--y)":"var(--line)","AOG",null,aN?`<button class="li" data-go="go" data-chk="aog" style="width:100%;text-align:left"><span style="flex:1">Checklist AOG em curso</span><span class="xm">${aN}/${pts(aog).length}</span></button>`:emp("Nenhum AOG registado."))}
+   ${sec(oc.length?"var(--b)":"var(--line)","OCORRÊNCIAS",oc.length||null,oc.length?oc.map(([k,l])=>`<div class="li" style="flex-direction:column;gap:2px"><small class="xmu">${l}</small><span style="white-space:pre-line">${esc(repV(d,k))}</span></div>`).join(""):emp("Nada registado no RDO (System failures, Others, Diverted)."))}
+   ${fim?sec("var(--b)","AÇÕES POR EXECUTAR · FIM DE TURNO",`${doneOf(d,fim)}/${pts(fim).length}`,items(fim).map(i=>`<div class="li"><span class="xm ${fc.includes(i.id)?"":"xmu"}" style="${fc.includes(i.id)?"color:var(--gT)":""}">${fc.includes(i.id)?"✓":"○"}</span><span style="flex:1;${fc.includes(i.id)?"color:var(--mute);text-decoration:line-through":""}">${esc(i.t)}</span></div>`).join("")+`<div class="li"><button class="lnk" data-go="go" data-chk="fim">Abrir checklist Fim de turno →</button></div>`):""}
+  </div>
+  <section class="pn"><h2 class="ph">NOTAS PARA O TURNO SEGUINTE</h2><div style="padding:12px 14px"><label for="hon" class="xmu" style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Texto livre</label><textarea id="hon" placeholder="O que o próximo turno deve saber…">${esc(d.hon||"")}</textarea>
+   <p class="xmu" style="font-size:12px;margin:8px 0 0">Notas do dia anterior: <span style="color:var(--ink);white-space:pre-line">${ph?esc(ph):"sem notas."}</span></p></div></section>`}
+function admV(){const ls=lastSync?new Date(lastSync).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"}):"—";
+  return `<section class="pn"><h2 class="ph">CONFIGURAÇÕES · O QUE EXISTE HOJE<button class="btn" data-set style="margin-left:auto;height:32px">Abrir definições</button></h2>
+   <div class="adm"><div><span class="xlb">Código pessoal</span><span class="xm">${KEY?esc(KEY.slice(0,4))+"-••••-••••-••••":"—"}</span><p class="xmu" style="font-size:11px;margin:4px 0 0">Ver, copiar ou mudar em Definições.</p></div>
+    <div><span class="xlb">Nome (título do PDF)</span>${cfg.pname?esc(cfg.pname):'<span class="xmu">—</span>'}</div>
+    <div><span class="xlb">Horários dos turnos</span><span class="xm">${ST.filter(x=>x.h).map(x=>x.k+" "+hoursOf(x.k).join("–")).join(" · ")}</span></div>
+    <div><span class="xlb">Sincronização</span>${live?"Ligado":"Sem ligação"} · última ${ls} · ${dirty.size} por enviar</div>
+    <div><span class="xlb">Servidor</span><span class="xm" style="word-break:break-all">${esc(API)}</span></div>
+    <div><span class="xlb">Versão</span><span class="xm">${APPV}</span></div></div></section>
+  <section class="pn" style="border-style:dashed"><h2 class="ph">UTILIZADORES · DEPARTAMENTOS · PERFIS · PERMISSÕES<span class="bdg k-att">REQUER AUTORIZAÇÃO</span></h2>
+   <p class="xemp">Hoje cada pessoa entra só com o seu código pessoal e os dados ficam separados. Gerir utilizadores, perfis e permissões exige alterar o Worker e a base D1 — fica para uma fase própria, com a sua autorização.</p></section>`}
+function renderView(){const app=$("#app");if(!app)return;app.dataset.v=view;
+  document.querySelectorAll(".nv[data-v]").forEach(b=>{const on=b.dataset.v===view;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
+  $("#vt").textContent=VIEWS[view][0];$("#vs").textContent=VIEWS[view][1];
+  const d=getDay(sel),R=cwAll(d),G=R.filter(r=>!r.c.air),nc=G.filter(r=>[0,1,5].includes(r.c.st[2])).length,ne=G.filter(r=>r.c.st[2]===2||(r.c.v.xr&&r.c.req==null)).length;
+  const b=$("#nbCf");b.textContent=nc||"";b.hidden=!nc;const bn=$("#bellN");bn.textContent=nc+ne||"";bn.hidden=!(nc+ne);$("#bell").setAttribute("aria-label",`Notificações operacionais: ${nc} crítico(s), ${ne} em atenção`);
+  const dt=fromKey(sel);$("#dlab").textContent=(sel===todayK?"Hoje · ":"")+dt.toLocaleDateString("pt-PT",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
+  const s=SK[d.shift];$("#tshift").innerHTML=s?`<b>${esc(s.n)}</b>${d.start?` <span class="xm">${esc(d.start)}–${esc(d.end)}</span>`:""}`:"Sem turno";
+  $("#uname").textContent=cfg.pname||"Utilizador";$("#uini").textContent=(cfg.pname||"·").trim().charAt(0).toUpperCase()||"·";
+  const vw=$("#vw"),a=document.activeElement;if(lastV===view+sel&&a&&vw.contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"))return;lastV=view+sel;
+  vw.innerHTML=view==="dash"?dashV(d,R):view==="fw"?fwV(d,R):view==="ho"?hoV(d,R):view==="adm"?admV():"";
+  if(view==="ho"){const t=$("#hon");t&&fit(t)}}
+{const _r2=renderDay;renderDay=function(){_r2();renderView()}}
+$("#side").addEventListener("click",e=>{const b=e.target.closest(".nv[data-v]");if(b){fwSel=null;setView(b.dataset.v);return}
+  if(e.target.closest("#sideT")){const c=$("#app").classList.toggle("col");try{localStorage.setItem("occ-col",c?"1":"0")}catch(_){}$("#sideT").setAttribute("aria-label",c?"Expandir menu":"Recolher menu")}});
+try{if(localStorage.getItem("occ-col")==="1")$("#app").classList.add("col")}catch(_){}
+const goDay=k=>{sel=k;chk=null;if(sel<key(addD(winStart,3))||sel>key(addD(winStart,WN-8)))winStart=addD(fromKey(sel),-BACK);render()};
+$("#dprev").onclick=()=>goDay(key(addD(fromKey(sel),-1)));
+$("#dnext").onclick=()=>goDay(key(addD(fromKey(sel),1)));
+$("#dtoday").onclick=()=>goDay(todayK);
+$("#dgo").addEventListener("change",e=>{if(e.target.value){goDay(e.target.value);e.target.value=""}});
+$("#bell").onclick=()=>setView("dash");
+const vwE=$("#vw");
+vwE.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
+  if(x=g("[data-fwedit]")){const id=x.dataset.fwedit;cwV="fl";cwOpen=id;setView("cf");setTimeout(()=>document.querySelector(`[data-cwo="${id}"]`)?.scrollIntoView({block:"center"}),60);return}
+  if(x=g("[data-fwf]")){fwF=x.dataset.fwf;if(x.dataset.go==="fw"&&view!=="fw"){setView("fw");return}renderView();return}
+  if(x=g("[data-go]")){setView(x.dataset.go,{chk:x.dataset.chk});return}
+  if(x=g("[data-fws]")){const k=x.dataset.fws;fwD=fwS===k?-fwD:1;fwS=k;renderView();return}
+  if(g("[data-fwx]")){fwSel=null;renderView();return}
+  if(x=g("tr[data-fwo]")){const id=x.dataset.fwo;if(view!=="fw"){fwSel=id;setView("fw");return}fwSel=fwSel===id?null:id;renderView();return}
+  if(g("[data-set]")){settings();return}
+  if(g("[data-hocopy]")){const d=getDay(sel);copyText(hoText(d,cwAll(d)),"Handover");return}});
+vwE.addEventListener("keydown",e=>{const r=e.target.closest("tr[data-fwo],tr[data-go]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
+vwE.addEventListener("input",e=>{const t=e.target;
+  if(t.id==="fwq"){fwQ=t.value;$("#fwtb").innerHTML=fwBody(fwList(cwAll(getDay(sel))));return}
+  if(t.id==="hon"){fit(t);edit(sel,d=>{d.hon=t.value},700);renderCal()}});
+if(view==="cf")tab="cur";else if(view==="ac")tab="ref";
 /* events */
 $("#edtBtn").onclick=()=>{showEd=!showEd;try{localStorage.setItem("occ-ed",showEd?"1":"0")}catch(_){}if(!showEd&&paint){paint=null}applyEd();render()};
 $("#goto").addEventListener("change",e=>{const v=e.target.value;if(!v)return;sel=v;chk=null;winStart=addD(fromKey(v),-BACK);render();toSel();e.target.value=""});
@@ -1367,7 +1660,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="61";
+const APPV="62";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
