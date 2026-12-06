@@ -1445,8 +1445,8 @@ function markSaved(){const s=$("#saved");if(s)s.textContent="Guardado "+new Date
 function secRich(d,g,withHead){const P=[],H=[];
   if(withHead){P.push(g.h,"");H.push(`<p style="margin:0"><b>${esc(g.h)}</b></p><p style="margin:0"><br></p>`)}
   g.f.forEach(([k,l,ty])=>{const v=repV(d,k)||"nil";
-    if(ty==="rwy"){P.push(`${l}: ${v}`,"");H.push(`<p style="margin:0"><b>${esc(l)}:</b> <span style="font-weight:normal;text-decoration:none;font-style:normal">${esc(v)}</span></p><p style="margin:0"><br></p>`)}
-    else{P.push(`${l}:`,v,"");H.push(`<p style="margin:0"><b>${esc(l)}:</b></p><p style="margin:0"><span style="font-weight:normal;text-decoration:none;font-style:normal">${esc(v).replace(/\n/g,"<br>")}</span></p><p style="margin:0"><br></p>`)}});
+    if(ty==="rwy"){P.push(`${l}: ${v}`,"");H.push(`<p style="margin:0"><b>${esc(l)}:</b> <span style="font-weight:bold;text-decoration:none;font-style:normal">${esc(v)}</span></p><p style="margin:0"><br></p>`)}
+    else{P.push(`${l}:`,v,"");H.push(`<p style="margin:0"><b>${esc(l)}:</b></p><p style="margin:0"><span style="font-weight:bold;text-decoration:none;font-style:normal">${esc(v).replace(/\n/g,"<br>")}</span></p><p style="margin:0"><br></p>`)}});
   return {t:P.join("\n").replace(/\n+$/,""),h:H.join("").replace(/(<p style="margin:0"><br><\/p>)+$/,"")}}
 const secText=(d,g)=>secRich(d,g,false);
 function repText(d){const r=RDO.map(g=>secRich(d,g,true));return {t:r.map(x=>x.t).join("\n\n"),h:r.map(x=>x.h).join('<p style="margin:0"><br></p><p style="margin:0"><br></p>')}}
@@ -1739,7 +1739,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="71";
+const APPV="72";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
