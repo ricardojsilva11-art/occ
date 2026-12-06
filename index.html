@@ -1310,7 +1310,7 @@ function admV(){const ls=lastSync?new Date(lastSync).toLocaleTimeString("pt-PT",
     <div><span class="xlb">Versão</span><span class="xm">${APPV}</span></div></div></section>
   <section class="pn" style="border-style:dashed"><h2 class="ph">UTILIZADORES · DEPARTAMENTOS · PERFIS · PERMISSÕES<span class="bdg k-att">REQUER AUTORIZAÇÃO</span></h2>
    <p class="xemp">Hoje cada pessoa entra só com o seu código pessoal e os dados ficam separados. Gerir utilizadores, perfis e permissões exige alterar o Worker e a base D1 — fica para uma fase própria, com a sua autorização.</p></section>`}
-function renderView(){const app=$("#app");if(!app)return;app.dataset.v=view;
+function renderView(){const app=$("#app");if(!app)return;app.dataset.v=view;document.querySelectorAll("#dp [data-rep]").forEach(fit);
   document.querySelectorAll(".nv[data-v]").forEach(b=>{const on=b.dataset.v===view;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
   $("#vt").textContent=VIEWS[view][0];$("#vs").textContent=VIEWS[view][1];
   const d=getDay(sel),R=cwAll(d),G=R.filter(r=>!r.c.air),nc=G.filter(r=>[0,1,5].includes(r.c.st[2])).length,ne=G.filter(r=>r.c.st[2]===2||(r.c.v.xr&&r.c.req==null)).length;
@@ -1424,7 +1424,7 @@ async function copyText(t,label){let ok=false,h=null;if(t&&typeof t==="object"){
   if(ok){toast(label+" copiado");return}
   mbox.innerHTML=`<h3 id="mt">${esc(label)}</h3><p>Selecione o texto e copie (Ctrl+C, ou tocar sem largar → Copiar).</p><textarea class="cpbox" id="cpb" readonly></textarea><div class="bar" style="justify-content:flex-end"><button class="btn" id="mx">Fechar</button></div>`;
   (document.body.style.overflow="hidden",mod.classList.add("on"));const b=$("#cpb");b.value=t;b.focus();b.select()}
-const fit=t=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px"};
+const fit=t=>{if(!t.getClientRects().length)return;t.style.height="auto";t.style.height=t.scrollHeight+2+"px"};
 /* checklist editor */
 function confirmDel(t){mbox.innerHTML=`<h3 id="mt">Apagar “${esc(t.t)}”?</h3><p>${TPL.some(x=>x.id===t.id)?"É uma checklist original — pode repô-la mais tarde em “Editar checklists”.":"Esta checklist e os seus itens serão apagados."}</p><div class="bar" style="justify-content:flex-end"><button class="btn sec" id="mx">Cancelar</button><button class="btn" id="mdel" style="background:#dc2626">Apagar</button></div>`;
   (document.body.style.overflow="hidden",mod.classList.add("on"));$("#mdel").onclick=()=>{if(TPL.some(x=>x.id===t.id)){cfg.hidden=(cfg.hidden||[]).concat(t.id)}else{cfg.lists=(cfg.lists||[]).filter(x=>x.id!==t.id);delete cfg.extra[t.id]}saveCfg();closeM();renderDay();renderCal();toast("Checklist apagada")}}
@@ -1660,7 +1660,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="62";
+const APPV="63";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
