@@ -474,6 +474,7 @@ input,textarea{font-size:14px;min-height:38px}
 .flp small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--mute)}.flp{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.flp a{font-size:15px;font-weight:600;color:var(--bT);text-decoration:none}.flp small{width:100%}.flp .tbtn{height:26px;min-width:26px}
 .fleetb{height:40px;margin:2px 0 6px 46px;color:#fff}
 @media(max-width:560px){.flc{grid-template-columns:1fr 1fr}.flc>div:first-child{grid-column:1/-1}.fleetb{margin-left:0;width:100%}}
+.tmv{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;z-index:2}.tmv button{width:34px;height:30px;border-radius:6px;background:rgb(0 0 0/.45);color:#fff;font-size:12px;border:1px solid rgb(255 255 255/.25)}.tmv button:hover{background:rgb(0 0 0/.65)}
 /* telemóvel e tablet estreito: menu passa para barra inferior */
 @media(max-width:760px){
  .app{display:block}
@@ -593,7 +594,7 @@ IC.plane='<path d="M10.5 21l1.5-6-7-2 1-2 7 .5L17 4a1.5 1.5 0 0 1 2.5 1.5L16 12l
 IC.sys='<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 9l3 3-3 3M13 15h4"/>';
 IC.edit='<path d="M4 20h4L19 9l-4-4L4 16v4z"/>';
 const ICK=["list","plane","divert","wrench","clock","sun","moon","cloud","alert","plus","x"];
-const allT=()=>TPL.filter(t=>!(cfg.hidden||[]).includes(t.id)).concat(cfg.lists||[]);
+const allT=()=>{const L=TPL.filter(t=>!(cfg.hidden||[]).includes(t.id)).concat(cfg.lists||[]),o=cfg.order||[];if(!o.length)return L;const r=t=>{const i=o.indexOf(t.id);return i<0?1e4+L.indexOf(t):i};return L.slice().sort((a,b)=>r(a)-r(b))};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const p2=n=>String(n).padStart(2,"0");
@@ -1231,7 +1232,7 @@ function chkPane(d){
     ${editing?`<p class="note" style="margin:0 12px 8px">Toque num texto para o alterar. Use “＋ Ponto” para acrescentar pontos dentro de um item.</p>`:""}
     ${t.rdo?`<form class="rdoq" data-rdodiv><b>Enviar para o RDO · Diverted Flights</b><div><input id="dv1" placeholder="Voo (TP1234)" aria-label="Voo"><input id="dv2" placeholder="Alternante (OPO)" aria-label="Alternante"><input id="dv3" placeholder="Motivo / solução" aria-label="Motivo"></div><button class="btn" style="background:var(--k)">Adicionar ao RDO</button></form>`:""}
     <form class="addi" data-add="${t.id}"><input placeholder="Adicionar item a esta checklist" aria-label="Novo item"><button class="btn sec" style="flex:none">+</button></form></div>`}
-  const tile=t=>{const it=pts(t),n=doneOf(d,t),pc=it.length?n/it.length*100:0;return `<div class="tlw"><button class="tl${n===it.length&&it.length?" full":""}" data-oc="${t.id}" style="--k:${t.c}"><span class="tic">${svg(t.ic)}</span><span class="tnm">${esc(t.t)}${t.ref?`<small class="tref">${esc(t.ref)}</small>`:""}</span>${attOf(d).includes(t.id)?`<span class="tatt" title="Anexada ao RDO">📎</span>`:""}<span class="tpr"><span class="tbar"><i style="width:${pc}%"></i></span>${n===it.length&&it.length?"✓":n+"/"+it.length}</span></button>${editing?`<button class="tdel" data-dl="${t.id}" aria-label="Apagar ${esc(t.t)}">✕</button>`:""}</div>`};
+  const tile=t=>{const it=pts(t),n=doneOf(d,t),pc=it.length?n/it.length*100:0;return `<div class="tlw"><button class="tl${n===it.length&&it.length?" full":""}" data-oc="${t.id}" style="--k:${t.c}"><span class="tic">${svg(t.ic)}</span><span class="tnm">${esc(t.t)}${t.ref?`<small class="tref">${esc(t.ref)}</small>`:""}</span>${attOf(d).includes(t.id)?`<span class="tatt" title="Anexada ao RDO">📎</span>`:""}<span class="tpr"><span class="tbar"><i style="width:${pc}%"></i></span>${n===it.length&&it.length?"✓":n+"/"+it.length}</span></button>${editing?`<button class="tdel" data-dl="${t.id}" aria-label="Apagar ${esc(t.t)}">✕</button><span class="tmv"><button data-mv="${t.id}|-1" aria-label="Mover ${esc(t.t)} para trás">◀</button><button data-mv="${t.id}|1" aria-label="Mover ${esc(t.t)} para a frente">▶</button></span>`:""}</div>`};
   const addT=g=>editing?`<button class="tl tadd" data-new="${g}">${svg("plus")}<span class="tnm">Nova checklist</span></button>`:"";
   const hid=(cfg.hidden||[]).length;
   return `<div class="gtop"><span class="grp" style="margin:0">Turno</span><button class="pill" data-edit aria-pressed="${editing}">${editing?"✓ Concluir edição":"✎ Editar checklists"}</button></div>
@@ -1499,6 +1500,9 @@ function fleetHtml(ed){const L=cfg.fleet||[];
   :`<p class="emp" style="padding:4px 0 10px">Ainda não há contactos guardados.</p><button class="btn" data-fledit>Adicionar contactos</button>`}
   <p class="xmu" style="font-size:11px;margin:12px 0 0">Os contactos ficam só nos seus dados (protegidos pelo seu código) e sincronizam entre dispositivos; não ficam no código público da app.</p></div>`}
 function fleetPop(ed){mbox.innerHTML=fleetHtml(ed);document.body.style.overflow="hidden";mod.classList.add("on");setTimeout(()=>(mbox.querySelector("#flTxt")||mbox.querySelector("#mx"))?.focus(),30)}
+$("#dp").addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(!b)return;e.stopPropagation();const [id,dir]=b.dataset.mv.split("|"),L=allT(),ids=L.map(t=>t.id),t=L.find(x=>x.id===id);if(!t)return;
+  const grp=L.filter(x=>x.g===t.g).map(x=>x.id),gi=grp.indexOf(id),ni=gi+(+dir);if(ni<0||ni>=grp.length)return;const a=ids.indexOf(id),c=ids.indexOf(grp[ni]);[ids[a],ids[c]]=[ids[c],ids[a]];
+  cfg.order=ids;saveCfg();renderDay();setTimeout(()=>document.querySelector(`[data-mv="${id}|${dir}"]`)?.focus(),0)},true);
 {const _tg=togC;togC=function(k){_tg(k);const [tid,iid]=String(k).split("|"),t=allT().find(x=>x.id===tid);if(t&&t.pop&&t.pop[iid]==="fleet"&&((getDay(sel).checks||{})[tid]||[]).includes(iid))fleetPop(!(cfg.fleet||[]).length)}}
 $("#dp").addEventListener("click",e=>{if(e.target.closest("[data-fleet]")){e.stopPropagation();fleetPop(!(cfg.fleet||[]).length)}},true);
 mbox.addEventListener("click",e=>{if(!mbox.querySelector("[data-fleetpop]"))return;let x;
@@ -1767,7 +1771,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="77";
+const APPV="78";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
