@@ -1342,7 +1342,7 @@ function admV(){const ls=lastSync?new Date(lastSync).toLocaleTimeString("pt-PT",
     <div><span class="xlb">Versão</span><span class="xm">${APPV}</span></div></div></section>
   <section class="pn" style="border-style:dashed"><h2 class="ph">UTILIZADORES · DEPARTAMENTOS · PERFIS · PERMISSÕES<span class="bdg k-att">REQUER AUTORIZAÇÃO</span></h2>
    <p class="xemp">Hoje cada pessoa entra só com o seu código pessoal e os dados ficam separados. Gerir utilizadores, perfis e permissões exige alterar o Worker e a base D1 — fica para uma fase própria, com a sua autorização.</p></section>`}
-function renderView(){const app=$("#app");if(!app)return;app.dataset.v=view;document.querySelectorAll("#dp [data-rep]").forEach(fit);
+function renderView(){const app=$("#app");if(!app)return;const pv=app.dataset.v;app.dataset.v=view;if(view==="esc"){if(pv!=="esc")toSel();else{const st=$("#days"),se=st.querySelector(".sel");if(se&&(se.offsetLeft-st.offsetLeft<st.scrollLeft||se.offsetLeft-st.offsetLeft+se.offsetWidth>st.scrollLeft+st.clientWidth))toSel()}}document.querySelectorAll("#dp [data-rep]").forEach(fit);
   document.querySelectorAll(".nv[data-v]").forEach(b=>{const on=b.dataset.v===view;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
   $("#vt").textContent=VIEWS[view][0];$("#vs").textContent=VIEWS[view][1];
   const d=getDay(sel),R=cwAll(d),G=R.filter(r=>!r.c.air),nc=G.filter(r=>[0,1,5].includes(r.c.st[2])).length,ne=G.filter(r=>r.c.st[2]===2||(r.c.v.xr&&r.c.req==null)).length;
@@ -1356,7 +1356,7 @@ function renderView(){const app=$("#app");if(!app)return;app.dataset.v=view;docu
   vw.innerHTML=view==="dash"?dashV(d,R):view==="fw"?fwV(d,R):view==="ho"?hoV(d,R):view==="adm"?admV():"";
   if(view==="ho"){const t=$("#hon");t&&fit(t)}}
 {const _r2=renderDay;renderDay=function(){_r2();renderView()}}
-$("#side").addEventListener("click",e=>{const b=e.target.closest(".nv[data-v]");if(b){fwSel=null;setView(b.dataset.v);return}
+$("#side").addEventListener("click",e=>{const b=e.target.closest(".nv[data-v]");if(b){fwSel=null;if(b.dataset.v==="esc"&&sel!==todayK){sel=todayK;chk=null;winStart=addD(fromKey(sel),-BACK)}setView(b.dataset.v);return}
   if(e.target.closest("#sideT")){const c=$("#app").classList.toggle("col");try{localStorage.setItem("occ-col",c?"1":"0")}catch(_){}$("#sideT").setAttribute("aria-label",c?"Expandir menu":"Recolher menu")}});
 try{if(localStorage.getItem("occ-col")==="1")$("#app").classList.add("col")}catch(_){}
 const goDay=k=>{sel=k;chk=null;if(sel<key(addD(winStart,3))||sel>key(addD(winStart,WN-8)))winStart=addD(fromKey(sel),-BACK);render()};
@@ -1739,7 +1739,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="69";
+const APPV="70";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
