@@ -493,7 +493,7 @@ input,textarea{font-size:14px;min-height:38px}
   <div class="ng">OPERAÇÃO</div>
   <button class="nv" data-v="dash" data-s="Painel" title="Dashboard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></svg><span class="lbl">Dashboard</span></button>
   <button class="nv" data-v="go" data-s="Relatório" title="Relatório e Checklist"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2 2 4-4M8 17h8"/></svg><span class="lbl">Relatório e Checklist</span></button>
-  <button class="nv" data-v="fw" data-s="Flights" title="Flight Watch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 21l1.5-6-7-2 1-2 7 .5L17 4a1.5 1.5 0 0 1 2.5 1.5L16 12l2 7-2 1-3.5-5-2 6z"/></svg><span class="lbl">Flight Watch</span></button>
+  <button class="nv" data-v="fw" data-s="Flights" title="Flight List"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 21l1.5-6-7-2 1-2 7 .5L17 4a1.5 1.5 0 0 1 2.5 1.5L16 12l2 7-2 1-3.5-5-2 6z"/></svg><span class="lbl">Flight List</span></button>
   <button class="nv" data-v="cf" data-s="Curfew" title="Curfew"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="lbl">Curfew</span><span class="nb" id="nbCf" hidden></span></button>
   <div class="ng">TURNO</div>
   <button class="nv" data-v="ho" data-s="Handover" title="Handover"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg><span class="lbl">Handover</span></button>
@@ -1235,7 +1235,7 @@ function chkPane(d){
 function render(){renderCal();renderDay();applyEd();const u=$("#uname");if(u)u.textContent=cfg.pname||"Utilizador"}
 const _rd=renderDay;renderDay=function(){_rd();document.querySelectorAll("[data-rep]").forEach(fit)};
 /* ===== REDESIGN: navegação por módulos e vistas novas (só leitura dos dados existentes) ===== */
-const VIEWS={dash:["Dashboard","Situação do turno"],fw:["Flight Watch","Partidas · janela de curfew"],cf:["Curfew","Night stops · limites e extensões"],go:["Relatório e Checklist","RDO · checklists"],ho:["Handover","Passagem de turno"],esc:["Escala","Escala pessoal · RDO, checklists e curfews do dia"],ac:["Aircraft","SR degradation · Autoland · Fuel policy"],adm:["Administração","Configurações"]};
+const VIEWS={dash:["Dashboard","Situação do turno"],fw:["Flight List","Partidas · janela de curfew"],cf:["Curfew","Night stops · limites e extensões"],go:["Relatório e Checklist","RDO · checklists"],ho:["Handover","Passagem de turno"],esc:["Escala","Escala pessoal · RDO, checklists e curfews do dia"],ac:["Aircraft","SR degradation · Autoland · Fuel policy"],adm:["Administração","Configurações"]};
 let view="dash";try{const v=localStorage.getItem("occ-view");if(VIEWS[v])view=v}catch(_){}
 let fwQ="",fwF="all",fwS="k",fwD=1,fwSel=null,lastV="";
 function setView(v,opt){if(!VIEWS[v])return;view=v;try{localStorage.setItem("occ-view",v)}catch(_){}
@@ -1302,7 +1302,7 @@ function dashV(d,R){const rows=fwRows(R),G=rows.filter(r=>!r.air),crit=G.filter(
     ${kp(crit.length?"kp-crit":"kp-ok","CRÍTICOS · CURFEW",crit.length,crit.length?crit.map(r=>esc(r.d)).join(" · "):"nenhum","cf")}
     ${kp(ir.length?"kp-ir":"kp-ok","IROPS ABERTAS",ir.length,ir.length?ir.map(o=>esc(o.t.t)).join(" · "):`${allT().filter(t=>t.g==="IROPS").length} checklists IROPS`,"go")}
   </section>
-  <div class="row2"><section class="pn big" aria-labelledby="att"><h2 class="ph" id="att">SITUAÇÕES QUE EXIGEM ATENÇÃO<span class="xn">${n}</span><button class="lnk lk" data-go="fw">Abrir Flight Watch →</button></h2>
+  <div class="row2"><section class="pn big" aria-labelledby="att"><h2 class="ph" id="att">SITUAÇÕES QUE EXIGEM ATENÇÃO<span class="xn">${n}</span><button class="lnk lk" data-go="fw">Abrir Flight List →</button></h2>
     ${n?`<div class="tw"><table class="xt" style="min-width:640px"><thead><tr><th>ESTADO</th><th>VOO</th><th>DEST</th><th>TIPO</th><th>DETALHE</th><th class="xr">MARGEM</th></tr></thead><tbody>${tr}</tbody></table></div>`:`<p class="xemp">Sem situações a exigir atenção neste dia.</p>`}</section>
    <aside class="aside" aria-label="Alertas e pendentes">
     <section class="pn"><h2 class="ph">ALERTAS<span class="xn">${al.length}</span></h2>${al.length?`<ul class="xal">${al.map(([c,t])=>`<li class="${c}">${t}</li>`).join("")}</ul>`:`<p class="xemp">Sem alertas.</p>`}</section>
@@ -1478,7 +1478,7 @@ function newList(g){let col=SW[(cfg.lists||[]).length%SW.length],ic="list";
 const mod=$("#mod"),mbox=$("#mbox");let parsed=null;
 const closeM=()=>{document.body.style.overflow="";mod.classList.remove("on");parsed=null;mbox.onclick=null};
 mod.addEventListener("click",e=>{if(e.target===mod)closeM()});
-/* Flight Watch: voo numa janela pop-up, editável (grava com a mesma lógica do Curfew: cwChange) */
+/* Flight List: voo numa janela pop-up, editável (grava com a mesma lógica do Curfew: cwChange) */
 function fwPopHtml(id){const R=cwAll(getDay(sel)),x=fwRows(R).find(r=>r.id===id);if(!x)return null;
   const ord=fwList(R).map(r=>r.id),j=ord.indexOf(id),pv=j>0?ord[j-1]:null,nx=j>=0&&j<ord.length-1?ord[j+1]:null;
   const c=x.c,v=c.v,fl=x.fl,ne=!c.air&&c.st[2]===4,SE=cwSeason();
@@ -1739,7 +1739,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="68";
+const APPV="69";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
