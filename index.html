@@ -1474,8 +1474,7 @@ function fwPopHtml(id){const R=cwAll(getDay(sel)),x=fwRows(R).find(r=>r.id===id)
   ${c.air?"":`<div class="fpgh">↩ AVIÃO INBOUND <span>${v.inbd!=null&&v.inbd!==(fl.inb||"")?"alterado hoje · tabela: "+esc(fl.inb||"—"):"da tabela"}</span></div>
   <div class="fpg">${inp("Voo inbound",`data-cwi="${esc(id)}" autocapitalize="characters"`,v.inbd??fl.inb??"","ex. TAP441")}${tm("ETA inbound","ain",v.inbd!=null&&v.inbd!==(fl.inb||"")?"hh:mm":"STA "+(c.s.sta||"—"))}</div>`}
   <div class="fpgh">✈ PARTIDA ${esc(x.cs)}</div>
-  <div class="fpg">${inp("Matrícula",`data-cwr="${esc(id)}" autocapitalize="characters"`,v.reg,"CS-TNM")}
-   ${c.air?"":tm("ETD hoje","etd","prog "+(c.s.std||"—"))}
+  <div class="fpg">   ${c.air?"":tm("ETD hoje","etd","prog "+(c.s.std||"—"))}
    <div class="fpl">EET / TTOT<input inputmode="numeric" data-cwf="${esc(id)}|eet" class="${ne?"cw-need":""}" value="${esc(v.eet||"")}" placeholder="${c.s.ref?"ref "+esc(c.s.ref):"hh:mm"}" autocomplete="off" aria-label="EET / TTOT"><label class="fpc"><input type="checkbox" data-cwh="${esc(id)}" ${v.hci?"checked":""}> High CI</label></div>
    ${c.air?"":tm("TSAT","ts","—")+tm("CTOT","ct","—")}
    ${tm("ATD"+(c.air?" · apagar para desfazer":""),"atd","quando descolar")}</div>
@@ -1483,7 +1482,7 @@ function fwPopHtml(id){const R=cwAll(getDay(sel)),x=fwRows(R).find(r=>r.id===id)
   <div class="fpg"><label class="fpc" style="align-self:end;min-height:38px"><input type="checkbox" data-cwx="${esc(id)}" ${v.xr?"checked":""}> Extensão pedida</label>${v.xr?tm("Extensão até","xt","hh:mm"):""}</div>
   ${v.xr&&c.req==null?`<p class="cw-err" style="margin:6px 0 0">Introduza a hora da extensão.</p>`:""}
   <div class="fpgh">REFERÊNCIA AIRCRAFT</div>
-  <div class="chips">${w.length?w.map(([cl,t])=>refChip(cl,t)).join(""):`<span class="xmu" style="font-size:12px">Sem avisos${v.reg?"":" · introduza a matrícula"}</span>`}</div>
+  <div class="chips">${w.length?w.map(([cl,t])=>refChip(cl,t)).join(""):`<span class="xmu" style="font-size:12px">Sem avisos</span>`}</div>
   <div class="bar" style="justify-content:flex-end;margin-top:16px;gap:8px;flex-wrap:wrap"><button class="btn sec" data-go="go" data-chk="cur">Checklist risco de curfew</button><button class="btn sec" data-fwedit="${esc(id)}">Abrir no Curfew</button><button class="btn" data-close>Fechar</button></div>
   <p class="xmu" style="font-size:11px;margin:10px 0 0">Horas UTC · grava ao sair de cada campo (Tab ou Enter) · sincroniza como o resto. Resultados não validados operacionalmente.</p></div>`}
 function fwPopShow(id,focus){const h=fwPopHtml(id);if(!h){closeM();return}fwSel=id;mbox.innerHTML=h;
@@ -1713,7 +1712,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="65";
+const APPV="66";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
