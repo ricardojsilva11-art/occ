@@ -446,6 +446,28 @@ input,textarea{font-size:14px;min-height:38px}
 .fpl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}.fpl input:not([type=checkbox]){font-family:"IBM Plex Mono",monospace;font-size:15px;color:var(--ink)}
 .fpc{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer}.fpc input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
 @media(max-width:560px){.fps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* cor com significado */
+.app{--va:#4B9DDA}.app[data-v=dash]{--va:#7C8CF8}.app[data-v=go]{--va:#2BB5A8}.app[data-v=fw]{--va:#3FA9F5}.app[data-v=cf]{--va:#9B7BF0}.app[data-v=ho]{--va:#E07BB3}.app[data-v=esc]{--va:#58C4DD}.app[data-v=ac]{--va:#A3B1C6}.app[data-v=adm]{--va:#8C9AAE}
+.nv[data-v=dash]{--c:#7C8CF8}.nv[data-v=go]{--c:#2BB5A8}.nv[data-v=fw]{--c:#3FA9F5}.nv[data-v=cf]{--c:#9B7BF0}.nv[data-v=ho]{--c:#E07BB3}.nv[data-v=esc]{--c:#58C4DD}.nv[data-v=ac]{--c:#A3B1C6}.nv[data-v=adm]{--c:#8C9AAE}
+.nv svg{color:var(--c)}.nv.on{border-left-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.top h1{display:flex;align-items:center;gap:9px}.top h1::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--va)}
+.top{border-bottom:1px solid var(--line);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--va) 55%,transparent)}
+.kp{border-top:3px solid var(--line)}
+.kp-crit{--k:#E05252;--kt:#F08A8A}.kp-att{--k:#E5AD45;--kt:#F0C46E}.kp-info{--k:#4B9DDA;--kt:#7DBAE8}.kp-ir{--k:#F28C45;--kt:#F6A973}.kp-ok{--k:#36B37E;--kt:#7FD3AE}
+.kp[class*=kp-]{border-top-color:var(--k);background:color-mix(in srgb,var(--k) 9%,var(--card))}.kp[class*=kp-] b{color:var(--kt)}.kp-crit{border-color:#7A3A40;border-top-color:var(--k)}
+.xt tr.r-crit{background:rgb(224 82 82/.11)}.xt tr.r-att{background:rgb(229 173 69/.09)}.xt tr.r-crit:hover{background:rgb(224 82 82/.18)}.xt tr.r-att:hover{background:rgb(229 173 69/.15)}
+.xt tr.r-crit td:nth-child(2) b,.xt tr.r-crit td:nth-child(2){color:var(--rT)}
+.mp{display:inline-block;min-width:58px;text-align:center;font:600 12.5px "IBM Plex Mono",monospace;border-radius:4px;padding:2px 7px;color:var(--ink);background:var(--card2)}
+.m-crit{color:#fff;background:var(--r)}.m-att{color:#1a1206;background:var(--y)}.m-ok{color:var(--gT);background:rgb(54 179 126/.15)}.m-info{color:var(--bT);background:rgb(75 157 218/.15)}.m-mute{color:var(--mute);background:none;min-width:0;padding:0}
+.tstat{display:flex;flex-wrap:wrap;gap:6px}.sc{height:26px;padding:0 9px;border-radius:13px;font:700 11px Inter,sans-serif;letter-spacing:.05em;display:inline-flex;align-items:center;border:1px solid transparent}
+.sc.s-crit{background:var(--r);color:#fff}.sc.s-att{background:rgb(229 173 69/.18);color:var(--yT);border-color:rgb(229 173 69/.45)}.sc.s-mute{background:rgb(155 170 189/.14);color:#C3CDD9}.sc.s-ok{background:rgb(54 179 126/.15);color:var(--gT)}
+.xal li{display:flex;gap:9px;align-items:flex-start;margin:4px 8px;border-radius:0 6px 6px 0}.xal li::before{content:"•";font-weight:700;width:14px;flex:none;text-align:center}
+.xal li.crit{background:rgb(224 82 82/.12)}.xal li.crit::before{content:"▲";color:var(--rT);font-size:11px;line-height:18px}
+.xal li.att{background:rgb(229 173 69/.10)}.xal li.att::before{content:"!";color:var(--yT)}.xal li.info{background:rgb(75 157 218/.10)}.xal li.info::before{content:"i";color:var(--bT);font-style:italic}
+.pn.s-crit{border-color:#7A3A40}.pn.s-crit .ph{background:rgb(224 82 82/.14);color:var(--rT)}.pn.s-att{border-color:#6B5A2E}.pn.s-att .ph{background:rgb(229 173 69/.12);color:var(--yT)}.pn.s-info .ph{background:rgb(75 157 218/.10);color:var(--bT)}
+.rsec h3[data-rsec="0"]{border-left:4px solid #4B9DDA;background:linear-gradient(90deg,rgb(75 157 218/.20),#172636 60%)}.rsec h3[data-rsec="1"]{border-left:4px solid #2BB5A8;background:linear-gradient(90deg,rgb(43 181 168/.20),#172636 60%)}
+.rsec:has(h3[data-rsec="0"]) textarea[data-rep]:not(:placeholder-shown){border-left:3px solid #4B9DDA;background:rgb(75 157 218/.06)}
+.rsec:has(h3[data-rsec="1"]) textarea[data-rep]:not(:placeholder-shown){border-left:3px solid #2BB5A8;background:rgb(43 181 168/.06)}
 /* telemóvel e tablet estreito: menu passa para barra inferior */
 @media(max-width:760px){
  .app{display:block}
@@ -491,6 +513,7 @@ input,textarea{font-size:14px;min-height:38px}
       <button id="dnext" aria-label="Dia seguinte">›</button>
       <button id="dtoday">Hoje</button>
     </div>
+    <span class="tstat" id="tstat" role="group" aria-label="Estado operacional"></span>
     <span class="clock" id="clk">--:--<small>UTC</small></span>
     <span id="tshift">—</span>
     <span class="sync" id="sync"><i></i>A ligar…</span>
@@ -1227,12 +1250,12 @@ const isCrit=r=>!r.air&&r.k==="crit";
 const tFil={all:()=>true,crit:r=>isCrit(r),att:r=>!r.air&&r.k==="att",dly:r=>r.dly>15,reg:r=>!!r.ct,eet:r=>!r.air&&r.c.st[2]===4,air:r=>r.air};
 const dash0=v=>v||'<span class="xmu">—</span>';
 function fwBody(rows){if(!rows.length)return `<tr><td colspan="15" class="xemp" style="text-align:center">${cwAll(getDay(sel)).length?"Nenhum voo corresponde aos filtros.":"Sem voos para este dia. Adicione-os no Curfew (colar lista ou + voo)."}</td></tr>`;
-  return rows.map(r=>`<tr data-fwo="${esc(r.id)}" tabindex="0" class="${r.id===fwSel?"xsel":""}"><td class="xbar c-${r.k}"></td><td class="xm"><b>${esc(r.cs)}</b></td><td class="xm">${dash0(esc(r.reg))}</td><td class="xm">${esc(r.d)}</td>
+  return rows.map(r=>`<tr data-fwo="${esc(r.id)}" tabindex="0" class="${r.id===fwSel?"xsel ":""}r-${r.k}"><td class="xbar c-${r.k}"></td><td class="xm"><b>${esc(r.cs)}</b></td><td class="xm">${dash0(esc(r.reg))}</td><td class="xm">${esc(r.d)}</td>
   <td class="xm xmu">${dash0(esc(r.inb))}${r.ain?` <span class="xmu">${esc(r.ain)}</span>`:""}</td><td class="xm xmu">${dash0(esc(r.std))}</td><td class="xm">${r.air?"ATD "+esc(r.atd):dash0(esc(r.etd))}</td>
   <td class="xm ${r.dly>=60?"t-crit":r.dly>15?"t-att":"xmu"}"><b>${r.dly>0?"+"+r.dly+"′":"—"}</b></td><td class="xm">${dash0(esc(r.ts))}</td><td class="xm ${r.ct?"t-info":""}">${dash0(esc(r.ct))}</td><td class="xm">${dash0(esc(r.eet))}</td>
-  <td class="xm">${dash0(r.eta)}</td><td class="xm xmu">${dash0(r.cf)}</td><td class="xm xr ${r.k==="crit"?"t-crit":r.k==="att"?"t-att":""}"><b>${r.mT}</b></td><td><span class="bdg k-${r.k}" title="${esc(r.c.st[1])}">${r.lab}</span></td></tr>`).join("")}
+  <td class="xm">${dash0(r.eta)}</td><td class="xm xmu">${dash0(r.cf)}</td><td class="xm xr"><span class="mp m-${r.k}">${r.mT}</span></td><td><span class="bdg k-${r.k}" title="${esc(r.c.st[1])}">${r.lab}</span></td></tr>`).join("")}
 function fwList(R){const q=fwQ.trim().toUpperCase();let rows=fwRows(R).filter(tFil[fwF]||tFil.all).filter(r=>!q||(r.cs+" "+r.reg+" "+r.d+" "+r.inb).toUpperCase().includes(q));
-  const k=fwS;rows.sort((a,b)=>{const x=a[k],y=b[k];if(x==null||x==="")return 1;if(y==null||y==="")return -1;return(x>y?1:x<y?-1:0)*fwD});return rows}
+  const k=fwS,SV={crit:0,att:1,info:2,mute:3,ok:4};rows.sort((a,b)=>{if(k==="k")return((SV[a.k]-SV[b.k])||(a.srt-b.srt))*fwD;const x=a[k],y=b[k];if(x==null||x==="")return 1;if(y==null||y==="")return -1;return(x>y?1:x<y?-1:0)*fwD});return rows}
 function fwV(d,R){const all=fwRows(R),F=[["all","Todos"],["crit","Críticos"],["att","Atenção"],["dly","Atrasados"],["reg","Regulados"],["eet","Sem EET"],["air","No ar"]];
   const C=[["cs","VOO"],["reg","MATR."],["d","DEST"],["inb","INBOUND · ETA"],["std","STD"],["etd","ETD"],["dly","DELAY"],["ts","TSAT"],["ct","CTOT"],["eet","EET"],["eta","ETA"],["cf","CURFEW"],["srt","MARGEM"],["k","ESTADO"]];
   return `<div class="tool"><label class="srch"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--mute)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="fwq" value="${esc(fwQ)}" placeholder="Voo, matrícula, destino" aria-label="Pesquisar voo, matrícula ou destino" autocomplete="off"></label>
@@ -1257,12 +1280,12 @@ function repCount(d,g){return g.f.filter(([k])=>repV(d,k)).length}
 function prevHo(){const k=key(addD(fromKey(sel),-1));return (getDay(k).hon||"").trim()}
 function dashV(d,R){const rows=fwRows(R),G=rows.filter(r=>!r.air),crit=G.filter(isCrit),dly=rows.filter(r=>r.dly>15),reg=G.filter(r=>r.ct),ir=openIrops(d);
   const nct=reg.map(r=>r.ct).sort()[0];
-  const kp=(cls,lab,val,sub,go,f)=>`<button class="kp ${cls}" data-go="${go}"${f?` data-fwf="${f}"`:""}><small>${lab}</small><b class="${cls==="crit"&&+val?"t-crit":""}">${val}</b><span>${sub}</span></button>`;
+  const kp=(cls,lab,val,sub,go,f)=>`<button class="kp ${cls}" data-go="${go}"${f?` data-fwf="${f}"`:""}><small>${lab}</small><b>${val}</b><span>${sub}</span></button>`;
   const att=[...G.filter(r=>["crit","att","mute"].includes(r.k)||r.c.st[2]===6),...G.filter(r=>r.k==="ok"&&(r.ct||r.dly>15))];
   const sev={crit:0,att:1,info:2,mute:3,ok:4};att.sort((a,b)=>sev[a.k]-sev[b.k]||a.srt-b.srt);
   const det=r=>r.c.st[2]===4?`STD ${esc(r.std)} · curfew ${esc(r.cf)} · introduzir EET/TTOT`:r.c.st[2]===7?`Sem curfew para ${esc(r.d)} nesta época`:`ETD ${esc(r.etd)}${r.dly>0?" (+"+r.dly+"′)":""}${r.ct?" · CTOT "+esc(r.ct):""} · ETA ${esc(r.eta)} · curfew ${esc(r.cf)}`;
   const typ=r=>[r.k==="crit"||r.k==="att"?"Curfew":r.c.st[2]===4?"EET em falta":r.c.st[2]===6?"Extensão":"",r.ct?"CTOT":"",r.dly>15?"Atraso":""].filter(Boolean).join(" · ")||"—";
-  const tr=att.map(r=>`<tr data-fwo="${esc(r.id)}" tabindex="0"><td><span class="bdg k-${r.k}">${r.lab}</span></td><td class="xm"><b>${esc(r.cs)}</b></td><td class="xm">${esc(r.d)}</td><td class="xmu">${typ(r)}</td><td style="white-space:normal">${det(r)}</td><td class="xm xr ${r.k==="crit"?"t-crit":r.k==="att"?"t-att":"xmu"}"><b>${r.mT}</b></td></tr>`).join("")+
+  const tr=att.map(r=>`<tr data-fwo="${esc(r.id)}" tabindex="0" class="r-${r.k}"><td><span class="bdg k-${r.k}">${r.lab}</span></td><td class="xm"><b>${esc(r.cs)}</b></td><td class="xm">${esc(r.d)}</td><td class="xmu">${typ(r)}</td><td style="white-space:normal">${det(r)}</td><td class="xm xr"><span class="mp m-${r.k}">${r.mT}</span></td></tr>`).join("")+
     ir.map(o=>`<tr data-go="go" data-chk="${esc(o.t.id)}" tabindex="0" style="cursor:pointer"><td><span class="bdg k-att">IROPS</span></td><td class="xm">—</td><td class="xm">—</td><td class="xmu">${esc(o.t.t)}</td><td>Checklist aberta · ${o.n} de ${o.N} itens</td><td class="xm xr xmu">—</td></tr>`).join("");
   const n=att.length+ir.length;
   const al=[...crit.map(r=>["crit",`${esc(r.cs)} ${esc(r.d)} — ${r.lab.toLowerCase()} · margem ${r.mT}`]),
@@ -1272,11 +1295,11 @@ function dashV(d,R){const rows=fwRows(R),G=rows.filter(r=>!r.air),crit=G.filter(
     ...(cwC().sample?[["att","Curfews de exemplo do Excel antigo — confirmar antes de uso operacional"]]:[])];
   const turno=allT().filter(t=>t.g==="Turno"),ph=prevHo();
   return `<section class="kps" aria-label="Indicadores do turno">
-    ${kp("","TOTAL DE VOOS",rows.length,`${G.length} em terra · ${rows.length-G.length} no ar`,"fw","all")}
-    ${kp("","ATRASADOS",dly.length,"ETD > STD +15′","fw","dly")}
-    ${kp("","REGULADOS · CTOT",reg.length,nct?"próximo CTOT "+esc(nct):"sem CTOT","fw","reg")}
-    ${kp(crit.length?"crit":"","CRÍTICOS · CURFEW",crit.length,crit.length?crit.map(r=>esc(r.d)).join(" · "):"nenhum","cf")}
-    ${kp("","IROPS ABERTAS",ir.length,ir.length?ir.map(o=>esc(o.t.t)).join(" · "):`${allT().filter(t=>t.g==="IROPS").length} checklists IROPS`,"go")}
+    ${kp("kp-info","TOTAL DE VOOS",rows.length,`${G.length} em terra · ${rows.length-G.length} no ar`,"fw","all")}
+    ${kp(dly.length?"kp-att":"kp-ok","ATRASADOS",dly.length,"ETD > STD +15′","fw","dly")}
+    ${kp(reg.length?"kp-info":"kp-ok","REGULADOS · CTOT",reg.length,nct?"próximo CTOT "+esc(nct):"sem CTOT","fw","reg")}
+    ${kp(crit.length?"kp-crit":"kp-ok","CRÍTICOS · CURFEW",crit.length,crit.length?crit.map(r=>esc(r.d)).join(" · "):"nenhum","cf")}
+    ${kp(ir.length?"kp-ir":"kp-ok","IROPS ABERTAS",ir.length,ir.length?ir.map(o=>esc(o.t.t)).join(" · "):`${allT().filter(t=>t.g==="IROPS").length} checklists IROPS`,"go")}
   </section>
   <div class="row2"><section class="pn big" aria-labelledby="att"><h2 class="ph" id="att">SITUAÇÕES QUE EXIGEM ATENÇÃO<span class="xn">${n}</span><button class="lnk lk" data-go="fw">Abrir Flight Watch →</button></h2>
     ${n?`<div class="tw"><table class="xt" style="min-width:640px"><thead><tr><th>ESTADO</th><th>VOO</th><th>DEST</th><th>TIPO</th><th>DETALHE</th><th class="xr">MARGEM</th></tr></thead><tbody>${tr}</tbody></table></div>`:`<p class="xemp">Sem situações a exigir atenção neste dia.</p>`}</section>
@@ -1295,7 +1318,7 @@ function hoText(d,R){const rows=fwRows(R).filter(r=>!r.air),L=[];const dt=fromKe
 function hoV(d,R){const rows=fwRows(R).filter(r=>!r.air),a=rows.filter(r=>r.k==="crit"||r.k==="att"),e=rows.filter(r=>r.c.st[2]===4||(r.c.v.xr&&r.c.req==null)),ir=openIrops(d);
   const aog=allT().find(t=>t.id==="aog"),aN=aog?doneOf(d,aog):0,oc=[["sys","System failures"],["smoth","Others · Shift Manager"],["oth","Others · ATC"],["div","Diverted Flights"]].filter(([k])=>repV(d,k));
   const fim=allT().find(t=>t.id==="fim"),fc=(d.checks||{}).fim||[],ph=prevHo();
-  const sec=(dot,t,n,body)=>`<section class="pn"><h2 class="ph"><span class="dt" style="background:${dot}"></span>${t}${n!=null?`<span class="xn">${n}</span>`:""}</h2>${body}</section>`;
+  const sec=(dot,t,n,body)=>`<section class="pn ${({"var(--r)":"s-crit","var(--y)":"s-att","var(--b)":"s-info"})[dot]||""}"><h2 class="ph"><span class="dt" style="background:${dot}"></span>${t}${n!=null?`<span class="xn">${n}</span>`:""}</h2>${body}</section>`;
   const emp=t=>`<p class="xemp">${t}</p>`;
   return `<div class="tool"><span class="xmu" style="font-size:12px">Preenche-se com os dados do dia: curfews, checklists e RDO. As notas ficam guardadas no dia e sincronizam.</span><button class="btn sec" data-hocopy style="margin-left:auto">Copiar handover</button></div>
   <div class="hg">
@@ -1326,6 +1349,8 @@ function renderView(){const app=$("#app");if(!app)return;app.dataset.v=view;docu
   const dt=fromKey(sel);$("#dlab").textContent=(sel===todayK?"Hoje · ":"")+dt.toLocaleDateString("pt-PT",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
   const s=SK[d.shift];$("#tshift").innerHTML=s?`<b>${esc(s.n)}</b>${d.start?` <span class="xm">${esc(d.start)}–${esc(d.end)}</span>`:""}`:"Sem turno";
   $("#uname").textContent=cfg.pname||"Utilizador";$("#uini").textContent=(cfg.pname||"·").trim().charAt(0).toUpperCase()||"·";
+  {const na=G.filter(r=>r.c.st[2]===2).length,nx=G.filter(r=>r.c.v.xr&&r.c.req==null).length,ch=(k,n,l,f)=>n?`<button class="sc s-${k}" data-tst="${f}">${n} ${l}</button>`:"";
+   $("#tstat").innerHTML=(nc||na||ne||nx)?ch("crit",nc,"CRÍTICO","crit")+ch("att",na,"ATENÇÃO","att")+ch("att",nx,"EXT SEM HORA","all")+ch("mute",G.filter(r=>r.c.st[2]===4).length,"SEM EET","eet"):`<span class="sc s-ok">✓ SEM ALERTAS</span>`}
   const vw=$("#vw"),a=document.activeElement;if(lastV===view+sel&&a&&vw.contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"))return;lastV=view+sel;
   vw.innerHTML=view==="dash"?dashV(d,R):view==="fw"?fwV(d,R):view==="ho"?hoV(d,R):view==="adm"?admV():"";
   if(view==="ho"){const t=$("#hon");t&&fit(t)}}
@@ -1339,6 +1364,7 @@ $("#dnext").onclick=()=>goDay(key(addD(fromKey(sel),1)));
 $("#dtoday").onclick=()=>goDay(todayK);
 $("#dgo").addEventListener("change",e=>{if(e.target.value){goDay(e.target.value);e.target.value=""}});
 $("#bell").onclick=()=>setView("dash");
+$("#tstat").addEventListener("click",e=>{const b=e.target.closest("[data-tst]");if(b){fwF=b.dataset.tst;setView("fw")}});
 const vwE=$("#vw");
 vwE.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
   if(x=g("[data-fwedit]")){const id=x.dataset.fwedit;cwV="fl";cwOpen=id;setView("cf");setTimeout(()=>document.querySelector(`[data-cwo="${id}"]`)?.scrollIntoView({block:"center"}),60);return}
@@ -1712,7 +1738,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="66";
+const APPV="67";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
