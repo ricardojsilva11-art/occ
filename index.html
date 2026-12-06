@@ -437,6 +437,15 @@ input,textarea{font-size:14px;min-height:38px}
 .adm label,.adm .xlb{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-bottom:4px}
 .cw-ac,.cw-pill,.cw-tag{border-radius:4px}.cw-ac{font-size:11px;padding:3px 8px}.cw-ban,.cw-seg,.cw-seg button,.cw-tb,.cw-row,.cw-ed,.cw-grp{border-radius:6px}
 .xt th:last-child,.xt td:last-child{padding-right:12px}
+.mbox:has([data-fwpop]){width:min(760px,100%)}
+.fph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fph .tbtn[disabled]{opacity:.35}
+.fps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;padding:12px 14px;margin:6px 0 4px;background:var(--card2);border:1px solid var(--line);border-radius:6px}
+.fps small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--mute)}.fps b{font:600 15px "IBM Plex Mono",monospace;color:var(--ink)}
+.fpgh{font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--mute);margin:14px 0 6px}.fpgh span{font-weight:500;letter-spacing:0;margin-left:6px}
+.fpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fpl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}.fpl input:not([type=checkbox]){font-family:"IBM Plex Mono",monospace;font-size:15px;color:var(--ink)}
+.fpc{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer}.fpc input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
+@media(max-width:560px){.fps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* telemóvel e tablet estreito: menu passa para barra inferior */
 @media(max-width:760px){
  .app{display:block}
@@ -1226,7 +1235,6 @@ function fwList(R){const q=fwQ.trim().toUpperCase();let rows=fwRows(R).filter(tF
   const k=fwS;rows.sort((a,b)=>{const x=a[k],y=b[k];if(x==null||x==="")return 1;if(y==null||y==="")return -1;return(x>y?1:x<y?-1:0)*fwD});return rows}
 function fwV(d,R){const all=fwRows(R),F=[["all","Todos"],["crit","Críticos"],["att","Atenção"],["dly","Atrasados"],["reg","Regulados"],["eet","Sem EET"],["air","No ar"]];
   const C=[["cs","VOO"],["reg","MATR."],["d","DEST"],["inb","INBOUND · ETA"],["std","STD"],["etd","ETD"],["dly","DELAY"],["ts","TSAT"],["ct","CTOT"],["eet","EET"],["eta","ETA"],["cf","CURFEW"],["srt","MARGEM"],["k","ESTADO"]];
-  const x=all.find(r=>r.id===fwSel);
   return `<div class="tool"><label class="srch"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--mute)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="fwq" value="${esc(fwQ)}" placeholder="Voo, matrícula, destino" aria-label="Pesquisar voo, matrícula ou destino" autocomplete="off"></label>
     ${F.map(([id,l])=>`<button class="fb" data-fwf="${id}" aria-pressed="${fwF===id}">${l}<span class="xm">${all.filter(tFil[id]).length}</span></button>`).join("")}
     <button class="fb" data-go="cf" style="margin-left:auto">Editar voos no Curfew →</button></div>
@@ -1234,7 +1242,7 @@ function fwV(d,R){const all=fwRows(R),F=[["all","Todos"],["crit","Críticos"],["
   <div class="row2"><section class="pn big" aria-label="Lista de voos"><div class="tw"><table class="xt" style="min-width:980px"><thead><tr><th style="padding:0;width:4px"></th>${C.map(([k,l])=>`<th class="${k==="srt"?"xr":""}" aria-sort="${fwS===k?(fwD>0?"ascending":"descending"):"none"}"><button class="thb" data-fws="${k}">${l}<span>${fwS===k?(fwD>0?"▲":"▼"):""}</span></button></th>`).join("")}</tr></thead>
     <tbody id="fwtb">${fwBody(fwList(R))}</tbody></table></div>
     <p class="xnote">Horas UTC · ${CWS[cwSeason()].n} · ETD, EET, TSAT, CTOT, matrícula e ATD introduzem-se no Curfew. Resultados não validados operacionalmente — confirmar com os procedimentos aprovados.</p></section>
-  ${x?fwDet(x):""}</div>`}
+</div>`}
 function fwDet(x){const c=x.c,v=c.v,w=refWarn(v.reg,x.fl.d,c.eta!=null?c.eta:(c.std!=null&&cwT(c.s.ref)!=null?c.std+cwT(c.s.ref):null),sel).filter(([cl,t])=>!/^(EXTRA|HLDDST|SR |CS-T.* not in SR)/.test(t)&&!/ if STA /.test(t));
   const all=refWarn(v.reg,x.fl.d,c.eta,sel),pct=c.m==null?0:Math.max(3,Math.min(100,Math.round(c.m/180*100)));
   const kv=[["STD",x.std],["ETD",x.air?"—":x.etd],["DELAY",x.dly>0?"+"+x.dly+"′":"—"],["TSAT",x.ts],["CTOT",x.ct],["EET",x.eet],["ETA",x.eta],["INBOUND",x.inb+(x.ain?" "+x.ain:"")],["ATD",x.atd]];
@@ -1337,8 +1345,7 @@ vwE.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
   if(x=g("[data-fwf]")){fwF=x.dataset.fwf;if(x.dataset.go==="fw"&&view!=="fw"){setView("fw");return}renderView();return}
   if(x=g("[data-go]")){setView(x.dataset.go,{chk:x.dataset.chk});return}
   if(x=g("[data-fws]")){const k=x.dataset.fws;fwD=fwS===k?-fwD:1;fwS=k;renderView();return}
-  if(g("[data-fwx]")){fwSel=null;renderView();return}
-  if(x=g("tr[data-fwo]")){const id=x.dataset.fwo;if(view!=="fw"){fwSel=id;setView("fw");return}fwSel=fwSel===id?null:id;renderView();return}
+  if(x=g("tr[data-fwo]")){fwPop(x.dataset.fwo);return}
   if(g("[data-set]")){settings();return}
   if(g("[data-hocopy]")){const d=getDay(sel);copyText(hoText(d,cwAll(d)),"Handover");return}});
 vwE.addEventListener("keydown",e=>{const r=e.target.closest("tr[data-fwo],tr[data-go]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
@@ -1444,6 +1451,52 @@ function newList(g){let col=SW[(cfg.lists||[]).length%SW.length],ic="list";
 const mod=$("#mod"),mbox=$("#mbox");let parsed=null;
 const closeM=()=>{document.body.style.overflow="";mod.classList.remove("on");parsed=null;mbox.onclick=null};
 mod.addEventListener("click",e=>{if(e.target===mod)closeM()});
+/* Flight Watch: voo numa janela pop-up, editável (grava com a mesma lógica do Curfew: cwChange) */
+function fwPopHtml(id){const R=cwAll(getDay(sel)),x=fwRows(R).find(r=>r.id===id);if(!x)return null;
+  const ord=fwList(R).map(r=>r.id),j=ord.indexOf(id),pv=j>0?ord[j-1]:null,nx=j>=0&&j<ord.length-1?ord[j+1]:null;
+  const c=x.c,v=c.v,fl=x.fl,ne=!c.air&&c.st[2]===4,SE=cwSeason();
+  const inp=(lab,attr,val,ph,cls="")=>`<label class="fpl">${lab}<input ${attr} class="${cls}" value="${esc(val||"")}" placeholder="${esc(ph)}" autocomplete="off"></label>`;
+  const tm=(lab,f,ph,cls)=>inp(lab,`inputmode="numeric" data-cwf="${esc(id)}|${f}"`,v[f],ph,cls);
+  const w=refWarn(v.reg,fl.d,c.eta,sel),pct=c.m==null?0:Math.max(3,Math.min(100,Math.round(c.m/180*100)));
+  const turn=!c.air&&c.turn!=null?`Rotação ${c.turn}′ (mín ${c.mtt}′) · ${c.gap<0?"atraso necessário "+c.dly+"′ · novo EOBT "+cwF(c.ain+c.mtt):"sem atraso · folga "+c.gap+"′"}`:(c.rot&&!c.air?c.rot[1]:"");
+  return `<div data-fwpop="${esc(id)}">
+  <div class="mtop fph"><div><h3 id="mt" class="xm" style="margin:0">${esc(x.cs)} <span class="xmu" style="font-size:13px;font-weight:500">LIS → ${esc(fl.d)}${v.reg?" · "+esc(v.reg):""}</span></h3>
+   <span class="xmu" style="font-size:12px">${CWS[SE].n} · STD ${esc(x.std||"—")} · curfew ${esc(x.cf||"—")}${c.cx!=null?" · ext "+cwF(c.cx):""}</span></div>
+   <span class="bdg k-${x.k}" title="${esc(c.st[1])}" style="margin-left:auto">${x.lab}</span>
+   <button class="tbtn" data-fwnav="${pv||""}" ${pv?"":"disabled"} aria-label="Voo anterior">‹</button><button class="tbtn" data-fwnav="${nx||""}" ${nx?"":"disabled"} aria-label="Voo seguinte">›</button>
+   <button class="mclose" id="mx" aria-label="Fechar">✕</button></div>
+  <div class="fps">
+   <div><small>MARGEM</small><b class="${x.k==="crit"?"t-crit":x.k==="att"?"t-att":""}" style="font-size:22px">${x.mT}</b></div>
+   <div><small>ETA</small><b>${x.eta||"—"}</b></div><div><small>CURFEW</small><b>${x.cf||"—"}</b></div>
+   <div><small>LATEST DEP</small><b>${!c.air&&c.lat!=null?cwF(c.lat):"—"}</b></div>
+   <div class="xpb" style="grid-column:1/-1;height:6px;margin:0"><i class="c-${x.k}" style="width:${pct}%;height:6px"></i></div>
+   ${turn?`<div class="xmu" style="grid-column:1/-1;font-size:12px">${esc(turn)}</div>`:""}</div>
+  ${c.air?"":`<div class="fpgh">↩ AVIÃO INBOUND <span>${v.inbd!=null&&v.inbd!==(fl.inb||"")?"alterado hoje · tabela: "+esc(fl.inb||"—"):"da tabela"}</span></div>
+  <div class="fpg">${inp("Voo inbound",`data-cwi="${esc(id)}" autocapitalize="characters"`,v.inbd??fl.inb??"","ex. TAP441")}${tm("ETA inbound","ain",v.inbd!=null&&v.inbd!==(fl.inb||"")?"hh:mm":"STA "+(c.s.sta||"—"))}</div>`}
+  <div class="fpgh">✈ PARTIDA ${esc(x.cs)}</div>
+  <div class="fpg">${inp("Matrícula",`data-cwr="${esc(id)}" autocapitalize="characters"`,v.reg,"CS-TNM")}
+   ${c.air?"":tm("ETD hoje","etd","prog "+(c.s.std||"—"))}
+   <div class="fpl">EET / TTOT<input inputmode="numeric" data-cwf="${esc(id)}|eet" class="${ne?"cw-need":""}" value="${esc(v.eet||"")}" placeholder="${c.s.ref?"ref "+esc(c.s.ref):"hh:mm"}" autocomplete="off" aria-label="EET / TTOT"><label class="fpc"><input type="checkbox" data-cwh="${esc(id)}" ${v.hci?"checked":""}> High CI</label></div>
+   ${c.air?"":tm("TSAT","ts","—")+tm("CTOT","ct","—")}
+   ${tm("ATD"+(c.air?" · apagar para desfazer":""),"atd","quando descolar")}</div>
+  <div class="fpgh">EXTENSÃO DE CURFEW</div>
+  <div class="fpg"><label class="fpc" style="align-self:end;min-height:38px"><input type="checkbox" data-cwx="${esc(id)}" ${v.xr?"checked":""}> Extensão pedida</label>${v.xr?tm("Extensão até","xt","hh:mm"):""}</div>
+  ${v.xr&&c.req==null?`<p class="cw-err" style="margin:6px 0 0">Introduza a hora da extensão.</p>`:""}
+  <div class="fpgh">REFERÊNCIA AIRCRAFT</div>
+  <div class="chips">${w.length?w.map(([cl,t])=>refChip(cl,t)).join(""):`<span class="xmu" style="font-size:12px">Sem avisos${v.reg?"":" · introduza a matrícula"}</span>`}</div>
+  <div class="bar" style="justify-content:flex-end;margin-top:16px;gap:8px;flex-wrap:wrap"><button class="btn sec" data-go="go" data-chk="cur">Checklist risco de curfew</button><button class="btn sec" data-fwedit="${esc(id)}">Abrir no Curfew</button><button class="btn" data-close>Fechar</button></div>
+  <p class="xmu" style="font-size:11px;margin:10px 0 0">Horas UTC · grava ao sair de cada campo (Tab ou Enter) · sincroniza como o resto. Resultados não validados operacionalmente.</p></div>`}
+function fwPopShow(id,focus){const h=fwPopHtml(id);if(!h){closeM();return}fwSel=id;mbox.innerHTML=h;
+  if(focus){const el=mbox.querySelector(focus);if(el){el.focus();el.select&&el.select()}}}
+function fwPop(id){if(!fwPopHtml(id))return;fwPopShow(id);document.body.style.overflow="hidden";mod.classList.add("on");
+  const e=mbox.querySelector("input.cw-need")||mbox.querySelector("#mx");e&&e.focus();renderView()}
+const fwKey=el=>{if(!el||!el.dataset)return null;for(const k of ["cwf","cwi","cwr","cwh","cwx"])if(el.dataset[k]!=null)return `[data-${k}="${el.dataset[k]}"]`;return null};
+mbox.addEventListener("change",e=>{const p=mbox.querySelector("[data-fwpop]");if(!p||!e.target.closest("[data-fwpop]"))return;const id=p.dataset.fwpop,k0=fwKey(e.target);
+  cwChange(e);setTimeout(()=>{const k=fwKey(document.activeElement)||(e.target.type==="checkbox"?k0:null);if(mod.classList.contains("on")&&mbox.querySelector("[data-fwpop]"))fwPopShow(id,k)},0)});
+mbox.addEventListener("click",e=>{const p=mbox.querySelector("[data-fwpop]");if(!p)return;let x;
+  if(x=e.target.closest("[data-fwnav]")){if(x.dataset.fwnav)fwPopShow(x.dataset.fwnav);renderView();return}
+  if(x=e.target.closest("[data-fwedit]")){const id=x.dataset.fwedit;closeM();cwV="fl";cwOpen=id;setView("cf");setTimeout(()=>document.querySelector(`[data-cwo="${id}"]`)?.scrollIntoView({block:"center"}),60);return}
+  if(x=e.target.closest("[data-go]")){closeM();setView(x.dataset.go,{chk:x.dataset.chk})}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mod.classList.contains("on"))closeM()});
 function step1(err){mbox.innerHTML=`<h3 id="mt">Importar escala</h3><p>Excel ou PDF da escala. Mapa de Serviço (PDF) ou Escala Master (Excel): a app mostra a lista de pessoas, escolhe a sua linha e já conhece os códigos (M082, T034, 019N, TRNG…).</p>
   <div class="fld"><label for="pname">Nome como aparece na escala <span style="font-weight:400;color:var(--mute)">(só para outros formatos)</span></label><input id="pname" value="${esc(cfg.name||"")}" placeholder="Ex.: R. Silva ou 12345"></div>
@@ -1660,7 +1713,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="63";
+const APPV="64";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
