@@ -421,7 +421,8 @@ input,textarea{font-size:14px;min-height:38px}
 .xal{list-style:none;margin:0;padding:6px 0;font-size:12.5px}.xal li{padding:8px 14px;border-left:3px solid var(--mute)}
 .xal li.crit{border-color:var(--r)}.xal li.att{border-color:var(--y)}.xal li.info{border-color:var(--b)}
 .xpg{padding:10px 14px;display:flex;flex-direction:column;gap:10px;font-size:12.5px}
-.xpg button{all:unset;cursor:pointer;display:block}.xpg .xl{display:flex;justify-content:space-between}
+#dp h3[data-rsec]{scroll-margin-top:110px}
+.xpg button{all:unset;cursor:pointer;display:block;border-radius:4px;margin:-4px -6px;padding:4px 6px}.xpg button:hover,.xpg button:focus-visible{background:#21324A}.xpg .xl{display:flex;justify-content:space-between}
 .pb{height:4px;background:var(--card2);border-radius:2px;margin-top:5px}.pb i{display:block;height:4px;border-radius:2px;background:var(--b)}
 .xemp{padding:16px 14px;color:var(--mute);font-size:12.5px;margin:0}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:12px 14px}
@@ -1306,7 +1307,7 @@ function dashV(d,R){const rows=fwRows(R),G=rows.filter(r=>!r.air),crit=G.filter(
    <aside class="aside" aria-label="Alertas e pendentes">
     <section class="pn"><h2 class="ph">ALERTAS<span class="xn">${al.length}</span></h2>${al.length?`<ul class="xal">${al.map(([c,t])=>`<li class="${c}">${t}</li>`).join("")}</ul>`:`<p class="xemp">Sem alertas.</p>`}</section>
     <section class="pn"><h2 class="ph">CHECKLISTS DO TURNO</h2><div class="xpg">${turno.map(t=>{const a=doneOf(d,t),N=pts(t).length,p=N?Math.round(a/N*100):0;return `<button data-go="go" data-chk="${esc(t.id)}"><span class="xl"><span>${esc(t.t)}</span><span class="xm ${a===N&&N?"":"xmu"}" style="${a===N&&N?"color:var(--gT)":""}">${a}/${N}</span></span><span class="pb" style="display:block"><i style="width:${p}%;${a===N&&N?"background:var(--g)":""}"></i></span></button>`}).join("")}</div></section>
-    <section class="pn"><h2 class="ph">RDO · PREENCHIMENTO</h2><div class="xpg">${RDO.map(g=>`<span class="xl"><span>${esc(g.h)}</span><span class="xm xmu">${repCount(d,g)}/${g.f.length}</span></span>`).join("")}<button class="lnk" data-go="go">Abrir RDO →</button></div></section>
+    <section class="pn"><h2 class="ph">RDO · PREENCHIMENTO</h2><div class="xpg">${RDO.map((g,gi)=>`<button data-go="go" data-rdo="${gi}" aria-label="Abrir ${esc(g.h)} no RDO"><span class="xl"><span>${esc(g.h)} <span class="xmu" aria-hidden="true">›</span></span><span class="xm xmu">${repCount(d,g)}/${g.f.length}</span></span></button>`).join("")}<button class="lnk" data-go="go">Abrir RDO →</button></div></section>
     <section class="pn"><h2 class="ph">DO HANDOVER ANTERIOR</h2><p class="xemp" style="white-space:pre-line;${ph?"color:var(--ink)":""}">${ph?esc(ph):"Sem notas do dia anterior."}</p></section>
    </aside></div>`}
 function hoText(d,R){const rows=fwRows(R).filter(r=>!r.air),L=[];const dt=fromKey(sel).toLocaleDateString("pt-PT");L.push("HANDOVER "+dt+(SK[d.shift]?" · "+SK[d.shift].n:""),"");
@@ -1369,7 +1370,7 @@ const vwE=$("#vw");
 vwE.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
   if(x=g("[data-fwedit]")){const id=x.dataset.fwedit;cwV="fl";cwOpen=id;setView("cf");setTimeout(()=>document.querySelector(`[data-cwo="${id}"]`)?.scrollIntoView({block:"center"}),60);return}
   if(x=g("[data-fwf]")){fwF=x.dataset.fwf;if(x.dataset.go==="fw"&&view!=="fw"){setView("fw");return}renderView();return}
-  if(x=g("[data-go]")){setView(x.dataset.go,{chk:x.dataset.chk});return}
+  if(x=g("[data-go]")){const ri=x.dataset.rdo;if(ri!=null){tab="rep";rcol["s"+ri]=0;saveRc()}setView(x.dataset.go,{chk:x.dataset.chk});if(ri!=null)setTimeout(()=>document.querySelector(`#dp h3[data-rsec="${ri}"]`)?.scrollIntoView({block:"start",behavior:"smooth"}),60);return}
   if(x=g("[data-fws]")){const k=x.dataset.fws;fwD=fwS===k?-fwD:1;fwS=k;renderView();return}
   if(x=g("tr[data-fwo]")){fwPop(x.dataset.fwo);return}
   if(g("[data-set]")){settings();return}
@@ -1738,7 +1739,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="67";
+const APPV="68";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
