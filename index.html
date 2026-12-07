@@ -1831,9 +1831,12 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="80";
+const APPV="81";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
+  /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
+  const pdfT=x=>String(x??"").replace(/→|⟶|➔/g,"->").replace(/←/g,"<-").replace(/↔/g,"<->").replace(/[′‘’]/g,"'").replace(/[″“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/[✓✔]/g,"v").replace(/[✕✖]/g,"x").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF€•]/g,"");
+  {const _t=doc.text.bind(doc),_s=doc.splitTextToSize.bind(doc);doc.text=(t,...r)=>_t(Array.isArray(t)?t.map(pdfT):pdfT(t),...r);doc.splitTextToSize=(t,...r)=>_s(pdfT(t),...r)}
   const dt=fromKey(d.date),s=SK[d.shift],dl=dt.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   doc.setFillColor(11,42,74);doc.rect(0,0,W,30,"F");doc.setTextColor(255,255,255);
   doc.setFont("helvetica","bold");doc.setFontSize(20);doc.text("RDO"+(cfg.pname?" - "+String(cfg.pname).toUpperCase():""),M,14);
