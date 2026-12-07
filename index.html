@@ -161,8 +161,8 @@ textarea{resize:vertical;min-height:72px;line-height:1.45}
 .cbk{width:44px;height:44px;border-radius:12px;background:rgb(255 255 255/.18);color:#fff;display:grid;place-items:center;flex:none}
 .cic{width:44px;height:44px;border-radius:12px;background:rgb(255 255 255/.18);display:grid;place-items:center;flex:none}
 .cdt{flex:1;display:flex;flex-direction:column;line-height:1.2}.cdt b{font-size:20px}.cdt span{font-size:14px;opacity:.9;margin-top:2px}
-.cact{display:flex;gap:8px;margin-left:auto}
-@media(max-width:600px){.cact{width:100%;margin-left:0}.cact .crs{flex:1}.cic{display:none}}
+.cact{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.crs.del{background:rgb(0 0 0/.28);border:1px solid rgb(255 255 255/.35)}
+@media(max-width:600px){.cact{width:100%;margin-left:0}.cact .crs{flex:1}.cact .crs.del{flex-basis:100%}.cic{display:none}}
 .crs{height:40px;padding:0 14px;border-radius:10px;background:rgb(255 255 255/.18);color:#fff;font-weight:600;flex:none}
 .cpg{height:6px;background:color-mix(in srgb,var(--k) 18%,var(--card2))}.cpg i{display:block;height:100%;background:var(--k);transition:width .25s}
 .cit{list-style:none;margin:0;padding:10px}
@@ -704,7 +704,7 @@ const ctz=(d,tid,iid)=>{const t=(((d.ct||{})[tid])||{})[iid];return t&&((d.check
 const OCB=k=>String(k).split("~")[0],isIr=t=>!!t&&t.g==="IROPS",ouid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const occKeys=(d,t)=>isIr(t)?[t.id].concat((((d.ol||{})[t.id])||[]).map(o=>t.id+"~"+o)):[t.id];
 const ocD=(d,k)=>((d.oc||{})[k])||{};
-const ocLab=(d,t,k)=>{const o=ocD(d,k),i=occKeys(d,t).indexOf(k);return (o.fl?o.fl+((o.org||o.dst)?" "+(o.org||"?")+"→"+(o.dst||"?"):""):o.lab)||("Ocorrência "+(i+1))};
+const ocLab=(d,t,k)=>{const o=ocD(d,k),i=occKeys(d,t).indexOf(k);return (o.fl?o.fl+((o.org||o.dst)?" "+(o.org||"?")+"→"+(o.dst||"?"):""):o.lab)||((t.rdo?"Flight ":"Ocorrência ")+(i+1))};
 function inst(d,k){const b=allT().find(x=>x.id===OCB(k));if(!b)return null;const ks=occKeys(d,b);if(!ks.includes(k))return null;if(!isIr(b))return b;const o=ocD(d,k);
   return Object.assign(Object.create(b),{id:k,base:b.id,oi:ks.indexOf(k),on:ks.length,bt:b.t,t:(ks.length>1||o.fl||o.lab)?b.t+" · "+ocLab(d,b,k):b.t})}
 const attAuto=(d,k)=>{if(Array.isArray(d.att)&&!d.att.includes(k)){d.att=d.att.concat(k);return 1}return 0};
@@ -1291,7 +1291,7 @@ function repPane(d){const val=k=>repV(d,k);
 function chkPane(d){
   if(chk&&!inst(d,chk))chk=allT().some(x=>x.id===OCB(chk))?OCB(chk):null;
   if(chk){const t=inst(d,chk),B=t.base||t.id,it=items(t),N=pts(t).length,n=doneOf(d,t),c=(d.checks||{})[t.id]||[],pc=N?Math.round(n/N*100):0;
-    return `<div class="cd" style="--k:${t.c}"><div class="cdh"><button class="cbk" data-back aria-label="Voltar">${svg("back")}</button><span class="cic">${svg(t.ic)}</span><div class="cdt"><b>${esc(t.t)}</b>${t.ref?`<span class="cref">${esc(t.ref)}</span>`:""}<span>${N&&n===N?"Concluída ✓":n+" de "+N+" feitos"}</span></div><div class="cact"><button class="crs${attOf(d).includes(t.id)?" on":""}" data-att="${t.id}" aria-pressed="${attOf(d).includes(t.id)}" title="Anexar ao RDO">📎${attOf(d).includes(t.id)?" No RDO":" RDO"}</button><button class="crs${editing?" on":""}" data-edit aria-pressed="${editing}">${editing?"OK":"Editar"}</button><button class="crs" data-reset="${t.id}">Reset</button></div></div>
+    return `<div class="cd" style="--k:${t.c}"><div class="cdh"><button class="cbk" data-back aria-label="Voltar">${svg("back")}</button><span class="cic">${svg(t.ic)}</span><div class="cdt"><b>${esc(t.t)}</b>${t.ref?`<span class="cref">${esc(t.ref)}</span>`:""}<span>${N&&n===N?"Concluída ✓":n+" de "+N+" feitos"}</span></div><div class="cact"><button class="crs${attOf(d).includes(t.id)?" on":""}" data-att="${t.id}" aria-pressed="${attOf(d).includes(t.id)}" title="Anexar ao RDO">📎${attOf(d).includes(t.id)?" No RDO":" RDO"}</button><button class="crs${editing?" on":""}" data-edit aria-pressed="${editing}">${editing?"OK":"Editar"}</button><button class="crs" data-reset="${t.id}">Reset</button>${(()=>{if(!isIr(t)||editing)return "";const ks=occKeys(d,allT().find(x=>x.id===B)),o=ocD(d,t.id);if(!(ks.length>1||Object.keys(o).length||n))return "";return `<button class="crs del" data-orm="${esc(t.id)}">🗑 ${t.rdo?"Delete flight"+(o.fl?" "+esc(o.fl):""):"Apagar ocorrência"+(o.lab?" "+esc(o.lab):"")}</button>`})()}</div></div>
     <div class="cpg"><i style="width:${pc}%"></i></div>
     ${t.id==="rot"?rotBlock(d):""}${isIr(t)?occForm(d,t):""}
     <ol class="cit">${it.length?"":`<p class="empty" style="padding:8px 4px">Sem itens. Adicione o primeiro em baixo.</p>`}${it.map((i,ix)=>{const su=subsOf(t,i.id);
@@ -1869,7 +1869,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="89";
+const APPV="90";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -1989,10 +1989,10 @@ function occForm(d,t){const b=allT().find(x=>x.id===(t.base||t.id)),ks=occKeys(d
     <div class="dvg">${dv?f("fl","Flight","TAP1234")+f("tm","Diversion time (UTC)","14:20",' inputmode="numeric"')+f("org","Origin","LIS")+f("dst","Destination","ORY")+f("alt","Alternate","OPO")+"<span></span>":f("lab","Identificação (voo, matrícula…)","TAP1234 · CS-TUA")+f("tm","Hora (UTC)","14:20",' inputmode="numeric"')}
     <label class="dvl w">${dv?"Reason":"Notas"}<textarea data-of="why" rows="2" placeholder="${dv?"WX, technical, medical, PAX…":"O que aconteceu, decisões, contactos…"}">${esc(o.why||"")}</textarea></label></div>
     <div class="dvi">${im.map(m=>`<span class="dvt"><button type="button" data-oim="${esc(m.id)}" aria-label="Ver imagem"><img data-osrc="${esc(m.id)}" alt="Imagem"></button><button type="button" class="dvx" data-oix="${esc(m.id)}" aria-label="Apagar imagem">✕</button></span>`).join("")}<label class="dvadd">＋ ${dv?"Images<br>(ACARS, messages)":"Imagens<br>(ACARS, mensagens)"}<input type="file" id="oimg" accept="image/*" multiple hidden></label></div>
-    <div class="dvbt">${ks.length>1||Object.keys(o).length||doneOf(d,t)?`<button type="button" class="btn sec" data-orm="${esc(k)}">${dv?"Delete this flight":"Apagar esta ocorrência"}</button>`:""}</div>
+    <div class="dvbt"></div>
     <small style="color:var(--mute)">${dv?"Each flight has its own items, times, data and images. Use “＋ Another flight” for more than one diversion in the day. They appear separately in the RDO/PDF.":"Cada ocorrência tem os seus próprios pontos, horas, notas e imagens. Use “＋ Nova ocorrência” se acontecer mais do que uma vez no dia. No RDO/PDF aparecem em separado."}</small></div>`}
 function ocNew(tid){const id=ouid(),nk=tid+"~"+id;edit(sel,d=>{d.ol=d.ol||{};d.ol[tid]=(d.ol[tid]||[]).concat(id);if(Array.isArray(d.att)&&d.att.some(x=>OCB(x)===tid))d.att=d.att.concat(nk)});chk=nk;editing=false;renderDay();renderCal();
-  toast(allT().find(x=>x.id===tid)?.rdo?"Novo voo desviado":"Nova ocorrência criada");setTimeout(()=>document.querySelector('[data-of="fl"],[data-of="lab"]')?.focus(),40)}
+  toast(allT().find(x=>x.id===tid)?.rdo?"New diverted flight":"Nova ocorrência criada");setTimeout(()=>document.querySelector('[data-of="fl"],[data-of="lab"]')?.focus(),40)}
 function occDel(d,k){const b=OCB(k),ol=((d.ol||{})[b])||[],ch=d.checks=d.checks||{},ct=d.ct=d.ct||{},oc=d.oc=d.oc||{},A=Array.isArray(d.att);
   const mv=(f,t)=>{if(ch[f])ch[t]=ch[f];else delete ch[t];if(ct[f])ct[t]=ct[f];else delete ct[t];if(oc[f])oc[t]=oc[f];else delete oc[t];delete ch[f];delete ct[f];delete oc[f]};
   if(k===b&&ol.length){const k2=b+"~"+ol[0],wa=A&&d.att.includes(k2);mv(k2,b);if(A){d.att=d.att.filter(x=>x!==b&&x!==k2);if(wa)d.att.push(b)}d.ol[b]=ol.slice(1)}
