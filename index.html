@@ -999,6 +999,8 @@ function refWarn(reg0,dest,eta,k){const out=[],reg=refReg(reg0),ap=refAp(dest),I
     if(ok===true&&txt)out.push(["#0F6E56",txt+(f.rm&&!f.w?" *":"")]);else if(ok===null&&txt)out.push(["#5F5E5A",txt+" if STA "+p2(f.w[0])+"–"+p2(f.w[1])+"Z"])}}
   if(reg){const s=I.sr[reg];if(s)out.push(["#8a5a00","SR "+s.l.toFixed(1)+"%"+(s.n?" · N":"")]);else out.push(["#5F5E5A","CS-"+reg+" not in SR table"])}
   return out}
+const refJ=(t,dest,reg)=>{const r=refReg(reg),a=refAp(dest);if(/^(SR |CS-T)/.test(t))return r?"reg|"+r:"";return a?"ap|"+a.i:""};
+const acChip=(c,t,dest,reg)=>{const j=refJ(t,dest,reg);return j?`<button data-acj="${esc(j)}" class="rf-c" style="--c:${c}" title="Abrir em Aircraft">${esc(t)} ›</button>`:refChip(c,t)};
 const refChip=(c,t,j)=>`<${j?`button data-refj="${esc(j)}"`:"span"} class="rf-c" style="--c:${c}">${esc(t)}</${j?"button":"span"}>`;
 function refPane(){const R=refD();
   return `<div class="rf"><div class="cw-seg rf-seg">${[["reg","Matrícula"],["ap","Aeroporto"]].map(([k,n])=>`<button data-refm="${k}" class="${refM===k?"on":""}">${n}</button>`).join("")}</div>
@@ -1033,7 +1035,7 @@ function refRes(){const I=refIdx(),q=refQ.trim();
   return `<div class="card rf-k rf-sec" style="--sc:#4aa3ff"><div class="rf-t"><h3 class="mono">${esc(iata||ap.i)}</h3><span class="mono">${esc(ap.i)}</span><span style="margin-left:auto">${esc(ap.n)}</span></div>
     ${cf?`<div class="rf-g"><div><small>Curfew ❄ inverno</small><b class="mono">${esc(cf.W||"—")}</b>${cf.WX?`<small>ext ${esc(cf.WX)}</small>`:""}</div><div><small>Curfew ☀ verão</small><b class="mono">${esc(cf.S||"—")}</b>${cf.SX?`<small>ext ${esc(cf.SX)}</small>`:""}</div></div>`:`<p class="cw-note" style="margin:0">Sem curfew na tabela.</p>`}</div>
     ${(wx.m[ap.i]===undefined&&setTimeout(()=>wxFetch(false,[ap.i]),0),"")}${wxAp(ap.i)}
-    <div class="card rf-k rf-sec" style="--sc:#0F9E76"><div class="rf-t"><h3>FUEL POLICY - EXTRA FUEL</h3><span>${esc(refD().fu.rev)}</span></div>
+    <div class="card rf-k rf-sec" id="rf-fuel" style="--sc:#0F9E76"><div class="rf-t"><h3>FUEL POLICY - EXTRA FUEL</h3><span>${esc(refD().fu.rev)}</span></div>
     ${f1||f2?`${fr("A320 family",f1)}${f2?fr("A330",f2):`<div class="rf-f"><span>A330</span><b style="font-size:13px">${f1?"rota A320F → política A320F":"—"}</b></div>`}`:`<p class="cw-note" style="margin:0">Sem extra fuel definido.</p>`}</div>
     <div class="card rf-k rf-sec" style="--sc:#A32D2D"><div class="rf-t"><h3>Autoland / Rollout</h3><span>${esc(refD().al.rev)}</span></div>
     ${al.length?al.map(e=>{const on=y>=e.y;return `<div class="rf-r${on?" on":""}"><b>${e.k==="d"?"Destino":"Alternante"}</b><span class="mono">${e.r.map(r=>"CS-"+r).join(" ")}</span><span class="rf-d">${on?"proibido desde "+refMes(e.y):"a partir de 01 "+refMes(e.y)}</span></div>`}).join(""):`<p class="cw-note" style="margin:0">Sem restrições neste aeroporto.</p>`}</div>`}
@@ -1180,6 +1182,10 @@ function fCard(){const L=cfg.files||[];
     <button class="btn" data-fopen="${f.id}" style="height:40px">Abrir</button><button class="pill" data-fdel="${f.id}" style="height:40px;font-size:13px" aria-label="Apagar ${esc(f.t)}">✕</button></div>`).join("")||`<p class="cw-note" style="margin:0">Sem PDFs guardados.</p>`}
   <label class="btn sec" style="cursor:pointer;margin-top:8px;display:inline-flex;align-items:center">+ Guardar PDF<input type="file" id="fadd" accept="application/pdf,.pdf" hidden></label>
   <p class="cw-note" style="margin:6px 0 0">Ficam na app, disponíveis offline e nos teus dispositivos com o mesmo código. O "Atualizar com PDF" guarda também o briefing package aqui.</p></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-acj]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const [m,v]=b.dataset.acj.split("|"),fuel=/^(EXTRA|HLDDST)/.test(b.textContent.trim());if(mod.classList.contains("on"))closeM();
+  refM=m;refQ=m==="reg"?"CS-"+v:(refIdx().ap[v]?.a||v);setView("ac");
+  setTimeout(()=>{const t=(fuel&&$("#rf-fuel"))||$("#refr");if(t){t.scrollIntoView({block:"start",behavior:"smooth"});if(fuel){t.style.outline="3px solid #0F9E76";setTimeout(()=>t.style.outline="",2500)}}},60)},true);
 function refClick(e){const g=s=>e.target.closest(s);let x;
   if(x=g("[data-refm]")){refM=x.dataset.refm;refQ="";renderDay();setTimeout(()=>$("#refq")?.focus(),30);return true}
   if(x=g("[data-refj]")){const [m,v]=x.dataset.refj.split("|");refM=m;refQ=m==="reg"?"CS-"+v:(refIdx().ap[v]?.a||v);renderDay();$("#pane")?.scrollIntoView({block:"start",behavior:"smooth"});return true}
@@ -1282,7 +1288,7 @@ function fwDet(x){const c=x.c,v=c.v,w=refWarn(v.reg,x.fl.d,c.eta!=null?c.eta:(c.
    <div class="kv">${kv.map(([k,v])=>`<div><small>${k}</small><b>${v?esc(v):"—"}</b></div>`).join("")}</div>
    <div class="mbx"><small class="xmu" style="font-size:10.5px;font-weight:600;letter-spacing:.08em">CURFEW ${esc(x.d)} · ${CWS[cwSeason()].n}</small><div style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span class="big ${x.k==="crit"?"t-crit":x.k==="att"?"t-att":""}">${x.mT}</span><span class="xmu" style="font-size:12px">${x.cf?"até "+x.cf:"sem curfew definido"}</span></div>
     <div class="pb" style="height:6px"><i class="c-${x.k}" style="width:${pct}%;height:6px"></i></div>${c.rot&&!x.air?`<div class="xmu" style="font-size:11px;margin-top:6px">${esc(c.rot[1])}${c.lat!=null?" · Latest dep "+cwF(c.lat):""}</div>`:""}</div>
-   <div style="padding:12px 14px;display:flex;flex-direction:column;gap:6px"><small class="xmu" style="font-size:10.5px;font-weight:600;letter-spacing:.08em">REFERÊNCIA AIRCRAFT</small><div class="chips">${all.length?all.map(([cl,t])=>refChip(cl,t)).join(""):`<span class="xmu" style="font-size:12px">Sem avisos${v.reg?"":" · introduza a matrícula no Curfew"}</span>`}</div></div>
+   <div style="padding:12px 14px;display:flex;flex-direction:column;gap:6px"><small class="xmu" style="font-size:10.5px;font-weight:600;letter-spacing:.08em">REFERÊNCIA AIRCRAFT</small><div class="chips">${all.length?all.map(([cl,t])=>acChip(cl,t,x.d,v.reg)).join(""):`<span class="xmu" style="font-size:12px">Sem avisos${v.reg?"":" · introduza a matrícula no Curfew"}</span>`}</div></div>
    <div style="display:flex;gap:8px;padding:0 14px 14px"><button class="btn" data-fwedit="${esc(x.id)}" style="flex:1;white-space:nowrap;padding:0 10px">Editar no Curfew</button><button class="btn sec" data-go="go" data-chk="cur" style="flex:1;white-space:nowrap;padding:0 10px">Checklist curfew</button></div></aside>`}
 function openIrops(d){return allT().filter(t=>t.g==="IROPS").map(t=>({t,n:doneOf(d,t),N:pts(t).length})).filter(o=>o.n>0&&o.n<o.N)}
 function repCount(d,g){return g.f.filter(([k])=>repV(d,k)).length}
@@ -1541,7 +1547,7 @@ function fwPopHtml(id){const R=cwAll(getDay(sel)),x=fwRows(R).find(r=>r.id===id)
   <div class="fpg"><label class="fpc" style="align-self:end;min-height:38px"><input type="checkbox" data-cwx="${esc(id)}" ${v.xr?"checked":""}> Extensão pedida</label>${v.xr?tm("Extensão até","xt","hh:mm"):""}</div>
   ${v.xr&&c.req==null?`<p class="cw-err" style="margin:6px 0 0">Introduza a hora da extensão.</p>`:""}
   <div class="fpgh">REFERÊNCIA AIRCRAFT</div>
-  <div class="chips">${w.length?w.map(([cl,t])=>refChip(cl,t)).join(""):`<span class="xmu" style="font-size:12px">Sem avisos</span>`}</div>
+  <div class="chips">${w.length?w.map(([cl,t])=>acChip(cl,t,fl.d,v.reg)).join(""):`<span class="xmu" style="font-size:12px">Sem avisos</span>`}</div>
   <div class="bar" style="justify-content:flex-end;margin-top:16px;gap:8px;flex-wrap:wrap"><button class="btn sec" data-go="go" data-chk="cur">Checklist risco de curfew</button><button class="btn sec" data-fwedit="${esc(id)}">Abrir no Curfew</button><button class="btn" data-close>Fechar</button></div>
   <p class="xmu" style="font-size:11px;margin:10px 0 0">Horas UTC · grava ao sair de cada campo (Tab ou Enter) · sincroniza como o resto. Resultados não validados operacionalmente.</p></div>`}
 function fwPopShow(id,focus){const h=fwPopHtml(id);if(!h){closeM();return}fwSel=id;mbox.innerHTML=h;
