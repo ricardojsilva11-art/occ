@@ -503,7 +503,7 @@ input,textarea{font-size:14px;min-height:38px}
 .dvx{position:absolute;top:-7px;right:-7px;width:28px;height:28px;border-radius:50%;background:#fff;color:#dc2626;border:2px solid #dc2626;font-weight:700;cursor:pointer}
 .dvadd{display:flex;align-items:center;justify-content:center;min-height:84px;padding:0 14px;border-radius:10px;border:2px dashed var(--line);font-weight:600;font-size:13px;cursor:pointer;text-align:center}
 .dvadd:hover{border-color:var(--k)}
-.dvs{display:flex;flex-wrap:wrap;gap:6px}.dvn{font-weight:500;opacity:.75;margin-left:4px}.tocn{display:block;font-size:11px;color:var(--y);font-weight:600}.dvc{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:600 13px "IBM Plex Mono",monospace;cursor:pointer}.dvc.on{background:var(--k);border-color:var(--k);color:#fff}.dvc.add{font-family:inherit;border-style:dashed}
+.dvs{display:flex;flex-wrap:wrap;gap:6px}.dvend{display:flex;flex-direction:column;gap:6px;margin:4px 12px 12px}.dvend .btn{width:100%}.dvend small{color:var(--mute)}.dvn{font-weight:500;opacity:.75;margin-left:4px}.tocn{display:block;font-size:11px;color:var(--y);font-weight:600}.dvc{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:600 13px "IBM Plex Mono",monospace;cursor:pointer}.dvc.on{background:var(--k);border-color:var(--k);color:#fff}.dvc.add{font-family:inherit;border-style:dashed}
 .dvbt{display:flex;flex-wrap:wrap;gap:8px}
 .dvv{max-width:100%;max-height:75vh;display:block;margin:8px auto;border-radius:8px}
 .toast{display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px)}
@@ -1297,6 +1297,7 @@ function chkPane(d){
         <li><form class="adds" data-addsub="${B}|${i.id}"><input placeholder="＋ Ponto dentro deste item" aria-label="Novo ponto no item ${ix+1}"><button class="btn sec" style="flex:none;height:40px">+</button></form></li>`;
       return `<li class="ci${c.includes(i.id)?" on":""}${su.length?" hs":""}" role="checkbox" tabindex="0" aria-checked="${c.includes(i.id)}" data-c="${t.id}|${i.id}"><span class="cn">${c.includes(i.id)?"✓":ix+1}</span><span class="t">${esc(i.t)}</span>${ctz(d,t.id,i.id)}</li>
         ${(t.act||{})[i.id]==="fleet"?`<li class="subw"><button class="btn fleetb" type="button" data-fleet style="background:var(--k)">☎ Contactar chefia de frota</button></li>`:""}${su.length?`<li class="subw"><ul class="sub">${su.map(x=>`<li class="cs${c.includes(x.id)?" on":""}" role="checkbox" tabindex="0" aria-checked="${c.includes(x.id)}" data-c="${t.id}|${x.id}"><span class="sbx"></span><span class="t">${esc(x.t)}</span>${ctz(d,t.id,x.id)}</li>`).join("")}</ul></li>`:""}`}).join("")}</ol>
+    ${t.rdo&&!editing?(()=>{const nk=occKeys(d,allT().find(x=>x.id===B)).length;return `<div class="dvend"><button type="button" class="btn" data-dvsend style="background:var(--k)">Enviar ${nk>1?"os "+nk+" voos":"para o RDO"} · Diverted Flights</button><small>Envia voo, origem, destino, alternante, hora e motivo para “Diverted Flights” no RDO.</small></div>`})():""}
     ${editing?`<p class="note" style="margin:0 12px 8px">Toque num texto para o alterar. Use “＋ Ponto” para acrescentar pontos dentro de um item.</p>`:""}
     
     <form class="addi" data-add="${B}"><input placeholder="Adicionar item a esta checklist" aria-label="Novo item"><button class="btn sec" style="flex:none">+</button></form></div>`}
@@ -1861,7 +1862,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="85";
+const APPV="86";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -1981,7 +1982,7 @@ function occForm(d,t){const b=allT().find(x=>x.id===(t.base||t.id)),ks=occKeys(d
     <div class="dvg">${dv?f("fl","Voo","TAP1234")+f("tm","Hora do divert (UTC)","14:20",' inputmode="numeric"')+f("org","Origem","LIS")+f("dst","Destino","ORY")+f("alt","Alternante","OPO")+"<span></span>":f("lab","Identificação (voo, matrícula…)","TAP1234 · CS-TUA")+f("tm","Hora (UTC)","14:20",' inputmode="numeric"')}
     <label class="dvl w">${dv?"Motivo":"Notas"}<textarea data-of="why" rows="2" placeholder="${dv?"WX, técnico, médico, PAX…":"O que aconteceu, decisões, contactos…"}">${esc(o.why||"")}</textarea></label></div>
     <div class="dvi">${im.map(m=>`<span class="dvt"><button type="button" data-oim="${esc(m.id)}" aria-label="Ver imagem"><img data-osrc="${esc(m.id)}" alt="Imagem"></button><button type="button" class="dvx" data-oix="${esc(m.id)}" aria-label="Apagar imagem">✕</button></span>`).join("")}<label class="dvadd">＋ Imagens<br>(ACARS, mensagens)<input type="file" id="oimg" accept="image/*" multiple hidden></label></div>
-    <div class="dvbt">${dv?`<button type="button" class="btn" data-dvsend style="background:var(--k)">Enviar ${ks.length>1?"os "+ks.length+" voos":"para o RDO"} · Diverted Flights</button>`:""}${ks.length>1||Object.keys(o).length||doneOf(d,t)?`<button type="button" class="btn sec" data-orm="${esc(k)}">Apagar ${dv?"este voo":"esta ocorrência"}</button>`:""}</div>
+    <div class="dvbt">${ks.length>1||Object.keys(o).length||doneOf(d,t)?`<button type="button" class="btn sec" data-orm="${esc(k)}">Apagar ${dv?"este voo":"esta ocorrência"}</button>`:""}</div>
     <small style="color:var(--mute)">Cada ${dv?"voo":"ocorrência"} tem os seus próprios pontos, horas, ${dv?"dados":"notas"} e imagens. Use “＋ ${dv?"Outro voo":"Nova ocorrência"}” se acontecer mais do que uma vez no dia. No RDO/PDF aparecem em separado.</small></div>`}
 function ocNew(tid){const id=ouid(),nk=tid+"~"+id;edit(sel,d=>{d.ol=d.ol||{};d.ol[tid]=(d.ol[tid]||[]).concat(id);if(Array.isArray(d.att)&&d.att.some(x=>OCB(x)===tid))d.att=d.att.concat(nk)});chk=nk;editing=false;renderDay();renderCal();
   toast(allT().find(x=>x.id===tid)?.rdo?"Novo voo desviado":"Nova ocorrência criada");setTimeout(()=>document.querySelector('[data-of="fl"],[data-of="lab"]')?.focus(),40)}
