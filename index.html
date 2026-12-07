@@ -705,6 +705,7 @@ const ocD=(d,k)=>((d.oc||{})[k])||{};
 const ocLab=(d,t,k)=>{const o=ocD(d,k),i=occKeys(d,t).indexOf(k);return (o.fl?o.fl+((o.org||o.dst)?" "+(o.org||"?")+"→"+(o.dst||"?"):""):o.lab)||("Ocorrência "+(i+1))};
 function inst(d,k){const b=allT().find(x=>x.id===OCB(k));if(!b)return null;const ks=occKeys(d,b);if(!ks.includes(k))return null;if(!isIr(b))return b;const o=ocD(d,k);
   return Object.assign(Object.create(b),{id:k,base:b.id,oi:ks.indexOf(k),on:ks.length,bt:b.t,t:(ks.length>1||o.fl||o.lab)?b.t+" · "+ocLab(d,b,k):b.t})}
+const attAuto=(d,k)=>{if(Array.isArray(d.att)&&!d.att.includes(k)){d.att=d.att.concat(k);return 1}return 0};
 const allInst=d=>allT().flatMap(t=>occKeys(d,t).map(k=>inst(d,k))).filter(Boolean);
 /* calendar */
 const SIC={M:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -1512,9 +1513,9 @@ dp.addEventListener("click",async e=>{
   if(e.target.id==="pdf")rdoPdf(getDay(sel));
   const cp=e.target.closest("[data-cp]");if(cp)copyText(secText(getDay(sel),RDO[+cp.dataset.cp]),RDO[+cp.dataset.cp].h);
 });
-function togC(v){const [tid,iid]=v.split("|");let rnd=null;edit(sel,d=>{d.checks=d.checks||{};d.ct=d.ct||{};d.ct[tid]=d.ct[tid]||{};const a=d.checks[tid]||[],on=!a.includes(iid);d.checks[tid]=on?a.concat(iid):a.filter(x=>x!==iid);if(on)d.ct[tid][iid]=new Date().toISOString();else delete d.ct[tid][iid];
+function togC(v){const [tid,iid]=v.split("|");let rnd=null,aa=0;edit(sel,d=>{d.checks=d.checks||{};d.ct=d.ct||{};d.ct[tid]=d.ct[tid]||{};const a=d.checks[tid]||[],on=!a.includes(iid);if(on&&!a.length)aa=attAuto(d,tid);d.checks[tid]=on?a.concat(iid):a.filter(x=>x!==iid);if(on)d.ct[tid][iid]=new Date().toISOString();else delete d.ct[tid][iid];
     if(tid==="rot"&&on){const t=allT().find(x=>x.id==="rot");if(t&&doneOf(d,t)===pts(t).length&&!d.rndOk){rnd=new Date().toISOString();d.rnd=(d.rnd||[]).concat(rnd);d.rndOk=1}}});
-  if(rnd)toast("Ronda horária registada às "+hz(rnd));renderDay();renderCal();const n=document.querySelector(`[data-c="${v}"]`);n&&n.focus({preventScroll:true})}
+  if(rnd)toast("Ronda horária registada às "+hz(rnd));else if(aa)toast("Anexada ao RDO");renderDay();renderCal();const n=document.querySelector(`[data-c="${v}"]`);n&&n.focus({preventScroll:true})}
 dp.addEventListener("change",e=>{if(tab==="cur"&&cwChange(e))return;
   if(e.target.id==="oimg"){ocAdd(e.target.files);return}
   if(e.target.dataset.of){if(e.target.dataset.of==="tm"){const m=e.target.value.replace(/\D/g,"");if(/^\d{3,4}$/.test(m)){const v=m.padStart(4,"0").replace(/(\d\d)(\d\d)/,"$1:$2");e.target.value=v;ocEdit(x=>{x.tm=v})}}dvAuto();return}if(e.target.id==="refpf"){refFile(e.target);return}
@@ -1862,7 +1863,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="86";
+const APPV="87";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -1995,11 +1996,11 @@ function ocRm(k){const d=getDay(sel),t=inst(d,k);if(!t)return;const dv=!!t.rdo,i
   askC(`Apagar ${dv?(ocD(d,k).fl||"este voo"):"“"+t.t+"”"}?`,`Apaga os pontos marcados, ${dv?"os dados":"as notas"} e as imagens ${dv?"deste voo":"desta ocorrência"}. As outras ${dv?"voos":"ocorrências"} mantêm-se.`,"Apagar",async()=>{edit(sel,x=>occDel(x,k));chk=OCB(k);await dropImgs(im);renderDay();renderCal();toast(dv?"Voo apagado":"Ocorrência apagada")})}
 const dvLine=v=>[v.fl,(v.org||v.dst)?(v.org||"?")+" → "+(v.dst||"?"):"",v.alt?"divert "+v.alt:"",v.tm?v.tm+"Z":"",v.why].filter(Boolean).join(" · ");
 function dvAuto(){const d=getDay(sel),t=inst(d,chk);if(!t||!t.rdo||!items(t).some(i=>i.id==="fl"))return;const v=ocD(d,chk);if(!v.fl||!v.org||!v.dst)return;if(((d.checks||{})[chk]||[]).includes("fl"))return;
-  const k=chk,now=new Date().toISOString();edit(sel,x=>{x.checks=x.checks||{};x.checks[k]=(x.checks[k]||[]).concat("fl");x.ct=x.ct||{};x.ct[k]=x.ct[k]||{};x.ct[k].fl=now});renderCal();
+  const k=chk,now=new Date().toISOString();edit(sel,x=>{x.checks=x.checks||{};x.checks[k]=(x.checks[k]||[]).concat("fl");x.ct=x.ct||{};x.ct[k]=x.ct[k]||{};x.ct[k].fl=now;attAuto(x,k)});renderCal();
   /* sem redesenhar o formulário (não tirar o cursor do campo seguinte) */
   const li=document.querySelector(`[data-c="${k}|fl"]`);if(li){li.classList.add("on");li.setAttribute("aria-checked","true");const n=li.querySelector(".cn");if(n)n.textContent="✓";if(!li.querySelector(".ctz"))li.insertAdjacentHTML("beforeend",`<span class="ctz">${hz(now)}</span>`)}}
-function dvSend(){const d=getDay(sel),b=allT().find(x=>x.rdo);if(!b)return;const L=occKeys(d,b).map(k=>ocD(d,k)).filter(v=>v.fl);if(!L.length){toast("Indique o voo");document.querySelector('[data-of="fl"]')?.focus();return}
-  edit(sel,d=>{d.rep=d.rep||{};const R=String(d.rep.div||"").split(/\n|; /).map(x=>x.trim()).filter(x=>x&&x!=="NIL"&&!L.some(v=>x.startsWith(v.fl+" ·")||x===v.fl));d.rep.div=R.concat(L.map(dvLine)).join("\n")});renderDay();renderCal();toast(L.length>1?L.length+" voos enviados para o RDO":"Enviado para o RDO · Diverted Flights")}
+function dvSend(){const d=getDay(sel),b=allT().find(x=>x.rdo);if(!b)return;const K=occKeys(d,b).filter(k=>ocD(d,k).fl),L=K.map(k=>ocD(d,k));if(!L.length){toast("Indique o voo");document.querySelector('[data-of="fl"]')?.focus();return}
+  edit(sel,d=>{d.rep=d.rep||{};const R=String(d.rep.div||"").split(/\n|; /).map(x=>x.trim()).filter(x=>x&&x!=="NIL"&&!L.some(v=>x.startsWith(v.fl+" ·")||x===v.fl));d.rep.div=R.concat(L.map(dvLine)).join("\n");if(!Array.isArray(d.att))d.att=attOf(d);K.forEach(k=>attAuto(d,k))});renderDay();renderCal();toast((L.length>1?L.length+" voos enviados":"Enviado")+" para o RDO · checklist anexada")}
 async function imgB64(m){let s="";for(let i=0;i<m.n;i++){const c=await fGet("f-"+m.id+"-"+i);if(!c||c.u!==m.u)return null;s+=c.b}return s}
 async function ocAdd(files){const L=[...(files||[])].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));if(!L.length)return;toast("A guardar "+L.length+" imagem(ns)…");const out=[];
   for(const f of L){try{const url=URL.createObjectURL(f),im=new Image();await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=url});
