@@ -503,7 +503,7 @@ input,textarea{font-size:14px;min-height:38px}
 .dvx{position:absolute;top:-7px;right:-7px;width:28px;height:28px;border-radius:50%;background:#fff;color:#dc2626;border:2px solid #dc2626;font-weight:700;cursor:pointer}
 .dvadd{display:flex;align-items:center;justify-content:center;min-height:84px;padding:0 14px;border-radius:10px;border:2px dashed var(--line);font-weight:600;font-size:13px;cursor:pointer;text-align:center}
 .dvadd:hover{border-color:var(--k)}
-.dvs{display:flex;flex-wrap:wrap;gap:6px}.dvc{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:600 13px "IBM Plex Mono",monospace;cursor:pointer}.dvc.on{background:var(--k);border-color:var(--k);color:#fff}.dvc.add{font-family:inherit;border-style:dashed}
+.dvs{display:flex;flex-wrap:wrap;gap:6px}.dvn{font-weight:500;opacity:.75;margin-left:4px}.tocn{display:block;font-size:11px;color:var(--y);font-weight:600}.dvc{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:600 13px "IBM Plex Mono",monospace;cursor:pointer}.dvc.on{background:var(--k);border-color:var(--k);color:#fff}.dvc.add{font-family:inherit;border-style:dashed}
 .dvbt{display:flex;flex-wrap:wrap;gap:8px}
 .dvv{max-width:100%;max-height:75vh;display:block;margin:8px auto;border-radius:8px}
 .toast{display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px)}
@@ -688,9 +688,9 @@ async function sync(){if(!KEY)return;if(syncing){syncAgain=true;return}
 function setSync(on,t){const s=$("#sync");s.classList.toggle("on",on);s.innerHTML="<i></i>"+esc(t);s.title=t;sbnUpd(t)}
 function edit(k,fn,wait){const d=clone(getDay(k));fn(d);d.updated=new Date().toISOString();days[k]=d;saveDay(k,wait)}
 const hasRep=d=>d&&Object.values(d.rep||{}).some(v=>v&&String(v).trim());
-const items=t=>{const h=(cfg.hideIt||{})[t.id]||[],rn=(cfg.ren||{})[t.id]||{};let c=0;return t.i.map(x=>{const id=typeof x==="string"?"b"+(c++):x.id;return {id,t:rn[id]||(typeof x==="string"?x:x.t)}}).filter(i=>!h.includes(i.id)).concat((cfg.extra?.[t.id]||[]).map(x=>({id:x.id,t:x.t,x:1})))};
-const subsOf=(t,iid)=>((t.sb||{})[iid]||[]).map((x,k)=>({id:iid+".s"+k,sid:"s"+k,t:x,bi:1})).concat((((cfg.subs||{})[t.id]||{})[iid]||[]).map(x=>({id:iid+"."+x.id,sid:x.id,t:x.t})));
-const attOf=d=>Array.isArray(d.att)?d.att.filter(id=>allT().some(t=>t.id===id)):allT().filter(t=>((d.checks||{})[t.id]||[]).length).map(t=>t.id);
+const items=t=>{const B=t.base||t.id,h=(cfg.hideIt||{})[B]||[],rn=(cfg.ren||{})[B]||{};let c=0;return t.i.map(x=>{const id=typeof x==="string"?"b"+(c++):x.id;return {id,t:rn[id]||(typeof x==="string"?x:x.t)}}).filter(i=>!h.includes(i.id)).concat((cfg.extra?.[t.id]||[]).map(x=>({id:x.id,t:x.t,x:1})))};
+const subsOf=(t,iid)=>((t.sb||{})[iid]||[]).map((x,k)=>({id:iid+".s"+k,sid:"s"+k,t:x,bi:1})).concat((((cfg.subs||{})[t.base||t.id]||{})[iid]||[]).map(x=>({id:iid+"."+x.id,sid:x.id,t:x.t})));
+const attOf=d=>Array.isArray(d.att)?d.att.filter(id=>inst(d,id)):allInst(d).filter(t=>((d.checks||{})[t.id]||[]).length).map(t=>t.id);
 const pts=t=>items(t).flatMap(i=>[i,...subsOf(t,i.id)]);
 const doneOf=(d,t)=>{const c=(d.checks||{})[t.id]||[];return pts(t).filter(i=>c.includes(i.id)).length};
 /* dia operacional: um turno que passa a meia-noite continua no dia em que começou até 60 min depois do fim */
@@ -699,6 +699,14 @@ function opWin(k){const d=days[k];if(!d||!d.start||!d.end||!hoursOf(d.shift))ret
   const s=new Date(b.getFullYear(),b.getMonth(),b.getDate(),a,c),n=new Date(b.getFullYear(),b.getMonth(),b.getDate(),e,f);if(n<=s)n.setDate(n.getDate()+1);return{s,e:n}}
 function opDay(){const n=new Date(),yk=key(addD(new Date(n.getFullYear(),n.getMonth(),n.getDate()),-1)),w=opWin(yk);return w&&n<new Date(w.e.getTime()+3600e3)?yk:key(n)}
 const ctz=(d,tid,iid)=>{const t=(((d.ct||{})[tid])||{})[iid];return t&&((d.checks||{})[tid]||[]).includes(iid)?`<span class="ctz">${hz(t)}</span>`:""};
+/* ===== Ocorrências IROPS: várias por dia, cada uma com os seus pontos, horas, dados e imagens ===== */
+const OCB=k=>String(k).split("~")[0],isIr=t=>!!t&&t.g==="IROPS",ouid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const occKeys=(d,t)=>isIr(t)?[t.id].concat((((d.ol||{})[t.id])||[]).map(o=>t.id+"~"+o)):[t.id];
+const ocD=(d,k)=>((d.oc||{})[k])||{};
+const ocLab=(d,t,k)=>{const o=ocD(d,k),i=occKeys(d,t).indexOf(k);return (o.fl?o.fl+((o.org||o.dst)?" "+(o.org||"?")+"→"+(o.dst||"?"):""):o.lab)||("Ocorrência "+(i+1))};
+function inst(d,k){const b=allT().find(x=>x.id===OCB(k));if(!b)return null;const ks=occKeys(d,b);if(!ks.includes(k))return null;if(!isIr(b))return b;const o=ocD(d,k);
+  return Object.assign(Object.create(b),{id:k,base:b.id,oi:ks.indexOf(k),on:ks.length,bt:b.t,t:(ks.length>1||o.fl||o.lab)?b.t+" · "+ocLab(d,b,k):b.t})}
+const allInst=d=>allT().flatMap(t=>occKeys(d,t).map(k=>inst(d,k))).filter(Boolean);
 /* calendar */
 const SIC={M:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   T:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V3M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M16 6l-4 3-4-3"/>',
@@ -1275,25 +1283,25 @@ function repPane(d){const val=k=>repV(d,k);
     ${sc?"":g.f.map(([k,l,ty])=>{if(ty==="rwy"){const v=val(k);return `<div class="rf"><span class="rlab" style="cursor:default">${l}</span><div class="rwys">${RWYS.map(r=>`<button class="rwyb${v===r?" on":""}" data-rwy="${k}|${r}" aria-pressed="${v===r}"><i>${v===r?"✓":""}</i>RWY ${r}</button>`).join("")}</div></div>`}
       const fc=!!rcol[k],v=val(k);return `<div class="rf${fc?" fcol":""}"><button class="rlab" data-rfld="${k}" aria-expanded="${!fc}"><span class="rch">›</span>${l}</button>${fc?`<button class="rprev${v?"":" nil"}" data-rfld="${k}">${esc(v?v.split("\n")[0].slice(0,90):"NIL")}</button>`:`<textarea id="r-${k}" data-rep="${k}" rows="1" placeholder="NIL">${esc(d.rep?.[k]||"")}</textarea>`}</div>`}).join("")}</div>`}).join("")+
   (()=>{const at=attOf(d);return `<div class="attb"><div class="atth"><b>📎 Checklists no RDO</b><span>${at.length?at.length+" anexada(s) ao PDF":"Nenhuma anexada"}</span></div>
-    <div class="atts">${allT().map(t=>{const on=at.includes(t.id),N=pts(t).length,n=doneOf(d,t);return `<button class="atc${on?" on":""}" data-att="${t.id}" style="--k:${t.c}" aria-pressed="${on}"><i>${on?"✓":"+"}</i>${esc(t.t)}<small>${n}/${N}</small></button>`}).join("")}</div>
+    <div class="atts">${allInst(d).map(t=>{const on=at.includes(t.id),N=pts(t).length,n=doneOf(d,t);return `<button class="atc${on?" on":""}" data-att="${t.id}" style="--k:${t.c}" aria-pressed="${on}"><i>${on?"✓":"+"}</i>${esc(t.t)}<small>${n}/${N}</small></button>`}).join("")}</div>
     <p class="note" style="margin:8px 0 0">Toque para anexar ou retirar. As anexadas entram no “PDF do RDO”.</p></div>`})()+
   `<div class="cpb2">${RDO.map((g,gi)=>`<button class="btn" data-cp="${gi}">Copiar ${g.h}</button>`).join("")}</div><div class="bar"><button class="btn sec" id="copy">Copiar tudo</button><button class="btn sec" id="pdf">⇩ PDF do RDO</button><span class="saved" id="saved">${d.updated?"Guardado "+new Date(d.updated).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"}):""}</span></div>`}
 function chkPane(d){
-  if(chk&&!allT().some(x=>x.id===chk))chk=null;
-  if(chk){const t=allT().find(x=>x.id===chk),it=items(t),N=pts(t).length,n=doneOf(d,t),c=(d.checks||{})[t.id]||[],pc=N?Math.round(n/N*100):0;
+  if(chk&&!inst(d,chk))chk=allT().some(x=>x.id===OCB(chk))?OCB(chk):null;
+  if(chk){const t=inst(d,chk),B=t.base||t.id,it=items(t),N=pts(t).length,n=doneOf(d,t),c=(d.checks||{})[t.id]||[],pc=N?Math.round(n/N*100):0;
     return `<div class="cd" style="--k:${t.c}"><div class="cdh"><button class="cbk" data-back aria-label="Voltar">${svg("back")}</button><span class="cic">${svg(t.ic)}</span><div class="cdt"><b>${esc(t.t)}</b>${t.ref?`<span class="cref">${esc(t.ref)}</span>`:""}<span>${N&&n===N?"Concluída ✓":n+" de "+N+" feitos"}</span></div><div class="cact"><button class="crs${attOf(d).includes(t.id)?" on":""}" data-att="${t.id}" aria-pressed="${attOf(d).includes(t.id)}" title="Anexar ao RDO">📎${attOf(d).includes(t.id)?" No RDO":" RDO"}</button><button class="crs${editing?" on":""}" data-edit aria-pressed="${editing}">${editing?"OK":"Editar"}</button><button class="crs" data-reset="${t.id}">Reset</button></div></div>
     <div class="cpg"><i style="width:${pc}%"></i></div>
-    ${t.id==="rot"?rotBlock(d):""}${t.rdo?dvForm(d):""}
+    ${t.id==="rot"?rotBlock(d):""}${isIr(t)?occForm(d,t):""}
     <ol class="cit">${it.length?"":`<p class="empty" style="padding:8px 4px">Sem itens. Adicione o primeiro em baixo.</p>`}${it.map((i,ix)=>{const su=subsOf(t,i.id);
-      if(editing)return `<li class="ce"><span class="cn">${ix+1}</span><input class="ein" data-ren="${t.id}|${i.id}" value="${esc(i.t)}" aria-label="Texto do item ${ix+1}"><button class="x" data-del="${t.id}|${i.id}" aria-label="Apagar item">✕</button></li>
-        ${su.map(x=>x.bi?`<li class="ces"><span class="sbx"></span><span class="t" style="flex:1;font-size:13px;color:var(--mute)">${esc(x.t)}</span></li>`:`<li class="ces"><span class="sbx"></span><input class="ein" data-sren="${t.id}|${i.id}|${x.sid}" value="${esc(x.t)}" aria-label="Ponto"><button class="x" data-sdel="${t.id}|${i.id}|${x.sid}" aria-label="Apagar ponto">✕</button></li>`).join("")}
-        <li><form class="adds" data-addsub="${t.id}|${i.id}"><input placeholder="＋ Ponto dentro deste item" aria-label="Novo ponto no item ${ix+1}"><button class="btn sec" style="flex:none;height:40px">+</button></form></li>`;
+      if(editing)return `<li class="ce"><span class="cn">${ix+1}</span><input class="ein" data-ren="${B}|${i.id}" value="${esc(i.t)}" aria-label="Texto do item ${ix+1}"><button class="x" data-del="${B}|${i.id}" aria-label="Apagar item">✕</button></li>
+        ${su.map(x=>x.bi?`<li class="ces"><span class="sbx"></span><span class="t" style="flex:1;font-size:13px;color:var(--mute)">${esc(x.t)}</span></li>`:`<li class="ces"><span class="sbx"></span><input class="ein" data-sren="${B}|${i.id}|${x.sid}" value="${esc(x.t)}" aria-label="Ponto"><button class="x" data-sdel="${B}|${i.id}|${x.sid}" aria-label="Apagar ponto">✕</button></li>`).join("")}
+        <li><form class="adds" data-addsub="${B}|${i.id}"><input placeholder="＋ Ponto dentro deste item" aria-label="Novo ponto no item ${ix+1}"><button class="btn sec" style="flex:none;height:40px">+</button></form></li>`;
       return `<li class="ci${c.includes(i.id)?" on":""}${su.length?" hs":""}" role="checkbox" tabindex="0" aria-checked="${c.includes(i.id)}" data-c="${t.id}|${i.id}"><span class="cn">${c.includes(i.id)?"✓":ix+1}</span><span class="t">${esc(i.t)}</span>${ctz(d,t.id,i.id)}</li>
         ${(t.act||{})[i.id]==="fleet"?`<li class="subw"><button class="btn fleetb" type="button" data-fleet style="background:var(--k)">☎ Contactar chefia de frota</button></li>`:""}${su.length?`<li class="subw"><ul class="sub">${su.map(x=>`<li class="cs${c.includes(x.id)?" on":""}" role="checkbox" tabindex="0" aria-checked="${c.includes(x.id)}" data-c="${t.id}|${x.id}"><span class="sbx"></span><span class="t">${esc(x.t)}</span>${ctz(d,t.id,x.id)}</li>`).join("")}</ul></li>`:""}`}).join("")}</ol>
     ${editing?`<p class="note" style="margin:0 12px 8px">Toque num texto para o alterar. Use “＋ Ponto” para acrescentar pontos dentro de um item.</p>`:""}
     
-    <form class="addi" data-add="${t.id}"><input placeholder="Adicionar item a esta checklist" aria-label="Novo item"><button class="btn sec" style="flex:none">+</button></form></div>`}
-  const tile=t=>{const it=pts(t),n=doneOf(d,t),pc=it.length?n/it.length*100:0;return `<div class="tlw"><button class="tl${n===it.length&&it.length?" full":""}" data-oc="${t.id}" style="--k:${t.c}"><span class="tic">${svg(t.ic)}</span><span class="tnm">${esc(t.t)}${t.ref?`<small class="tref">${esc(t.ref)}</small>`:""}</span>${attOf(d).includes(t.id)?`<span class="tatt" title="Anexada ao RDO">📎</span>`:""}<span class="tpr"><span class="tbar"><i style="width:${pc}%"></i></span>${n===it.length&&it.length?"✓":n+"/"+it.length}</span></button>${editing?`<button class="tdel" data-dl="${t.id}" aria-label="Apagar ${esc(t.t)}">✕</button><span class="tmv"><button data-mv="${t.id}|-1" aria-label="Mover ${esc(t.t)} para trás">◀</button><button data-mv="${t.id}|1" aria-label="Mover ${esc(t.t)} para a frente">▶</button></span>`:""}</div>`};
+    <form class="addi" data-add="${B}"><input placeholder="Adicionar item a esta checklist" aria-label="Novo item"><button class="btn sec" style="flex:none">+</button></form></div>`}
+  const tile=t=>{const ks=occKeys(d,t),at=attOf(d),N=pts(t).length*ks.length,n=ks.reduce((a,k)=>a+doneOf(d,inst(d,k)),0),pc=N?n/N*100:0;return `<div class="tlw"><button class="tl${n===N&&N?" full":""}" data-oc="${t.id}" style="--k:${t.c}"><span class="tic">${svg(t.ic)}</span><span class="tnm">${esc(t.t)}${t.ref?`<small class="tref">${esc(t.ref)}</small>`:""}${ks.length>1?`<small class="tocn">${ks.length} ocorrências</small>`:""}</span>${ks.some(k=>at.includes(k))?`<span class="tatt" title="Anexada ao RDO">📎</span>`:""}<span class="tpr"><span class="tbar"><i style="width:${pc}%"></i></span>${n===N&&N?"✓":n+"/"+N}</span></button>${editing?`<button class="tdel" data-dl="${t.id}" aria-label="Apagar ${esc(t.t)}">✕</button><span class="tmv"><button data-mv="${t.id}|-1" aria-label="Mover ${esc(t.t)} para trás">◀</button><button data-mv="${t.id}|1" aria-label="Mover ${esc(t.t)} para a frente">▶</button></span>`:""}</div>`};
   const addT=g=>editing?`<button class="tl tadd" data-new="${g}">${svg("plus")}<span class="tnm">Nova checklist</span></button>`:"";
   const hid=(cfg.hidden||[]).length;
   return `<div class="gtop"><span class="grp" style="margin:0">Turno</span><button class="pill" data-edit aria-pressed="${editing}">${editing?"✓ Concluir edição":"✎ Editar checklists"}</button></div>
@@ -1345,7 +1353,7 @@ function fwDet(x){const c=x.c,v=c.v,w=refWarn(v.reg,x.fl.d,c.eta!=null?c.eta:(c.
     <div class="pb" style="height:6px"><i class="c-${x.k}" style="width:${pct}%;height:6px"></i></div>${c.rot&&!x.air?`<div class="xmu" style="font-size:11px;margin-top:6px">${esc(c.rot[1])}${c.lat!=null?" · Latest dep "+cwF(c.lat):""}</div>`:""}</div>
    <div style="padding:12px 14px;display:flex;flex-direction:column;gap:6px"><small class="xmu" style="font-size:10.5px;font-weight:600;letter-spacing:.08em">REFERÊNCIA AIRCRAFT</small><div class="chips">${all.length?all.map(([cl,t])=>acChip(cl,t,x.d,v.reg)).join(""):`<span class="xmu" style="font-size:12px">Sem avisos${v.reg?"":" · introduza a matrícula no Curfew"}</span>`}</div></div>
    <div style="display:flex;gap:8px;padding:0 14px 14px"><button class="btn" data-fwedit="${esc(x.id)}" style="flex:1;white-space:nowrap;padding:0 10px">Editar no Curfew</button><button class="btn sec" data-go="go" data-chk="cur" style="flex:1;white-space:nowrap;padding:0 10px">Checklist curfew</button></div></aside>`}
-function openIrops(d){return allT().filter(t=>t.g==="IROPS").map(t=>({t,n:doneOf(d,t),N:pts(t).length})).filter(o=>o.n>0&&o.n<o.N)}
+function openIrops(d){return allInst(d).filter(isIr).map(t=>({t,n:doneOf(d,t),N:pts(t).length,o:ocD(d,t.id)})).filter(x=>x.n<x.N&&(x.n>0||x.t.oi>0||Object.keys(x.o).length))}
 function repCount(d,g){return g.f.filter(([k])=>repV(d,k)).length}
 function prevHo(){const k=key(addD(fromKey(sel),-1));return (getDay(k).hon||"").trim()}
 function dashV(d,R){const rows=fwRows(R),G=rows.filter(r=>!r.air),crit=G.filter(isCrit),dly=rows.filter(r=>r.dly>15),reg=G.filter(r=>r.ct),ir=openIrops(d);
@@ -1481,14 +1489,14 @@ dp.addEventListener("click",async e=>{
   const dl=e.target.closest("[data-dl]");if(dl){const t=allT().find(x=>x.id===dl.dataset.dl);if(t)confirmDel(t);return}
   const nw=e.target.closest("[data-new]");if(nw){newList(nw.dataset.new);return}
   if(e.target.closest("[data-restore]")){cfg.hidden=[];saveCfg();renderDay();toast("Checklists repostas");return}
-  const rs=e.target.closest("[data-reset]");if(rs){const tid=rs.dataset.reset,t=allT().find(x=>x.id===tid),k=sel;askC(`Limpar “${t?t.t:tid}”?`,"Desmarca todos os itens desta checklist neste dia.","Limpar",()=>{const o=getDay(k),pc=clone((o.checks||{})[tid]||[]),pt=clone((o.ct||{})[tid]||{}),pr=o.rndOk;
+  const rs=e.target.closest("[data-reset]");if(rs){const tid=rs.dataset.reset,k=sel,t=inst(getDay(k),tid);askC(`Limpar “${t?t.t:tid}”?`,"Desmarca todos os itens desta checklist neste dia.","Limpar",()=>{const o=getDay(k),pc=clone((o.checks||{})[tid]||[]),pt=clone((o.ct||{})[tid]||{}),pr=o.rndOk;
     edit(k,d=>{d.checks=d.checks||{};d.checks[tid]=[];if(d.ct)delete d.ct[tid];if(tid==="rot")d.rndOk=0});renderDay();renderCal();toast("Checklist limpa",()=>{edit(k,d=>{d.checks=d.checks||{};d.checks[tid]=pc;d.ct=d.ct||{};d.ct[tid]=pt;if(tid==="rot")d.rndOk=pr});renderDay();renderCal()})});return}
   if(e.target.closest("[data-dvsend]")){dvSend();return}
-  {const x=e.target.closest("[data-dvsel]");if(x){dvCur=x.dataset.dvsel;renderDay();return}}
-  if(e.target.closest("[data-dvnew]")){const id="v"+Date.now().toString(36);edit(sel,d=>{const L=clone(dvL(d));L.push({id});d.dvs=L;delete d.dv});dvCur=id;renderDay();setTimeout(()=>document.querySelector('[data-dv="fl"]')?.focus(),40);return}
-  if(e.target.closest("[data-dvrm]")){dvRm();return}
-  {const x=e.target.closest("[data-dvix]");if(x){dvDel(x.dataset.dvix);return}}
-  {const x=e.target.closest("[data-dvim]");if(x){dvView(x.dataset.dvim);return}}
+  {const x=e.target.closest("[data-osel]");if(x){chk=x.dataset.osel;renderDay();return}}
+  {const x=e.target.closest("[data-onew]");if(x){ocNew(x.dataset.onew);return}}
+  {const x=e.target.closest("[data-orm]");if(x){ocRm(x.dataset.orm);return}}
+  {const x=e.target.closest("[data-oix]");if(x){ocDelImg(x.dataset.oix);return}}
+  {const x=e.target.closest("[data-oim]");if(x){ocView(x.dataset.oim);return}}
   if(e.target.closest("[data-rndnew]")){edit(sel,d=>{d.checks=d.checks||{};d.checks.rot=[];if(d.ct)delete d.ct.rot;d.rndOk=0});renderDay();renderCal();toast("Nova ronda iniciada");return}
   if(e.target.closest("[data-rndadd]")){const t=new Date().toISOString();edit(sel,d=>{d.rnd=(d.rnd||[]).concat(t);d.rndOk=1});renderDay();toast("Ronda horária registada às "+hz(t));return}
   const del=e.target.closest("[data-del]");if(del){const [tid,iid]=del.dataset.del.split("|"),pH=clone(cfg.hideIt||{}),pE=clone(cfg.extra||{});
@@ -1509,8 +1517,8 @@ function togC(v){const [tid,iid]=v.split("|");let rnd=null;edit(sel,d=>{d.checks
     if(tid==="rot"&&on){const t=allT().find(x=>x.id==="rot");if(t&&doneOf(d,t)===pts(t).length&&!d.rndOk){rnd=new Date().toISOString();d.rnd=(d.rnd||[]).concat(rnd);d.rndOk=1}}});
   if(rnd)toast("Ronda horária registada às "+hz(rnd));renderDay();renderCal();const n=document.querySelector(`[data-c="${v}"]`);n&&n.focus({preventScroll:true})}
 dp.addEventListener("change",e=>{if(tab==="cur"&&cwChange(e))return;
-  if(e.target.id==="dvimg"){dvAdd(e.target.files);return}
-  if(e.target.dataset.dv){if(e.target.dataset.dv==="tm"){const m=e.target.value.replace(/\D/g,"");if(/^\d{3,4}$/.test(m)){const v=m.padStart(4,"0").replace(/(\d\d)(\d\d)/,"$1:$2");e.target.value=v;dvEdit(x=>{x.tm=v})}}dvAuto();return}if(e.target.id==="refpf"){refFile(e.target);return}
+  if(e.target.id==="oimg"){ocAdd(e.target.files);return}
+  if(e.target.dataset.of){if(e.target.dataset.of==="tm"){const m=e.target.value.replace(/\D/g,"");if(/^\d{3,4}$/.test(m)){const v=m.padStart(4,"0").replace(/(\d\d)(\d\d)/,"$1:$2");e.target.value=v;ocEdit(x=>{x.tm=v})}}dvAuto();return}if(e.target.id==="refpf"){refFile(e.target);return}
   if(e.target.id==="fadd"){const f=e.target.files[0];if(f)fSave(f).then(ok=>{if(ok){renderDay();toast("PDF guardado")}}).catch(()=>toast("Não foi possível guardar o PDF"));return}
   if(e.target.dataset.wxm){const [ic,k]=e.target.dataset.wxm.split("|"),v=e.target.value.trim(),n=v===""?0:parseInt(v,10);if(v!==""&&!(n>=0&&n<=5000)){toast("RVR em metros");renderDay();return}
     cfg.min=cfg.min||{};const o=Object.assign({},wxMin(ic));delete o.own;o[k]=n;o.src="Ricardo · "+new Date().toLocaleDateString("pt-PT");cfg.min[ic]=o;saveCfg();renderDay();toast("Mínimos guardados");return}const t=e.target,v=(t.value||"").trim();
@@ -1527,7 +1535,7 @@ dp.addEventListener("submit",e=>{e.preventDefault();
   const f=e.target.closest("[data-add]");if(!f)return;const v=f.querySelector("input").value.trim();if(!v)return;
   const tid=f.dataset.add;(cfg.extra[tid]=cfg.extra[tid]||[]).push({id:"x"+Date.now().toString(36),t:v});saveCfg();renderDay();document.querySelector(`[data-add="${tid}"] input`)?.focus()});
 dp.addEventListener("input",e=>{const t=e.target;
-  if(t.dataset.dv){const k=t.dataset.dv;let v=t.value;if(k!=="why"){const p=t.selectionStart;v=v.toUpperCase();if(t.value!==v){t.value=v;try{t.setSelectionRange(p,p)}catch(_){}}}else fit(t);dvEdit(x=>{x[k]=v},700);return}
+  if(t.dataset.of){const k=t.dataset.of;let v=t.value;if(k!=="why"){const p=t.selectionStart;v=v.toUpperCase();if(t.value!==v){t.value=v;try{t.setSelectionRange(p,p)}catch(_){}}}else fit(t);ocEdit(x=>{x[k]=v},700);return}
   if(t.id==="refq"){refQ=t.value;$("#refr").innerHTML=refRes();$("#wxc").innerHTML=refQ.trim()?"":wxCard();return}
   if(t.dataset.rep){fit(t);edit(sel,d=>{d.rep=d.rep||{};d.rep[t.dataset.rep]=t.value},700);renderCal();markSaved()}
 
@@ -1587,7 +1595,7 @@ function fleetPop(ed){mbox.innerHTML=fleetHtml(ed);document.body.style.overflow=
 $("#dp").addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(!b)return;e.stopPropagation();const [id,dir]=b.dataset.mv.split("|"),L=allT(),ids=L.map(t=>t.id),t=L.find(x=>x.id===id);if(!t)return;
   const grp=L.filter(x=>x.g===t.g).map(x=>x.id),gi=grp.indexOf(id),ni=gi+(+dir);if(ni<0||ni>=grp.length)return;const a=ids.indexOf(id),c=ids.indexOf(grp[ni]);[ids[a],ids[c]]=[ids[c],ids[a]];
   cfg.order=ids;saveCfg();renderDay();setTimeout(()=>document.querySelector(`[data-mv="${id}|${dir}"]`)?.focus(),0)},true);
-{const _tg=togC;togC=function(k){_tg(k);const [tid,iid]=String(k).split("|"),t=allT().find(x=>x.id===tid);if(t&&t.pop&&t.pop[iid]==="fleet"&&((getDay(sel).checks||{})[tid]||[]).includes(iid))fleetPop(!(cfg.fleet||[]).length)}}
+{const _tg=togC;togC=function(k){_tg(k);const [tid,iid]=String(k).split("|"),t=allT().find(x=>x.id===OCB(tid));if(t&&t.pop&&t.pop[iid]==="fleet"&&((getDay(sel).checks||{})[tid]||[]).includes(iid))fleetPop(!(cfg.fleet||[]).length)}}
 $("#dp").addEventListener("click",e=>{if(e.target.closest("[data-fleet]")){e.stopPropagation();fleetPop(!(cfg.fleet||[]).length)}},true);
 mbox.addEventListener("click",e=>{if(!mbox.querySelector("[data-fleetpop]"))return;let x;
   if(e.target.closest("[data-fledit]")){mbox.innerHTML=fleetHtml(true);mbox.querySelector("#flTxt")?.focus();return}
@@ -1855,7 +1863,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="83";
+const APPV="84";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -1874,18 +1882,17 @@ async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){to
       doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(13,27,42);doc.text(l,M,y+4);y+=6;
       doc.setDrawColor(190,200,212);doc.setFillColor(247,249,251);doc.roundedRect(M,y,CW,bh,1.5,1.5,"FD");
       doc.setFont("helvetica","normal");doc.setTextColor(v==="NIL"?130:13,v==="NIL"?140:27,v==="NIL"?150:42);doc.text(lines,M+4,y+6);doc.setTextColor(13,27,42);y+=bh+5});y+=4});
-  const used=attOf(d).map(id=>allT().find(t=>t.id===id)).filter(Boolean),dvI=[];
-  if(used.some(t=>t.rdo))for(const v of dvL(d))for(const m of v.img||[]){const b=await imgB64(m);if(b)dvI.push({b,m,fl:v.fl||""})}
+  const used=attOf(d).map(id=>inst(d,id)).filter(Boolean),IM={};
+  for(const t of used)for(const m of ocD(d,t.id).img||[]){const b=await imgB64(m);if(b)(IM[t.id]=IM[t.id]||[]).push({b,m})}
   if(used.length){page(18);doc.setFillColor(15,27,41);doc.roundedRect(M,y,CW,9,1.5,1.5,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("CHECKLISTS",M+4,y+6.2);y+=14;
     used.forEach(t=>{const it=items(t),c=(d.checks||{})[t.id]||[],N=pts(t).length,n=pts(t).filter(i=>c.includes(i.id)).length;page(14);
       const hx=t.c.replace("#","");doc.setFillColor(parseInt(hx.slice(0,2),16),parseInt(hx.slice(2,4),16),parseInt(hx.slice(4,6),16));doc.rect(M,y-0.5,2.2,6,"F");
       doc.setTextColor(13,27,42);doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.text(t.t+(t.ref?"  ("+t.ref.replace("Nº","N.")+")":""),M+5,y+4);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(100,110,120);doc.text(`${n}/${N}${n===N?"  -  concluída":""}`,W-M,y+4,{align:"right"});y+=8;
-      if(t.rdo)dvL(d).forEach((v,vi,VL)=>{const R=[["Voo",v.fl],["Origem",v.org],["Destino",v.dst],["Alternante",v.alt],["Hora do divert",v.tm?v.tm+" UTC":""]].filter(r=>r[1]);const wl=doc.splitTextToSize(v.why||"",CW-36);
-        const bh=6+Math.ceil(R.length/2)*6+(v.why?wl.length*4.6+3:0);page(bh+4);doc.setFillColor(244,246,249);doc.roundedRect(M+5,y,CW-5,bh,1.5,1.5,"F");let yy=y+5.5;
+      if(isIr(t)){const v=ocD(d,t.id),R=(t.rdo?[["Voo",v.fl],["Origem",v.org],["Destino",v.dst],["Alternante",v.alt],["Hora do divert",v.tm?v.tm+" UTC":""]]:[["Identificação",v.lab],["Hora",v.tm?v.tm+" UTC":""]]).filter(r=>r[1]);const wl=doc.splitTextToSize(v.why||"",CW-36);
+        if(R.length||v.why){const bh=6+Math.ceil(R.length/2)*6+(v.why?wl.length*4.6+3:0);page(bh+4);doc.setFillColor(244,246,249);doc.roundedRect(M+5,y,CW-5,bh,1.5,1.5,"F");let yy=y+5.5;
         R.forEach((r,i)=>{const x=M+9+(i%2)*((CW-5)/2);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(100,110,120);doc.text(r[0],x,yy);doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(13,27,42);doc.text(String(r[1]),x+26,yy);if(i%2)yy+=6});if(R.length%2)yy+=6;
-        if(v.why){doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(100,110,120);doc.text("Motivo",M+9,yy);doc.setFontSize(9.5);doc.setTextColor(13,27,42);doc.text(wl,M+35,yy)}
-        if(VL.length>1){doc.setFont("helvetica","bold");doc.setFontSize(8);doc.setTextColor(100,110,120);doc.text("VOO "+(vi+1)+"/"+VL.length,W-M-3,y+5.5,{align:"right"})}
-        y+=bh+4;doc.setFont("helvetica","normal")});
+        if(v.why){doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(100,110,120);doc.text(t.rdo?"Motivo":"Notas",M+9,yy);doc.setFontSize(9.5);doc.setTextColor(13,27,42);doc.text(wl,M+35,yy)}
+        y+=bh+4;doc.setFont("helvetica","normal")}}
       it.forEach(i=>{const on=c.includes(i.id);doc.setFontSize(9.5);const lines=doc.splitTextToSize(i.t,CW-12);const h=lines.length*4.6+1.6;page(h);
         doc.setDrawColor(120,130,140);doc.setLineWidth(0.3);doc.rect(M+5,y,3.6,3.6);
         if(on){doc.setDrawColor(11,92,173);doc.setLineWidth(0.6);doc.line(M+5.7,y+1.9,M+6.6,y+2.9);doc.line(M+6.6,y+2.9,M+8.1,y+0.7);doc.setLineWidth(0.2)}
@@ -1894,8 +1901,8 @@ async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){to
           doc.setDrawColor(150,160,170);doc.setLineWidth(0.25);doc.rect(M+12,y+0.3,3,3);
           if(so){doc.setDrawColor(11,92,173);doc.setLineWidth(0.5);doc.line(M+12.6,y+1.9,M+13.4,y+2.7);doc.line(M+13.4,y+2.7,M+14.6,y+0.9);doc.setLineWidth(0.2)}
           doc.setTextColor(so?13:110,so?27:120,so?42:130);doc.text(sl,M+17,y+2.9);y+=sh})});
-      if(t.rdo&&dvI.length){page(10);doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.setTextColor(13,27,42);doc.text("Imagens ("+dvI.length+")",M+5,y+5);y+=8;
-        dvI.forEach(({b,m,fl})=>{let w=CW-5,h=w*m.h/m.w;if(h>150){h=150;w=h*m.w/m.h}if(y+h+5>282){doc.addPage();y=18}if(fl){doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(100,110,120);doc.text(fl,M+5,y+3);y+=5}try{doc.addImage("data:image/jpeg;base64,"+b,"JPEG",M+5,y,w,h)}catch(_){}y+=h+4})}
+      const dvI=IM[t.id]||[];if(dvI.length){page(10);doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.setTextColor(13,27,42);doc.text("Imagens ("+dvI.length+")",M+5,y+5);y+=8;
+        dvI.forEach(({b,m})=>{let w=CW-5,h=w*m.h/m.w;if(h>150){h=150;w=h*m.w/m.h}if(y+h+5>282){doc.addPage();y=18}try{doc.addImage("data:image/jpeg;base64,"+b,"JPEG",M+5,y,w,h)}catch(_){}y+=h+4})}
       y+=4})}
   doc.setFontSize(8);doc.setTextColor(120,130,140);doc.text("Gerado em "+new Date().toISOString().slice(0,16).replace("T"," ")+" UTC · OC Diário",M,290);
   const name=`RDO_${d.date}.pdf`,blob=doc.output("blob"),file=new File([blob],name,{type:"application/pdf"});
@@ -1964,42 +1971,51 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||mod.c
   const k=e.key;if(k>="1"&&k<="8"){fwSel=null;setView(KV[+k-1]);return}
   if(k==="/"){e.preventDefault();srchM();return}if(k==="?"){keysM();return}
   if(k==="t"||k==="T"){goDay(opDay());return}});
-/* ===== Diverted flight: vários voos por dia, cada um com dados e imagens (ACARS) ===== */
-let dvCur=null;
-const dvL=d=>Array.isArray(d.dvs)?d.dvs:(d.dv&&Object.keys(d.dv).length?[Object.assign({id:"v1"},d.dv)]:[]);
-const dvGet=d=>{const L=dvL(d);return L.find(x=>x.id===dvCur)||L[0]||null};
-function dvEdit(fn,wait){edit(sel,d=>{const L=clone(dvL(d));if(!L.length)L.push({id:"v"+Date.now().toString(36)});let v=L.find(x=>x.id===dvCur)||L[0];dvCur=v.id;fn(v,L);d.dvs=L;delete d.dv},wait)}
-function dvForm(d){const L=dvL(d),v=dvGet(d)||{},im=v.img||[],f=(k,l,ph,x)=>`<label class="dvl">${l}<input data-dv="${k}" value="${esc(v[k]||"")}" placeholder="${ph}" autocomplete="off" autocapitalize="characters"${x||""}></label>`;
-  return `<div class="dvb"><b>DADOS DO DESVIO${L.length>1?` · ${L.length} VOOS`:""}</b>
-    <div class="dvs">${L.map((x,i)=>`<button type="button" class="dvc${x.id===(v.id||"")?" on":""}" data-dvsel="${esc(x.id)}">${esc(x.fl||"Voo "+(i+1))}${x.alt?" → "+esc(x.alt):""}</button>`).join("")}<button type="button" class="dvc add" data-dvnew>＋ Outro voo</button></div>
-    <div class="dvg">${f("fl","Voo","TAP1234")}${f("tm","Hora do divert (UTC)","14:20",' inputmode="numeric"')}${f("org","Origem","LIS")}${f("dst","Destino","ORY")}${f("alt","Alternante","OPO")}<span></span>
-    <label class="dvl w">Motivo<textarea data-dv="why" rows="2" placeholder="WX, técnico, médico, PAX…">${esc(v.why||"")}</textarea></label></div>
-    <div class="dvi">${im.map(m=>`<span class="dvt"><button type="button" data-dvim="${esc(m.id)}" aria-label="Ver imagem"><img data-dvsrc="${esc(m.id)}" alt="Imagem ACARS"></button><button type="button" class="dvx" data-dvix="${esc(m.id)}" aria-label="Apagar imagem">✕</button></span>`).join("")}<label class="dvadd">＋ Imagens<br>(ACARS, mensagens)<input type="file" id="dvimg" accept="image/*" multiple hidden></label></div>
-    <div class="dvbt"><button type="button" class="btn" data-dvsend style="background:var(--k)">Enviar ${L.length>1?"os "+L.length+" voos":"para o RDO"} · Diverted Flights</button>${L.length&&v.id?`<button type="button" class="btn sec" data-dvrm>Apagar este voo</button>`:""}</div>
-    <small style="color:var(--mute)">A checklist é a mesma para todos os voos do dia. Ao anexá-la ao RDO, os dados e as imagens de cada voo vão para o PDF.</small></div>`}
+/* ===== Ocorrências IROPS (UI). Divert: cada voo é uma ocorrência com voo/origem/destino/alternante/hora/motivo e imagens (ACARS) ===== */
+function migDv(d){const L=Array.isArray(d.dvs)?d.dvs:(d.dv&&Object.keys(d.dv).length?[d.dv]:[]);delete d.dvs;delete d.dv;const t=allT().find(x=>x.rdo)||TPL.find(x=>x.rdo);if(!L.length||!t)return;d.oc=d.oc||{};d.ol=d.ol||{};
+  const at=Array.isArray(d.att)&&d.att.includes(t.id);L.forEach((v,i)=>{const o=Object.assign({},v);delete o.id;if(!i){d.oc[t.id]=Object.assign(o,d.oc[t.id]||{});return}const id=ouid()+i;d.ol[t.id]=(d.ol[t.id]||[]).concat(id);d.oc[t.id+"~"+id]=o;if(at)d.att.push(t.id+"~"+id)})}
+function ocMig(){[sel,opDay()].forEach(k=>{const d=days[k];if(d&&(d.dvs||d.dv))edit(k,migDv)})}
+function ocEdit(fn,wait){const k=chk;edit(sel,d=>{d.oc=d.oc||{};const o=d.oc[k]=Object.assign({},d.oc[k]||{});fn(o,d)},wait)}
+function occForm(d,t){const b=allT().find(x=>x.id===(t.base||t.id)),ks=occKeys(d,b),k=t.id,o=ocD(d,k),im=o.img||[],dv=!!b.rdo,N=pts(b).length,
+    f=(n,l,ph,x)=>`<label class="dvl">${l}<input data-of="${n}" value="${esc(o[n]||"")}" placeholder="${ph}" autocomplete="off" autocapitalize="characters"${x||""}></label>`;
+  return `<div class="dvb"><b>${dv?"DADOS DO DESVIO":"OCORRÊNCIA"}${ks.length>1?` · ${ks.indexOf(k)+1} DE ${ks.length}`:""}</b>
+    <div class="dvs">${ks.map(x=>{const n=doneOf(d,inst(d,x)),a=ocD(d,x).alt;return `<button type="button" class="dvc${x===k?" on":""}" data-osel="${esc(x)}" aria-pressed="${x===k}">${esc(ocLab(d,b,x))}${dv&&a?" → "+esc(a):""} <small class="dvn">${n===N&&N?"✓":n+"/"+N}</small></button>`}).join("")}<button type="button" class="dvc add" data-onew="${esc(b.id)}">＋ ${dv?"Outro voo":"Nova ocorrência"}</button></div>
+    <div class="dvg">${dv?f("fl","Voo","TAP1234")+f("tm","Hora do divert (UTC)","14:20",' inputmode="numeric"')+f("org","Origem","LIS")+f("dst","Destino","ORY")+f("alt","Alternante","OPO")+"<span></span>":f("lab","Identificação (voo, matrícula…)","TAP1234 · CS-TUA")+f("tm","Hora (UTC)","14:20",' inputmode="numeric"')}
+    <label class="dvl w">${dv?"Motivo":"Notas"}<textarea data-of="why" rows="2" placeholder="${dv?"WX, técnico, médico, PAX…":"O que aconteceu, decisões, contactos…"}">${esc(o.why||"")}</textarea></label></div>
+    <div class="dvi">${im.map(m=>`<span class="dvt"><button type="button" data-oim="${esc(m.id)}" aria-label="Ver imagem"><img data-osrc="${esc(m.id)}" alt="Imagem"></button><button type="button" class="dvx" data-oix="${esc(m.id)}" aria-label="Apagar imagem">✕</button></span>`).join("")}<label class="dvadd">＋ Imagens<br>(ACARS, mensagens)<input type="file" id="oimg" accept="image/*" multiple hidden></label></div>
+    <div class="dvbt">${dv?`<button type="button" class="btn" data-dvsend style="background:var(--k)">Enviar ${ks.length>1?"os "+ks.length+" voos":"para o RDO"} · Diverted Flights</button>`:""}${ks.length>1||Object.keys(o).length||doneOf(d,t)?`<button type="button" class="btn sec" data-orm="${esc(k)}">Apagar ${dv?"este voo":"esta ocorrência"}</button>`:""}</div>
+    <small style="color:var(--mute)">Cada ${dv?"voo":"ocorrência"} tem os seus próprios pontos, horas, ${dv?"dados":"notas"} e imagens. Use “＋ ${dv?"Outro voo":"Nova ocorrência"}” se acontecer mais do que uma vez no dia. No RDO/PDF aparecem em separado.</small></div>`}
+function ocNew(tid){const id=ouid(),nk=tid+"~"+id;edit(sel,d=>{d.ol=d.ol||{};d.ol[tid]=(d.ol[tid]||[]).concat(id);if(Array.isArray(d.att)&&d.att.some(x=>OCB(x)===tid))d.att=d.att.concat(nk)});chk=nk;editing=false;renderDay();renderCal();
+  toast(allT().find(x=>x.id===tid)?.rdo?"Novo voo desviado":"Nova ocorrência criada");setTimeout(()=>document.querySelector('[data-of="fl"],[data-of="lab"]')?.focus(),40)}
+function occDel(d,k){const b=OCB(k),ol=((d.ol||{})[b])||[],ch=d.checks=d.checks||{},ct=d.ct=d.ct||{},oc=d.oc=d.oc||{},A=Array.isArray(d.att);
+  const mv=(f,t)=>{if(ch[f])ch[t]=ch[f];else delete ch[t];if(ct[f])ct[t]=ct[f];else delete ct[t];if(oc[f])oc[t]=oc[f];else delete oc[t];delete ch[f];delete ct[f];delete oc[f]};
+  if(k===b&&ol.length){const k2=b+"~"+ol[0],wa=A&&d.att.includes(k2);mv(k2,b);if(A){d.att=d.att.filter(x=>x!==b&&x!==k2);if(wa)d.att.push(b)}d.ol[b]=ol.slice(1)}
+  else if(k===b){ch[b]=[];delete ct[b];delete oc[b]}
+  else{delete ch[k];delete ct[k];delete oc[k];if(A)d.att=d.att.filter(x=>x!==k);d.ol[b]=ol.filter(x=>b+"~"+x!==k)}}
+function ocRm(k){const d=getDay(sel),t=inst(d,k);if(!t)return;const dv=!!t.rdo,im=ocD(d,k).img||[];
+  askC(`Apagar ${dv?(ocD(d,k).fl||"este voo"):"“"+t.t+"”"}?`,`Apaga os pontos marcados, ${dv?"os dados":"as notas"} e as imagens ${dv?"deste voo":"desta ocorrência"}. As outras ${dv?"voos":"ocorrências"} mantêm-se.`,"Apagar",async()=>{edit(sel,x=>occDel(x,k));chk=OCB(k);await dropImgs(im);renderDay();renderCal();toast(dv?"Voo apagado":"Ocorrência apagada")})}
 const dvLine=v=>[v.fl,(v.org||v.dst)?(v.org||"?")+" → "+(v.dst||"?"):"",v.alt?"divert "+v.alt:"",v.tm?v.tm+"Z":"",v.why].filter(Boolean).join(" · ");
-function dvAuto(){const d=getDay(sel),v=dvL(d)[0]||{},t=allT().find(x=>x.rdo&&items(x).some(i=>i.id==="fl"));if(!t||!v.fl||!v.org||!v.dst)return;if(((d.checks||{})[t.id]||[]).includes("fl"))return;
-  const now=new Date().toISOString();edit(sel,x=>{x.checks=x.checks||{};x.checks[t.id]=(x.checks[t.id]||[]).concat("fl");x.ct=x.ct||{};x.ct[t.id]=x.ct[t.id]||{};x.ct[t.id].fl=now});renderCal();
+function dvAuto(){const d=getDay(sel),t=inst(d,chk);if(!t||!t.rdo||!items(t).some(i=>i.id==="fl"))return;const v=ocD(d,chk);if(!v.fl||!v.org||!v.dst)return;if(((d.checks||{})[chk]||[]).includes("fl"))return;
+  const k=chk,now=new Date().toISOString();edit(sel,x=>{x.checks=x.checks||{};x.checks[k]=(x.checks[k]||[]).concat("fl");x.ct=x.ct||{};x.ct[k]=x.ct[k]||{};x.ct[k].fl=now});renderCal();
   /* sem redesenhar o formulário (não tirar o cursor do campo seguinte) */
-  const li=document.querySelector(`[data-c="${t.id}|fl"]`);if(li){li.classList.add("on");li.setAttribute("aria-checked","true");const n=li.querySelector(".cn");if(n)n.textContent="✓";if(!li.querySelector(".ctz"))li.insertAdjacentHTML("beforeend",`<span class="ctz">${hz(now)}</span>`)}}
-function dvSend(){const L=dvL(getDay(sel)).filter(v=>v.fl);if(!L.length){toast("Indique o voo");document.querySelector('[data-dv="fl"]')?.focus();return}
+  const li=document.querySelector(`[data-c="${k}|fl"]`);if(li){li.classList.add("on");li.setAttribute("aria-checked","true");const n=li.querySelector(".cn");if(n)n.textContent="✓";if(!li.querySelector(".ctz"))li.insertAdjacentHTML("beforeend",`<span class="ctz">${hz(now)}</span>`)}}
+function dvSend(){const d=getDay(sel),b=allT().find(x=>x.rdo);if(!b)return;const L=occKeys(d,b).map(k=>ocD(d,k)).filter(v=>v.fl);if(!L.length){toast("Indique o voo");document.querySelector('[data-of="fl"]')?.focus();return}
   edit(sel,d=>{d.rep=d.rep||{};const R=String(d.rep.div||"").split(/\n|; /).map(x=>x.trim()).filter(x=>x&&x!=="NIL"&&!L.some(v=>x.startsWith(v.fl+" ·")||x===v.fl));d.rep.div=R.concat(L.map(dvLine)).join("\n")});renderDay();renderCal();toast(L.length>1?L.length+" voos enviados para o RDO":"Enviado para o RDO · Diverted Flights")}
 async function imgB64(m){let s="";for(let i=0;i<m.n;i++){const c=await fGet("f-"+m.id+"-"+i);if(!c||c.u!==m.u)return null;s+=c.b}return s}
-async function dvAdd(files){const L=[...(files||[])].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));if(!L.length)return;toast("A guardar "+L.length+" imagem(ns)…");const out=[];
+async function ocAdd(files){const L=[...(files||[])].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));if(!L.length)return;toast("A guardar "+L.length+" imagem(ns)…");const out=[];
   for(const f of L){try{const url=URL.createObjectURL(f),im=new Image();await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=url});
       const r=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*r);c.height=Math.round(im.naturalHeight*r);
       const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
       const b=c.toDataURL("image/jpeg",.75).split(",")[1],u=Date.now(),id="i"+u.toString(36)+Math.random().toString(36).slice(2,5),n=Math.ceil(b.length/FCH);
       for(let i=0;i<n;i++)await fPut("f-"+id+"-"+i,{u,b:b.slice(i*FCH,(i+1)*FCH)});fQs([...new Set(fQ().concat(Array.from({length:n},(_,i)=>"f-"+id+"-"+i)))]);
       out.push({id,n,u,w:c.width,h:c.height,sz:Math.round(b.length*.75)})}catch(_){toast("Não consegui ler "+f.name)}}
-  if(!out.length)return;dvEdit(v=>{v.img=(v.img||[]).concat(out)});fUpload();renderDay();toast(out.length+" imagem(ns) guardada(s)")}
+  if(!out.length)return;ocEdit(v=>{v.img=(v.img||[]).concat(out)});fUpload();renderDay();toast(out.length+" imagem(ns) guardada(s)")}
 async function dropImgs(L){const ids=[];for(const m of L)for(let i=0;i<m.n;i++){await fPut("f-"+m.id+"-"+i,null);ids.push("f-"+m.id+"-"+i)}if(ids.length){fQs([...new Set(fQ().concat(ids))]);fUpload()}}
-function dvDel(id){const m=((dvGet(getDay(sel))||{}).img||[]).find(x=>x.id===id);if(!m)return;askC("Apagar imagem?","A imagem deixa de aparecer na checklist e no PDF.","Apagar",async()=>{dvEdit(v=>{v.img=(v.img||[]).filter(y=>y.id!==id)});await dropImgs([m]);renderDay();toast("Imagem apagada")})}
-function dvRm(){const v=dvGet(getDay(sel));if(!v)return;askC(`Apagar ${v.fl||"este voo"}?`,"Apaga os dados e as imagens deste voo desviado. A checklist mantém-se.","Apagar voo",async()=>{const im=v.img||[];edit(sel,d=>{d.dvs=clone(dvL(d)).filter(x=>x.id!==v.id);delete d.dv});dvCur=null;await dropImgs(im);renderDay();renderCal();toast("Voo apagado")})}
-async function dvView(id){const m=((dvGet(getDay(sel))||{}).img||[]).find(x=>x.id===id);if(!m)return;const b=await imgB64(m);if(!b){toast(navigator.onLine?"Ainda a descarregar — tente daqui a pouco":"Imagem ainda não está neste dispositivo");sync();return}
-  mbox.innerHTML=`<div class="mtop"><h3 id="mt">Imagem do desvio</h3><button class="mclose" id="mx" aria-label="Fechar">✕</button></div><img class="dvv" src="data:image/jpeg;base64,${b}" alt="Imagem ACARS">`;document.body.style.overflow="hidden";mod.classList.add("on")}
-function dvFill(){const v=dvGet(getDay(sel))||{};document.querySelectorAll("img[data-dvsrc]").forEach(async im=>{const m=(v.img||[]).find(x=>x.id===im.dataset.dvsrc);if(!m)return;const b=await imgB64(m);if(b)im.src="data:image/jpeg;base64,"+b;else im.alt="a descarregar…"})}
-{const _r3=renderDay;renderDay=function(){_r3();dvFill()}}
+function ocDelImg(id){const m=(ocD(getDay(sel),chk).img||[]).find(x=>x.id===id);if(!m)return;askC("Apagar imagem?","A imagem deixa de aparecer na checklist e no PDF.","Apagar",async()=>{ocEdit(v=>{v.img=(v.img||[]).filter(y=>y.id!==id)});await dropImgs([m]);renderDay();toast("Imagem apagada")})}
+async function ocView(id){const m=(ocD(getDay(sel),chk).img||[]).find(x=>x.id===id);if(!m)return;const b=await imgB64(m);if(!b){toast(navigator.onLine?"Ainda a descarregar — tente daqui a pouco":"Imagem ainda não está neste dispositivo");sync();return}
+  mbox.innerHTML=`<div class="mtop"><h3 id="mt">Imagem</h3><button class="mclose" id="mx" aria-label="Fechar">✕</button></div><img class="dvv" src="data:image/jpeg;base64,${b}" alt="Imagem">`;document.body.style.overflow="hidden";mod.classList.add("on")}
+function ocFill(){const v=ocD(getDay(sel),chk);document.querySelectorAll("img[data-osrc]").forEach(async im=>{const m=(v.img||[]).find(x=>x.id===im.dataset.osrc);if(!m)return;const b=await imgB64(m);if(b)im.src="data:image/jpeg;base64,"+b;else im.alt="a descarregar…"})}
+{const _r3=renderDay;renderDay=function(){ocMig();_r3();ocFill()}}
 function startWith(k){KEY=k;try{localStorage.setItem("occ-key",k)}catch(_){}LK="occ-"+fnv(k);loadLocal();sel=opDay();lastOp=sel;winStart=addD(fromKey(sel),-BACK);migrateHours();lg.classList.remove("on");render();setSync(false,"A ligar…");sync()}
 if(KEY)startWith(KEY);else{render();showLogin()}
 function rollDay(){const nk=key(new Date()),op=opDay();if(lastOp==null)lastOp=op;if(nk===todayK&&op===lastOp){sbnUpd();if(view==="dash"&&!mod.classList.contains("on")){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName)))renderView()}return}
