@@ -491,6 +491,21 @@ input,textarea{font-size:14px;min-height:38px}
  .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* ===== v2: melhorias operacionais ===== */
+.dvb{margin:10px 10px 4px;padding:12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--k) 55%,var(--line));display:grid;gap:10px}
+.dvb>b{font-size:14px;letter-spacing:.02em}
+.dvg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dvl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
+.dvl.w{grid-column:1/-1}.dvl input,.dvl textarea{font-size:16px;color:var(--ink);min-height:42px}
+.dvl input{text-transform:uppercase}
+.dvi{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dvt{position:relative}.dvt>button:first-child{display:block;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--card2,#1b2430);cursor:zoom-in}
+.dvt img{width:100%;height:100%;object-fit:cover;display:block}
+.dvx{position:absolute;top:-7px;right:-7px;width:28px;height:28px;border-radius:50%;background:#fff;color:#dc2626;border:2px solid #dc2626;font-weight:700;cursor:pointer}
+.dvadd{display:flex;align-items:center;justify-content:center;min-height:84px;padding:0 14px;border-radius:10px;border:2px dashed var(--line);font-weight:600;font-size:13px;cursor:pointer;text-align:center}
+.dvadd:hover{border-color:var(--k)}
+.dvs{display:flex;flex-wrap:wrap;gap:6px}.dvc{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:600 13px "IBM Plex Mono",monospace;cursor:pointer}.dvc.on{background:var(--k);border-color:var(--k);color:#fff}.dvc.add{font-family:inherit;border-style:dashed}
+.dvbt{display:flex;flex-wrap:wrap;gap:8px}
+.dvv{max-width:100%;max-height:75vh;display:block;margin:8px auto;border-radius:8px}
 .toast{display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px)}
 .toast.on{pointer-events:auto}
 .toast .tun{height:34px;padding:0 12px;border-radius:9px;background:#E5AD45;color:#1a1200;font-weight:700;border:0;cursor:pointer}
@@ -1268,7 +1283,7 @@ function chkPane(d){
   if(chk){const t=allT().find(x=>x.id===chk),it=items(t),N=pts(t).length,n=doneOf(d,t),c=(d.checks||{})[t.id]||[],pc=N?Math.round(n/N*100):0;
     return `<div class="cd" style="--k:${t.c}"><div class="cdh"><button class="cbk" data-back aria-label="Voltar">${svg("back")}</button><span class="cic">${svg(t.ic)}</span><div class="cdt"><b>${esc(t.t)}</b>${t.ref?`<span class="cref">${esc(t.ref)}</span>`:""}<span>${N&&n===N?"Concluída ✓":n+" de "+N+" feitos"}</span></div><div class="cact"><button class="crs${attOf(d).includes(t.id)?" on":""}" data-att="${t.id}" aria-pressed="${attOf(d).includes(t.id)}" title="Anexar ao RDO">📎${attOf(d).includes(t.id)?" No RDO":" RDO"}</button><button class="crs${editing?" on":""}" data-edit aria-pressed="${editing}">${editing?"OK":"Editar"}</button><button class="crs" data-reset="${t.id}">Reset</button></div></div>
     <div class="cpg"><i style="width:${pc}%"></i></div>
-    ${t.id==="rot"?rotBlock(d):""}
+    ${t.id==="rot"?rotBlock(d):""}${t.rdo?dvForm(d):""}
     <ol class="cit">${it.length?"":`<p class="empty" style="padding:8px 4px">Sem itens. Adicione o primeiro em baixo.</p>`}${it.map((i,ix)=>{const su=subsOf(t,i.id);
       if(editing)return `<li class="ce"><span class="cn">${ix+1}</span><input class="ein" data-ren="${t.id}|${i.id}" value="${esc(i.t)}" aria-label="Texto do item ${ix+1}"><button class="x" data-del="${t.id}|${i.id}" aria-label="Apagar item">✕</button></li>
         ${su.map(x=>x.bi?`<li class="ces"><span class="sbx"></span><span class="t" style="flex:1;font-size:13px;color:var(--mute)">${esc(x.t)}</span></li>`:`<li class="ces"><span class="sbx"></span><input class="ein" data-sren="${t.id}|${i.id}|${x.sid}" value="${esc(x.t)}" aria-label="Ponto"><button class="x" data-sdel="${t.id}|${i.id}|${x.sid}" aria-label="Apagar ponto">✕</button></li>`).join("")}
@@ -1276,7 +1291,7 @@ function chkPane(d){
       return `<li class="ci${c.includes(i.id)?" on":""}${su.length?" hs":""}" role="checkbox" tabindex="0" aria-checked="${c.includes(i.id)}" data-c="${t.id}|${i.id}"><span class="cn">${c.includes(i.id)?"✓":ix+1}</span><span class="t">${esc(i.t)}</span>${ctz(d,t.id,i.id)}</li>
         ${(t.act||{})[i.id]==="fleet"?`<li class="subw"><button class="btn fleetb" type="button" data-fleet style="background:var(--k)">☎ Contactar chefia de frota</button></li>`:""}${su.length?`<li class="subw"><ul class="sub">${su.map(x=>`<li class="cs${c.includes(x.id)?" on":""}" role="checkbox" tabindex="0" aria-checked="${c.includes(x.id)}" data-c="${t.id}|${x.id}"><span class="sbx"></span><span class="t">${esc(x.t)}</span>${ctz(d,t.id,x.id)}</li>`).join("")}</ul></li>`:""}`}).join("")}</ol>
     ${editing?`<p class="note" style="margin:0 12px 8px">Toque num texto para o alterar. Use “＋ Ponto” para acrescentar pontos dentro de um item.</p>`:""}
-    ${t.rdo?`<form class="rdoq" data-rdodiv><b>Enviar para o RDO · Diverted Flights</b><div><input id="dv1" placeholder="Voo (TP1234)" aria-label="Voo"><input id="dv2" placeholder="Alternante (OPO)" aria-label="Alternante"><input id="dv3" placeholder="Motivo / solução" aria-label="Motivo"></div><button class="btn" style="background:var(--k)">Adicionar ao RDO</button></form>`:""}
+    
     <form class="addi" data-add="${t.id}"><input placeholder="Adicionar item a esta checklist" aria-label="Novo item"><button class="btn sec" style="flex:none">+</button></form></div>`}
   const tile=t=>{const it=pts(t),n=doneOf(d,t),pc=it.length?n/it.length*100:0;return `<div class="tlw"><button class="tl${n===it.length&&it.length?" full":""}" data-oc="${t.id}" style="--k:${t.c}"><span class="tic">${svg(t.ic)}</span><span class="tnm">${esc(t.t)}${t.ref?`<small class="tref">${esc(t.ref)}</small>`:""}</span>${attOf(d).includes(t.id)?`<span class="tatt" title="Anexada ao RDO">📎</span>`:""}<span class="tpr"><span class="tbar"><i style="width:${pc}%"></i></span>${n===it.length&&it.length?"✓":n+"/"+it.length}</span></button>${editing?`<button class="tdel" data-dl="${t.id}" aria-label="Apagar ${esc(t.t)}">✕</button><span class="tmv"><button data-mv="${t.id}|-1" aria-label="Mover ${esc(t.t)} para trás">◀</button><button data-mv="${t.id}|1" aria-label="Mover ${esc(t.t)} para a frente">▶</button></span>`:""}</div>`};
   const addT=g=>editing?`<button class="tl tadd" data-new="${g}">${svg("plus")}<span class="tnm">Nova checklist</span></button>`:"";
@@ -1468,6 +1483,12 @@ dp.addEventListener("click",async e=>{
   if(e.target.closest("[data-restore]")){cfg.hidden=[];saveCfg();renderDay();toast("Checklists repostas");return}
   const rs=e.target.closest("[data-reset]");if(rs){const tid=rs.dataset.reset,t=allT().find(x=>x.id===tid),k=sel;askC(`Limpar “${t?t.t:tid}”?`,"Desmarca todos os itens desta checklist neste dia.","Limpar",()=>{const o=getDay(k),pc=clone((o.checks||{})[tid]||[]),pt=clone((o.ct||{})[tid]||{}),pr=o.rndOk;
     edit(k,d=>{d.checks=d.checks||{};d.checks[tid]=[];if(d.ct)delete d.ct[tid];if(tid==="rot")d.rndOk=0});renderDay();renderCal();toast("Checklist limpa",()=>{edit(k,d=>{d.checks=d.checks||{};d.checks[tid]=pc;d.ct=d.ct||{};d.ct[tid]=pt;if(tid==="rot")d.rndOk=pr});renderDay();renderCal()})});return}
+  if(e.target.closest("[data-dvsend]")){dvSend();return}
+  {const x=e.target.closest("[data-dvsel]");if(x){dvCur=x.dataset.dvsel;renderDay();return}}
+  if(e.target.closest("[data-dvnew]")){const id="v"+Date.now().toString(36);edit(sel,d=>{const L=clone(dvL(d));L.push({id});d.dvs=L;delete d.dv});dvCur=id;renderDay();setTimeout(()=>document.querySelector('[data-dv="fl"]')?.focus(),40);return}
+  if(e.target.closest("[data-dvrm]")){dvRm();return}
+  {const x=e.target.closest("[data-dvix]");if(x){dvDel(x.dataset.dvix);return}}
+  {const x=e.target.closest("[data-dvim]");if(x){dvView(x.dataset.dvim);return}}
   if(e.target.closest("[data-rndnew]")){edit(sel,d=>{d.checks=d.checks||{};d.checks.rot=[];if(d.ct)delete d.ct.rot;d.rndOk=0});renderDay();renderCal();toast("Nova ronda iniciada");return}
   if(e.target.closest("[data-rndadd]")){const t=new Date().toISOString();edit(sel,d=>{d.rnd=(d.rnd||[]).concat(t);d.rndOk=1});renderDay();toast("Ronda horária registada às "+hz(t));return}
   const del=e.target.closest("[data-del]");if(del){const [tid,iid]=del.dataset.del.split("|"),pH=clone(cfg.hideIt||{}),pE=clone(cfg.extra||{});
@@ -1487,7 +1508,9 @@ dp.addEventListener("click",async e=>{
 function togC(v){const [tid,iid]=v.split("|");let rnd=null;edit(sel,d=>{d.checks=d.checks||{};d.ct=d.ct||{};d.ct[tid]=d.ct[tid]||{};const a=d.checks[tid]||[],on=!a.includes(iid);d.checks[tid]=on?a.concat(iid):a.filter(x=>x!==iid);if(on)d.ct[tid][iid]=new Date().toISOString();else delete d.ct[tid][iid];
     if(tid==="rot"&&on){const t=allT().find(x=>x.id==="rot");if(t&&doneOf(d,t)===pts(t).length&&!d.rndOk){rnd=new Date().toISOString();d.rnd=(d.rnd||[]).concat(rnd);d.rndOk=1}}});
   if(rnd)toast("Ronda horária registada às "+hz(rnd));renderDay();renderCal();const n=document.querySelector(`[data-c="${v}"]`);n&&n.focus({preventScroll:true})}
-dp.addEventListener("change",e=>{if(tab==="cur"&&cwChange(e))return;if(e.target.id==="refpf"){refFile(e.target);return}
+dp.addEventListener("change",e=>{if(tab==="cur"&&cwChange(e))return;
+  if(e.target.id==="dvimg"){dvAdd(e.target.files);return}
+  if(e.target.dataset.dv){if(e.target.dataset.dv==="tm"){const m=e.target.value.replace(/\D/g,"");if(/^\d{3,4}$/.test(m)){const v=m.padStart(4,"0").replace(/(\d\d)(\d\d)/,"$1:$2");e.target.value=v;dvEdit(x=>{x.tm=v})}}dvAuto();return}if(e.target.id==="refpf"){refFile(e.target);return}
   if(e.target.id==="fadd"){const f=e.target.files[0];if(f)fSave(f).then(ok=>{if(ok){renderDay();toast("PDF guardado")}}).catch(()=>toast("Não foi possível guardar o PDF"));return}
   if(e.target.dataset.wxm){const [ic,k]=e.target.dataset.wxm.split("|"),v=e.target.value.trim(),n=v===""?0:parseInt(v,10);if(v!==""&&!(n>=0&&n<=5000)){toast("RVR em metros");renderDay();return}
     cfg.min=cfg.min||{};const o=Object.assign({},wxMin(ic));delete o.own;o[k]=n;o.src="Ricardo · "+new Date().toLocaleDateString("pt-PT");cfg.min[ic]=o;saveCfg();renderDay();toast("Mínimos guardados");return}const t=e.target,v=(t.value||"").trim();
@@ -1504,6 +1527,7 @@ dp.addEventListener("submit",e=>{e.preventDefault();
   const f=e.target.closest("[data-add]");if(!f)return;const v=f.querySelector("input").value.trim();if(!v)return;
   const tid=f.dataset.add;(cfg.extra[tid]=cfg.extra[tid]||[]).push({id:"x"+Date.now().toString(36),t:v});saveCfg();renderDay();document.querySelector(`[data-add="${tid}"] input`)?.focus()});
 dp.addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.dv){const k=t.dataset.dv;let v=t.value;if(k!=="why"){const p=t.selectionStart;v=v.toUpperCase();if(t.value!==v){t.value=v;try{t.setSelectionRange(p,p)}catch(_){}}}else fit(t);dvEdit(x=>{x[k]=v},700);return}
   if(t.id==="refq"){refQ=t.value;$("#refr").innerHTML=refRes();$("#wxc").innerHTML=refQ.trim()?"":wxCard();return}
   if(t.dataset.rep){fit(t);edit(sel,d=>{d.rep=d.rep||{};d.rep[t.dataset.rep]=t.value},700);renderCal();markSaved()}
 
@@ -1831,7 +1855,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="81";
+const APPV="83";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -1850,11 +1874,18 @@ async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){to
       doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(13,27,42);doc.text(l,M,y+4);y+=6;
       doc.setDrawColor(190,200,212);doc.setFillColor(247,249,251);doc.roundedRect(M,y,CW,bh,1.5,1.5,"FD");
       doc.setFont("helvetica","normal");doc.setTextColor(v==="NIL"?130:13,v==="NIL"?140:27,v==="NIL"?150:42);doc.text(lines,M+4,y+6);doc.setTextColor(13,27,42);y+=bh+5});y+=4});
-  const used=attOf(d).map(id=>allT().find(t=>t.id===id)).filter(Boolean);
+  const used=attOf(d).map(id=>allT().find(t=>t.id===id)).filter(Boolean),dvI=[];
+  if(used.some(t=>t.rdo))for(const v of dvL(d))for(const m of v.img||[]){const b=await imgB64(m);if(b)dvI.push({b,m,fl:v.fl||""})}
   if(used.length){page(18);doc.setFillColor(15,27,41);doc.roundedRect(M,y,CW,9,1.5,1.5,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("CHECKLISTS",M+4,y+6.2);y+=14;
     used.forEach(t=>{const it=items(t),c=(d.checks||{})[t.id]||[],N=pts(t).length,n=pts(t).filter(i=>c.includes(i.id)).length;page(14);
       const hx=t.c.replace("#","");doc.setFillColor(parseInt(hx.slice(0,2),16),parseInt(hx.slice(2,4),16),parseInt(hx.slice(4,6),16));doc.rect(M,y-0.5,2.2,6,"F");
       doc.setTextColor(13,27,42);doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.text(t.t+(t.ref?"  ("+t.ref.replace("Nº","N.")+")":""),M+5,y+4);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(100,110,120);doc.text(`${n}/${N}${n===N?"  -  concluída":""}`,W-M,y+4,{align:"right"});y+=8;
+      if(t.rdo)dvL(d).forEach((v,vi,VL)=>{const R=[["Voo",v.fl],["Origem",v.org],["Destino",v.dst],["Alternante",v.alt],["Hora do divert",v.tm?v.tm+" UTC":""]].filter(r=>r[1]);const wl=doc.splitTextToSize(v.why||"",CW-36);
+        const bh=6+Math.ceil(R.length/2)*6+(v.why?wl.length*4.6+3:0);page(bh+4);doc.setFillColor(244,246,249);doc.roundedRect(M+5,y,CW-5,bh,1.5,1.5,"F");let yy=y+5.5;
+        R.forEach((r,i)=>{const x=M+9+(i%2)*((CW-5)/2);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(100,110,120);doc.text(r[0],x,yy);doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(13,27,42);doc.text(String(r[1]),x+26,yy);if(i%2)yy+=6});if(R.length%2)yy+=6;
+        if(v.why){doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(100,110,120);doc.text("Motivo",M+9,yy);doc.setFontSize(9.5);doc.setTextColor(13,27,42);doc.text(wl,M+35,yy)}
+        if(VL.length>1){doc.setFont("helvetica","bold");doc.setFontSize(8);doc.setTextColor(100,110,120);doc.text("VOO "+(vi+1)+"/"+VL.length,W-M-3,y+5.5,{align:"right"})}
+        y+=bh+4;doc.setFont("helvetica","normal")});
       it.forEach(i=>{const on=c.includes(i.id);doc.setFontSize(9.5);const lines=doc.splitTextToSize(i.t,CW-12);const h=lines.length*4.6+1.6;page(h);
         doc.setDrawColor(120,130,140);doc.setLineWidth(0.3);doc.rect(M+5,y,3.6,3.6);
         if(on){doc.setDrawColor(11,92,173);doc.setLineWidth(0.6);doc.line(M+5.7,y+1.9,M+6.6,y+2.9);doc.line(M+6.6,y+2.9,M+8.1,y+0.7);doc.setLineWidth(0.2)}
@@ -1863,6 +1894,8 @@ async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){to
           doc.setDrawColor(150,160,170);doc.setLineWidth(0.25);doc.rect(M+12,y+0.3,3,3);
           if(so){doc.setDrawColor(11,92,173);doc.setLineWidth(0.5);doc.line(M+12.6,y+1.9,M+13.4,y+2.7);doc.line(M+13.4,y+2.7,M+14.6,y+0.9);doc.setLineWidth(0.2)}
           doc.setTextColor(so?13:110,so?27:120,so?42:130);doc.text(sl,M+17,y+2.9);y+=sh})});
+      if(t.rdo&&dvI.length){page(10);doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.setTextColor(13,27,42);doc.text("Imagens ("+dvI.length+")",M+5,y+5);y+=8;
+        dvI.forEach(({b,m,fl})=>{let w=CW-5,h=w*m.h/m.w;if(h>150){h=150;w=h*m.w/m.h}if(y+h+5>282){doc.addPage();y=18}if(fl){doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(100,110,120);doc.text(fl,M+5,y+3);y+=5}try{doc.addImage("data:image/jpeg;base64,"+b,"JPEG",M+5,y,w,h)}catch(_){}y+=h+4})}
       y+=4})}
   doc.setFontSize(8);doc.setTextColor(120,130,140);doc.text("Gerado em "+new Date().toISOString().slice(0,16).replace("T"," ")+" UTC · OC Diário",M,290);
   const name=`RDO_${d.date}.pdf`,blob=doc.output("blob"),file=new File([blob],name,{type:"application/pdf"});
@@ -1931,6 +1964,42 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||mod.c
   const k=e.key;if(k>="1"&&k<="8"){fwSel=null;setView(KV[+k-1]);return}
   if(k==="/"){e.preventDefault();srchM();return}if(k==="?"){keysM();return}
   if(k==="t"||k==="T"){goDay(opDay());return}});
+/* ===== Diverted flight: vários voos por dia, cada um com dados e imagens (ACARS) ===== */
+let dvCur=null;
+const dvL=d=>Array.isArray(d.dvs)?d.dvs:(d.dv&&Object.keys(d.dv).length?[Object.assign({id:"v1"},d.dv)]:[]);
+const dvGet=d=>{const L=dvL(d);return L.find(x=>x.id===dvCur)||L[0]||null};
+function dvEdit(fn,wait){edit(sel,d=>{const L=clone(dvL(d));if(!L.length)L.push({id:"v"+Date.now().toString(36)});let v=L.find(x=>x.id===dvCur)||L[0];dvCur=v.id;fn(v,L);d.dvs=L;delete d.dv},wait)}
+function dvForm(d){const L=dvL(d),v=dvGet(d)||{},im=v.img||[],f=(k,l,ph,x)=>`<label class="dvl">${l}<input data-dv="${k}" value="${esc(v[k]||"")}" placeholder="${ph}" autocomplete="off" autocapitalize="characters"${x||""}></label>`;
+  return `<div class="dvb"><b>DADOS DO DESVIO${L.length>1?` · ${L.length} VOOS`:""}</b>
+    <div class="dvs">${L.map((x,i)=>`<button type="button" class="dvc${x.id===(v.id||"")?" on":""}" data-dvsel="${esc(x.id)}">${esc(x.fl||"Voo "+(i+1))}${x.alt?" → "+esc(x.alt):""}</button>`).join("")}<button type="button" class="dvc add" data-dvnew>＋ Outro voo</button></div>
+    <div class="dvg">${f("fl","Voo","TAP1234")}${f("tm","Hora do divert (UTC)","14:20",' inputmode="numeric"')}${f("org","Origem","LIS")}${f("dst","Destino","ORY")}${f("alt","Alternante","OPO")}<span></span>
+    <label class="dvl w">Motivo<textarea data-dv="why" rows="2" placeholder="WX, técnico, médico, PAX…">${esc(v.why||"")}</textarea></label></div>
+    <div class="dvi">${im.map(m=>`<span class="dvt"><button type="button" data-dvim="${esc(m.id)}" aria-label="Ver imagem"><img data-dvsrc="${esc(m.id)}" alt="Imagem ACARS"></button><button type="button" class="dvx" data-dvix="${esc(m.id)}" aria-label="Apagar imagem">✕</button></span>`).join("")}<label class="dvadd">＋ Imagens<br>(ACARS, mensagens)<input type="file" id="dvimg" accept="image/*" multiple hidden></label></div>
+    <div class="dvbt"><button type="button" class="btn" data-dvsend style="background:var(--k)">Enviar ${L.length>1?"os "+L.length+" voos":"para o RDO"} · Diverted Flights</button>${L.length&&v.id?`<button type="button" class="btn sec" data-dvrm>Apagar este voo</button>`:""}</div>
+    <small style="color:var(--mute)">A checklist é a mesma para todos os voos do dia. Ao anexá-la ao RDO, os dados e as imagens de cada voo vão para o PDF.</small></div>`}
+const dvLine=v=>[v.fl,(v.org||v.dst)?(v.org||"?")+" → "+(v.dst||"?"):"",v.alt?"divert "+v.alt:"",v.tm?v.tm+"Z":"",v.why].filter(Boolean).join(" · ");
+function dvAuto(){const d=getDay(sel),v=dvL(d)[0]||{},t=allT().find(x=>x.rdo&&items(x).some(i=>i.id==="fl"));if(!t||!v.fl||!v.org||!v.dst)return;if(((d.checks||{})[t.id]||[]).includes("fl"))return;
+  const now=new Date().toISOString();edit(sel,x=>{x.checks=x.checks||{};x.checks[t.id]=(x.checks[t.id]||[]).concat("fl");x.ct=x.ct||{};x.ct[t.id]=x.ct[t.id]||{};x.ct[t.id].fl=now});renderCal();
+  /* sem redesenhar o formulário (não tirar o cursor do campo seguinte) */
+  const li=document.querySelector(`[data-c="${t.id}|fl"]`);if(li){li.classList.add("on");li.setAttribute("aria-checked","true");const n=li.querySelector(".cn");if(n)n.textContent="✓";if(!li.querySelector(".ctz"))li.insertAdjacentHTML("beforeend",`<span class="ctz">${hz(now)}</span>`)}}
+function dvSend(){const L=dvL(getDay(sel)).filter(v=>v.fl);if(!L.length){toast("Indique o voo");document.querySelector('[data-dv="fl"]')?.focus();return}
+  edit(sel,d=>{d.rep=d.rep||{};const R=String(d.rep.div||"").split(/\n|; /).map(x=>x.trim()).filter(x=>x&&x!=="NIL"&&!L.some(v=>x.startsWith(v.fl+" ·")||x===v.fl));d.rep.div=R.concat(L.map(dvLine)).join("\n")});renderDay();renderCal();toast(L.length>1?L.length+" voos enviados para o RDO":"Enviado para o RDO · Diverted Flights")}
+async function imgB64(m){let s="";for(let i=0;i<m.n;i++){const c=await fGet("f-"+m.id+"-"+i);if(!c||c.u!==m.u)return null;s+=c.b}return s}
+async function dvAdd(files){const L=[...(files||[])].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));if(!L.length)return;toast("A guardar "+L.length+" imagem(ns)…");const out=[];
+  for(const f of L){try{const url=URL.createObjectURL(f),im=new Image();await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=url});
+      const r=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*r);c.height=Math.round(im.naturalHeight*r);
+      const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      const b=c.toDataURL("image/jpeg",.75).split(",")[1],u=Date.now(),id="i"+u.toString(36)+Math.random().toString(36).slice(2,5),n=Math.ceil(b.length/FCH);
+      for(let i=0;i<n;i++)await fPut("f-"+id+"-"+i,{u,b:b.slice(i*FCH,(i+1)*FCH)});fQs([...new Set(fQ().concat(Array.from({length:n},(_,i)=>"f-"+id+"-"+i)))]);
+      out.push({id,n,u,w:c.width,h:c.height,sz:Math.round(b.length*.75)})}catch(_){toast("Não consegui ler "+f.name)}}
+  if(!out.length)return;dvEdit(v=>{v.img=(v.img||[]).concat(out)});fUpload();renderDay();toast(out.length+" imagem(ns) guardada(s)")}
+async function dropImgs(L){const ids=[];for(const m of L)for(let i=0;i<m.n;i++){await fPut("f-"+m.id+"-"+i,null);ids.push("f-"+m.id+"-"+i)}if(ids.length){fQs([...new Set(fQ().concat(ids))]);fUpload()}}
+function dvDel(id){const m=((dvGet(getDay(sel))||{}).img||[]).find(x=>x.id===id);if(!m)return;askC("Apagar imagem?","A imagem deixa de aparecer na checklist e no PDF.","Apagar",async()=>{dvEdit(v=>{v.img=(v.img||[]).filter(y=>y.id!==id)});await dropImgs([m]);renderDay();toast("Imagem apagada")})}
+function dvRm(){const v=dvGet(getDay(sel));if(!v)return;askC(`Apagar ${v.fl||"este voo"}?`,"Apaga os dados e as imagens deste voo desviado. A checklist mantém-se.","Apagar voo",async()=>{const im=v.img||[];edit(sel,d=>{d.dvs=clone(dvL(d)).filter(x=>x.id!==v.id);delete d.dv});dvCur=null;await dropImgs(im);renderDay();renderCal();toast("Voo apagado")})}
+async function dvView(id){const m=((dvGet(getDay(sel))||{}).img||[]).find(x=>x.id===id);if(!m)return;const b=await imgB64(m);if(!b){toast(navigator.onLine?"Ainda a descarregar — tente daqui a pouco":"Imagem ainda não está neste dispositivo");sync();return}
+  mbox.innerHTML=`<div class="mtop"><h3 id="mt">Imagem do desvio</h3><button class="mclose" id="mx" aria-label="Fechar">✕</button></div><img class="dvv" src="data:image/jpeg;base64,${b}" alt="Imagem ACARS">`;document.body.style.overflow="hidden";mod.classList.add("on")}
+function dvFill(){const v=dvGet(getDay(sel))||{};document.querySelectorAll("img[data-dvsrc]").forEach(async im=>{const m=(v.img||[]).find(x=>x.id===im.dataset.dvsrc);if(!m)return;const b=await imgB64(m);if(b)im.src="data:image/jpeg;base64,"+b;else im.alt="a descarregar…"})}
+{const _r3=renderDay;renderDay=function(){_r3();dvFill()}}
 function startWith(k){KEY=k;try{localStorage.setItem("occ-key",k)}catch(_){}LK="occ-"+fnv(k);loadLocal();sel=opDay();lastOp=sel;winStart=addD(fromKey(sel),-BACK);migrateHours();lg.classList.remove("on");render();setSync(false,"A ligar…");sync()}
 if(KEY)startWith(KEY);else{render();showLogin()}
 function rollDay(){const nk=key(new Date()),op=opDay();if(lastOp==null)lastOp=op;if(nk===todayK&&op===lastOp){sbnUpd();if(view==="dash"&&!mod.classList.contains("on")){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName)))renderView()}return}
