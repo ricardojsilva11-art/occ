@@ -533,6 +533,7 @@ input,textarea{font-size:14px;min-height:38px}
 .sres .ty{flex:none;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;border:1px solid var(--line);min-width:72px;text-align:center}
 .sres mark{background:#E5AD45;color:#111;border-radius:3px}
 /* MEL */
+.msum{font-size:14px;line-height:1.5}.msh{display:block;font-size:15px;letter-spacing:.02em}.mss{color:var(--tx2,#B9C4D2);margin-bottom:6px}.msl{padding:2px 0}.msl.crit{color:var(--rT)}.msl.att{color:var(--yT)}.mdt>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.mdt>summary::-webkit-details-marker{display:none}.mdt>summary::after{content:"▸";margin-left:auto;color:var(--mute)}.mdt[open]>summary::after{content:"▾"}
 .mcnd{display:block;font-size:11.5px;color:var(--bT);margin-top:4px}.mcnd.u{color:var(--yT)}
 .mout summary{cursor:pointer;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}.mout .imr{opacity:.65}
 .fpl .fk{font-weight:700;color:var(--rT);white-space:normal}.fpl .fk.ins,.fa.ins{color:var(--gT)}.fpl .fk.nt,.fa.nt{color:var(--bT)}.fa{font-weight:600;color:var(--rT)}.fgh{padding:8px 14px;border-top:1px solid var(--line);background:rgb(75 157 218/.08);font-size:12px;font-weight:600;color:var(--bT)}.fgh.u{background:rgb(229 173 69/.08);color:var(--yT)}
@@ -1904,7 +1905,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="99";
+const APPV="100";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2076,7 +2077,7 @@ async function melImport(files){const ok=[],bad=[];
   if(ok.length&&!REGS[melReg]&&!MELD[melFl]?.items)melFl=Object.keys(MELF).find(k=>MELD[k]?.items)||melFl;
   renderView();toast(ok.length?"MEL carregada: "+ok.join(" · ")+(bad.length?" · ficheiro inválido: "+bad.join(", "):""):"Ficheiro inválido: escolha mel-a320.json ou mel-a330.json")}
 async function melForget(fl){const prev=MELD[fl];await melTx("readwrite",s=>s.delete(fl));MELD[fl]={none:1};renderView();toast(`MEL ${MELF[fl].n} removida deste dispositivo`)}
-let melQ="",melReg="",melDt=new Date().toISOString().slice(0,16),melTab="x",melSub="",melFl="A320";
+let melLastSum=null,melQ="",melReg="",melDt=new Date().toISOString().slice(0,16),melTab="x",melSub="",melFl="A320";
 const LVN={low:"BAIXO",med:"MÉDIO",high:"ALTO",nogo:"NO-GO"},LVK={low:"ok",med:"att",high:"crit",nogo:"crit"},LVR={low:0,med:1,high:2,nogo:3},CATD={B:3,C:10,D:120};
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 const melTs=s=>{const d=new Date(s);return isNaN(d)?"—":d.toLocaleDateString("pt-PT",{day:"2-digit",month:"short",timeZone:"UTC"}).replace(/\./g,"")+" "+d.toISOString().slice(11,16)+"Z"};
@@ -2194,6 +2195,31 @@ function melBody0(D,q){if(!q)return `<section class="pn"><p class="xemp">Escreva
   <p class="xmu" style="margin:4px 0 0;font-size:12px">${melReg?`Aplicável a ${esc(melReg)}`:"Aplicabilidade por variante indicada em cada alternativa"} · ${opts.length} alternativa(s) de despacho${only&&opts.length>1?` · <button class="lnk" data-melitem="${esc(p.id)}">ver as outras</button>`:""}</p>
   ${note?`<details class="mdet"><summary>Nota do capítulo ${esc(sec)}</summary><div class="mtx">${esc(note.x)}</div></details>`:""}
   ${only?"":`<div class="mopts">${optHtml}</div>`}</div></section>${melRes(D,p.id,cur.s)}`}
+/* Resumo em formato nota (linhas curtas, texto da MEL / procedimento (O)) */
+function melVc(v){if(!v||!v.r||!v.r.length)return "";const h=v.h||[];
+  if(h.length>1&&v.r.every(r=>r.length===h.length)){const n=x=>parseFloat(String(x).replace(",",".")),u=x=>(String(x).match(/[^\d.,\s][^\d]*$/)||[""])[0].trim();
+    return h.slice(1).map((c,k)=>{const V=v.r.map(r=>n(r[k+1])).filter(x=>!isNaN(x));if(!V.length)return "";const a=Math.min(...V),b=Math.max(...V),un=u(v.r[0][k+1]);return `${c} ${a===b?a:a+"–"+b}${un?" "+un:""}`}).filter(Boolean).join(" · ")+` (${h[0]} ${v.r[0][0]} a ${v.r[v.r.length-1][0]})`}
+  return v.r.map(r=>r.join(" ")).join(" · ")}
+function melSum(D,iid,s,im){const L=[],seen=new Set(),add=(t,k)=>{t=t.replace(/\s+/g," ").trim().replace(/^[•\-‐–]\s*/,"");if(t&&!seen.has(t.toLowerCase())){seen.add(t.toLowerCase());L.push({t,k})}};
+  const X=[];String(s.x||"").split("\n").forEach(l=>{const t=l.trim();if(!t)return;if(/^NOTE TO MAINTENANCE/i.test(t)){X.push(null);return}
+    if(!X.length||X[X.length-1]===null||/^(\d+\)|[a-z]\)|NO DISPATCH|[•\-‐–])/i.test(t))X.push(t);else X[X.length-1]+=" "+t});
+  const xs=X.filter(Boolean);xs.filter(t=>/^NO DISPATCH/i.test(t)).forEach(t=>add(t.replace(/:\s*/,": ").replace(/\s*,\s*/g,", ").replace(/\.$/,""),"crit"));
+  xs.filter(t=>!/^NO DISPATCH/i.test(t)).forEach(t=>add(t,""));
+  const n=n160Of(D,s.id);if(n)n.r.forEach(x=>{if(x.dest)add(`N160 · ${x.dest}${x.why?" — "+x.why:""}`,"att")});
+  const used=new Set(L.map(x=>x.t.toLowerCase())),nz=t=>t.replace(/\s+/g," ").trim(),OX=nz(melOps(D,s.id).map(o=>o.x).join(" ")).toLowerCase();
+  const pos=i=>{const P=i.q.filter(x=>x.s!=="x").map(x=>OX.indexOf(nz(x.t).toLowerCase())).filter(x=>x>=0);return P.length?Math.min(...P):1e9};
+  const isIn=t=>{const l=t.toLowerCase();return used.has(l)||[...used].some(u=>u.includes(l))};
+  im.map((i,j)=>[i,j,pos(i)]).sort((a,b)=>a[2]-b[2]||a[1]-b[1]).forEach(([i])=>{
+    const q=i.q.filter(x=>x.s!=="x").map(x=>nz(x.t)).filter(t=>!isIn(t));q.forEach(t=>used.add(t.toLowerCase()));
+    let t=q.map((x,k)=>k<q.length-1&&!/[.:;!?”"]$/.test(x)?x+".":x).join(" ");if(!t&&i.q.length)return;if(!t){if(i.a==="Manutenção")return;t=i.d}
+    if(i.v)t=t.replace(/:\s*$/,"")+": "+melVc(i.v);
+    if(i.c&&i.c.length)t=`${i.ap===2?"(só se aplicável) ":""}${i.c.join(" › ").replace(/:\s*$/,"")}: ${t}`;
+    add(t,i.l==="nogo"?"crit":"")});
+  return {h:String(D.items[iid].t||"").toUpperCase(),s:s.t||"",L}}
+function melSumHtml(S,id){return `<section class="pn"><h2 class="ph">RESUMO<span style="margin-left:auto"><button class="lnk" data-melcopy>Copiar</button></span></h2><div class="mpad msum">
+  <b class="msh">${esc(S.h)}</b>${S.s?`<div class="mss">${esc(S.s)}</div>`:""}
+  ${S.L.length?S.L.map(x=>`<div class="msl${x.k?" "+x.k:""}">- ${esc(x.t)}</div>`).join(""):`<div class="msl">- Sem restrições operacionais identificadas no texto.</div>`}</div></section>`}
+const melSumText=S=>[S.h,S.s,...S.L.map(x=>"- "+x.t)].filter(Boolean).join("\n");
 function melRes(D,iid,s){const at=melAt(melDt),dl=melDl(s,at),ops=melOps(D,s.id),im=melIm(D,s),lv=melLv(s,im);
   const qx=[],qo=[];im.forEach(i=>i.q.forEach(q=>{const L=q.s==="o"?qo:qx;if(!L.includes(q.t))L.push(q.t)}));
   const src=q=>{const L=q.s==="o"?qo:qx;return `<button class="srcl" data-msrc="${q.s}:${L.indexOf(q.t)}">Fonte (${q.s==="o"?"procedimento (O)":"texto MEL"}): “${esc(q.t.length>110?q.t.slice(0,110)+"…":q.t)}”</button>`};
@@ -2205,10 +2231,11 @@ function melRes(D,iid,s){const at=melAt(melDt),dl=melDl(s,at),ops=melOps(D,s.id)
   <div class="mata">${esc(s.id)}</div><div class="mtt">${esc(s.t||D.items[iid].t)}</div>
   <div class="mkp">${kp("CATEGORIA",esc(s.cat),CATD[s.cat]?CATD[s.cat]+" dias":s.cat==="A"?"conforme item":"—")}${kp("PRAZO LIMITE",`<span style="font-size:15px">${dlTxt}</span>`,dl?esc(melLeft(dl)):"")}${kp("INST. / REQ.",esc(s.inst)+" / "+esc(s.req),"placard "+(s.plac==="Yes"?"sim":"não"))}${kp("PROCEDIMENTOS",esc(s.fl||"—"),ops.length?"(O) disponível":"sem (O)")}</div>
   ${s.lim&&s.cat==="A"?`<p class="xmu" style="margin:8px 0 0;font-size:12px">Limite Cat A: “${esc(s.lim.q)}”</p>`:""}</div></section>
-  <section class="pn"><h2 class="ph">IMPACTO POR ÁREA<span class="xn">${im.length}</span></h2>
+  ${(melLastSum=melSum(D,iid,s,im),melSumHtml(melLastSum,s.id))}
+  <section class="pn"><details class="mdt"><summary class="ph">IMPACTO POR ÁREA E FONTES<span class="xn">${im.length}</span></summary>
   ${imr.length?imr.map(i=>`<div class="imr"><b>${esc(i.a)}</b><span>${melB(i.l)}</span><div class="d">${esc(i.d)}${i.v?vTab(i.v):""}${melCnd(i)}${i.q.map(src).join("")}${!i.q.length&&i.a==="Manutenção"?`<span class="xmu" style="display:block;margin-top:3px;font-size:12px">Fonte: indicador (m) do item</span>`:""}</div></div>`).join(""):`<p class="xemp">Nenhuma restrição operacional identificada no texto deste item e no procedimento (O). Confirme sempre o texto abaixo.</p>`}
   ${(()=>{const X=melOut(D,s);return X.length?`<details class="mout"><summary>${X.length} constatação(ões) de outros casos do procedimento, que não se aplicam a ${esc(s.id)}</summary>${X.map(i=>`<div class="imr"><b>${esc(i.a)}</b><span>${melB(i.l)}</span><div class="d">${esc(i.d)}${melCnd(i)}</div></div>`).join("")}</details>`:""})()}
-  <p class="xnote">Constatações e valores lidos por regras a partir do texto MEL e do procedimento (O) desta matrícula; cada uma cita a frase que a justifica. Os valores de descolagem e aterragem não estão na MEL: são calculados no EFB PERF.</p></section>
+  <p class="xnote">Constatações e valores lidos por regras a partir do texto MEL e do procedimento (O) desta matrícula; cada uma cita a frase que a justifica. Os valores de descolagem e aterragem não estão na MEL: são calculados no EFB PERF.</p></details></section>
   ${n160Sec(D,s)}
   ${(()=>{const F=melFpl(D,iid,s,im);return `<section class="pn"><h2 class="ph">PLANO DE VOO ATC · ITENS 10 E 18<span class="xn">${F.length}</span></h2>
   ${F.length?(()=>{const G=[];F.forEach(r=>{const k=r.c||"";let g=G.find(x=>x.k===k);if(!g)G.push(g={k,ap:r.ap,r:[]});g.r.push(r)});G.sort((a,b)=>(a.k?1:0)-(b.k?1:0));
@@ -2265,6 +2292,7 @@ const melRead=()=>{const q=$("#mq");if(!q)return;const nq=q.value;if(nq!==melQ){
 vwE.addEventListener("click",e=>{if(view!=="mel")return;const g=s=>e.target.closest(s);let x;
   if(x=g("[data-msrc]")){const [k,i]=x.dataset.msrc.split(":"),go2=()=>{const t=document.querySelector(`#vw .mtx mark[data-mk="${+i}"]`);if(t){t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.add("fl");setTimeout(()=>t.classList.remove("fl"),1600)}};if(melTab!==k){melTab=k;renderView();setTimeout(go2,30)}else go2();return}
   if(x=g("[data-mt]")){melTab=x.dataset.mt;renderView();return}
+  if(x=g("[data-melcopy]")){if(melLastSum)copyText(melSumText(melLastSum),"Resumo MEL");return}
   if(x=g("[data-melclear]")){melQ="";melReg="";melSub="";melTab="x";melDt=new Date().toISOString().slice(0,16);renderView();$("#mr")?.focus();return}
   if(x=g("[data-melsub]")){melRead();melSub=x.dataset.melsub;renderView();return}
   if(x=g("[data-melitem]")){melRead();melQ=x.dataset.melitem;melSub="";melTab="x";renderView();scrollTo({top:0,behavior:"smooth"});return}
