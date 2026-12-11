@@ -533,6 +533,10 @@ input,textarea{font-size:14px;min-height:38px}
 .sres .ty{flex:none;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;border:1px solid var(--line);min-width:72px;text-align:center}
 .sres mark{background:#E5AD45;color:#111;border-radius:3px}
 /* MEL */
+.mcnd{display:block;font-size:11.5px;color:var(--bT);margin-top:4px}.mcnd.u{color:var(--yT)}
+.mout summary{cursor:pointer;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}.mout .imr{opacity:.65}
+.fpl .fk{font-weight:700;color:var(--rT);white-space:normal}
+@media(min-width:701px){.imr.fpl{grid-template-columns:110px 150px minmax(0,1fr)}}
 .mpad{padding:12px 14px}.mcol{display:flex;flex-direction:column;gap:14px}
 .msr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:0 10px}
 @media(max-width:700px){.msr{grid-template-columns:minmax(0,1fr)}}
@@ -1900,7 +1904,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="93";
+const APPV="94";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2091,8 +2095,33 @@ const melFleet=()=>REGS[melReg]?REGS[melReg][0]:melFl;
 const appl=(D,g)=>{const L=D.G[g]||[];return !melReg||L.includes("ALL")||L.includes(melReg)};
 const appTxt=(D,g)=>{const L=D.G[g]||[];return L.includes("ALL")?"Todas":L.length>8?L.slice(0,8).join(", ")+` … (+${L.length-8})`:L.join(", ")};
 const melOps=(D,sid)=>(D.ops[sid]||[]).filter(o=>appl(D,o.g));
-function melIm(D,s){const seen=new Set(),out=[];
-  [...s.im,...melOps(D,s.id).flatMap(o=>o.im)].forEach(i=>{const k=i.a+"|"+i.d;if(!seen.has(k)){seen.add(k);out.push(i)}});return out}
+function melIm(D,s,all){const seen=new Set(),out=[];
+  [...s.im,...melOps(D,s.id).flatMap(o=>o.im)].forEach(i=>{if(!all&&i.ap===0)return;const k=i.a+"|"+i.d+"|"+(i.c||[]).join(">");if(!seen.has(k)){seen.add(k);out.push(i)}});return out}
+const melOut=(D,s)=>melIm(D,s,1).filter(i=>i.ap===0);
+const melCnd=i=>i.c&&i.c.length?`<span class="mcnd${i.ap===2?" u":""}">${i.ap===2?"Só se":"Caso"}: ${esc(i.c.join(" › "))}</span>`:"";
+/* Plano de voo ATC (ICAO Doc 4444, itens 10 e 18): códigos a retirar, deduzidos da MEL pela app */
+const FPLE={GPS:[["10a","G","GNSS (GPS)"]],ADSB:[["10b","B1 B2","ADS-B OUT 1090 ES"]],DL:[["10a","J1 J2 J3 J4 J5 J6 J7","CPDLC (ATC datalink)"],["10b","D1 G1","ADS-C (se declarado)"]],
+  VDL:[["10a","J1 J3 J4","CPDLC por VDL"]],HFDL:[["10a","J2","CPDLC por HFDL"]],SATD:[["10a","J5 J6 J7","CPDLC por SATCOM"],["10b","D1","ADS-C por SATCOM (se declarado)"]],SATV:[["10a","M1 M2 M3","SATCOM voz"]],
+  HF:[["10a","H","HF"]],GLS:[["10a","A","GBAS (GLS)"]],ILS:[["10a","L","ILS"]],DME:[["10a","D","DME"]],VOR:[["10a","O","VOR"]],ADF:[["10a","F","ADF"]]};
+const FPLI={A320:{"34-50-09":"GPS","34-50-10":"ADSB","46-21-04":"DL","46-21-01":"DL","46-21-02":"DL","46-21-03":"DL","23-20-04":"VDL","23-20-03":"HFDL","23-20-02":"SATD","23-10-03":"SATV","23-10-01":"HF","34-30-03":"GLS","34-30-04":"ILS","34-50-04":"DME","34-50-05":"VOR","34-50-03":"ADF"},
+  A330:{"34-50-08":"GPS","34-50-09":"ADSB","46-21-04":"DL","46-21-01":"DL","46-21-02":"DL","46-21-03":"DL","23-20-04":"VDL","23-20-03":"HFDL","23-20-02":"SATD","23-10-03":"SATV","23-10-01":"HF","34-30-03":"GLS","34-30-04":"ILS","34-50-04":"DME","34-50-05":"VOR","34-50-03":"ADF"}};
+const FPLP=[[/RNP\s*AR/i,"T1 T2","RNP AR APCH"],[/RNP\s*APCH/i,"S1 S2","RNP APCH"],[/RNAV\s*10|RNP\s*10/i,"A1","RNAV 10 (RNP 10)"],[/RNP\s*4\b/i,"L1","RNP 4"],[/RNP\s*1\b/i,"O1 O2 O3 O4","RNP 1"],
+  [/RNAV\s*5\b/i,"B1 B2 B3 B4 B5 B6","RNAV 5"],[/RNAV\s*2\b/i,"C1 C2 C3 C4","RNAV 2"],[/RNAV\s*1\b/i,"D1 D2 D3 D4","RNAV 1"],[/RNP\s*2\b/i,"","RNP 2"]];
+function melPq(D,s,n){const re=new RegExp("[^\\n]*\\b"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s*")+"\\s+operations[^\\n]*not permitted[^\\n]*","i");
+  for(const [t,src] of [[s.x,"x"],...melOps(D,s.id).map(o=>[o.x,"o"])]){const m=re.exec(t);if(m)return {s:src,t:m[0].trim()}}return null}
+function melFpl(D,iid,s,im){const R=[],fl=D.fleet,add=(f,k,d,src,c,ap)=>{const key=f+k+(c||"");if(!R.some(r=>r.key===key))R.push({key,f,k,d,src,c,ap:ap||2})};
+  const either=/^\s*one or (?:both|more)\b/i.test(s.t||"");
+  im.filter(i=>i.pbn).forEach(i=>i.pbn.forEach(n=>{const m=FPLP.find(([r])=>r.test(n));if(!m)return;
+    add("18 PBN/",m[1],m[1]?`${m[2]} não permitido`:`${m[2]} não permitido: sem código PBN/ no Doc 4444 (rever NAV/ se usado)`,melPq(D,s,n)||i.q[0],i.c&&i.c.join(" › "),i.ap)}));
+  im.filter(i=>i.a==="RVSM").forEach(i=>add("10a","W","RVSM não permitido",i.q[0],i.c&&i.c.join(" › "),i.ap));
+  const eq=FPLI[fl]?.[iid];
+  if(eq&&String(s.req)==="0"){const c=either?"se todos estiverem inoperativos":"";
+    FPLE[eq].forEach(([f,k,d])=>add(f,k,`${d}: o item pode estar todo inoperativo (requeridos 0)`,null,c));
+    if(eq==="GPS"){add("18 PBN/","B2 C2 D2 O2","Variantes GNSS de RNAV 5 / 2 / 1 e RNP 1. RNAV 5/2/1 só com DME: B3/B4, C3/C4, D3/D4 (rever B1/C1/D1)",null,c)}}
+  const txt=[s.x,...melOps(D,s.id).map(o=>o.x)].join("\n").replace(/\s+/g," ");
+  for(const m of txt.matchAll(/(?:\b(If [^,.]{3,90}),\s*)?(?:the\s+)?([A-Z][\w\s\/()-]{2,60}?)\s+(?:is|are)\s+considered\s+inoperative\.?\s*Refer to Item (\d\d-\d\d-\d\d)/g)){
+    const e=FPLI[fl]?.[m[3]];if(!e)continue;FPLE[e].forEach(([f,k,d])=>add(f,k,`${d}: considerado inoperativo (Item ${m[3]})`,{s:"x",t:m[0].trim()},m[1]||(either?"se todos estiverem inoperativos":"")))}
+  return R}
 function melLv(s,im){if(s.ng)return"nogo";let r=im.filter(i=>i.a!=="Manutenção").reduce((a,i)=>Math.max(a,LVR[i.l]||0),0);if(s.cat==="B")r=Math.max(r,1);return["low","med","high"][r]}
 const melB=lv=>`<span class="bdg k-${LVK[lv]}">${LVN[lv]}</span>`;
 const vTab=v=>`<div class="vtw"><table class="vt">${v.h&&v.h.length?`<thead><tr>${v.h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead>`:""}<tbody>${v.r.map(r=>`<tr>${r.map((c,k)=>k||r.length===1?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -2149,8 +2178,12 @@ function melRes(D,iid,s){const at=melAt(melDt),dl=melDl(s,at),ops=melOps(D,s.id)
   <div class="mkp">${kp("CATEGORIA",esc(s.cat),CATD[s.cat]?CATD[s.cat]+" dias":s.cat==="A"?"conforme item":"—")}${kp("PRAZO LIMITE",`<span style="font-size:15px">${dlTxt}</span>`,dl?esc(melLeft(dl)):"")}${kp("INST. / REQ.",esc(s.inst)+" / "+esc(s.req),"placard "+(s.plac==="Yes"?"sim":"não"))}${kp("PROCEDIMENTOS",esc(s.fl||"—"),ops.length?"(O) disponível":"sem (O)")}</div>
   ${s.lim&&s.cat==="A"?`<p class="xmu" style="margin:8px 0 0;font-size:12px">Limite Cat A: “${esc(s.lim.q)}”</p>`:""}</div></section>
   <section class="pn"><h2 class="ph">IMPACTO POR ÁREA<span class="xn">${im.length}</span></h2>
-  ${imr.length?imr.map(i=>`<div class="imr"><b>${esc(i.a)}</b><span>${melB(i.l)}</span><div class="d">${esc(i.d)}${i.v?vTab(i.v):""}${i.q.map(src).join("")}${!i.q.length&&i.a==="Manutenção"?`<span class="xmu" style="display:block;margin-top:3px;font-size:12px">Fonte: indicador (m) do item</span>`:""}</div></div>`).join(""):`<p class="xemp">Nenhuma restrição operacional identificada no texto deste item e no procedimento (O). Confirme sempre o texto abaixo.</p>`}
+  ${imr.length?imr.map(i=>`<div class="imr"><b>${esc(i.a)}</b><span>${melB(i.l)}</span><div class="d">${esc(i.d)}${i.v?vTab(i.v):""}${melCnd(i)}${i.q.map(src).join("")}${!i.q.length&&i.a==="Manutenção"?`<span class="xmu" style="display:block;margin-top:3px;font-size:12px">Fonte: indicador (m) do item</span>`:""}</div></div>`).join(""):`<p class="xemp">Nenhuma restrição operacional identificada no texto deste item e no procedimento (O). Confirme sempre o texto abaixo.</p>`}
+  ${(()=>{const X=melOut(D,s);return X.length?`<details class="mout"><summary>${X.length} constatação(ões) de outros casos do procedimento, que não se aplicam a ${esc(s.id)}</summary>${X.map(i=>`<div class="imr"><b>${esc(i.a)}</b><span>${melB(i.l)}</span><div class="d">${esc(i.d)}${melCnd(i)}</div></div>`).join("")}</details>`:""})()}
   <p class="xnote">Constatações e valores lidos por regras a partir do texto MEL e do procedimento (O) desta matrícula; cada uma cita a frase que a justifica. Os valores de descolagem e aterragem não estão na MEL: são calculados no EFB PERF.</p></section>
+  ${(()=>{const F=melFpl(D,iid,s,im);return `<section class="pn"><h2 class="ph">PLANO DE VOO ATC · ITENS 10 E 18<span class="xn">${F.length}</span></h2>
+  ${F.length?F.map(r=>`<div class="imr fpl"><b>Item ${esc(r.f)}</b><span class="xm fk">${r.k?esc(r.k):"—"}</span><div class="d"><span class="t-crit" style="font-weight:600">Retirar</span> · ${esc(r.d)}${r.c?`<span class="mcnd${r.ap===1?"":" u"}">${r.ap===1?"Caso":"Só se"}: ${esc(r.c)}</span>`:""}${r.src?`<span class="srcl" style="cursor:default">Fonte (${r.src.s==="o"?"procedimento (O)":"texto MEL"}): “${esc(r.src.t.length>140?r.src.t.slice(0,140)+"…":r.src.t)}”</span>`:`<span class="xmu" style="display:block;font-size:12px;margin-top:3px">Fonte: ${esc(s.id)} · instalados ${esc(s.inst)} / requeridos ${esc(s.req)}</span>`}</div></div>`).join(""):`<p class="xemp">Sem códigos a retirar dos itens 10 e 18 identificados para esta alternativa.</p>`}
+  <p class="xnote">Retirar só os códigos que estiverem no plano. A conversão para códigos ICAO (Doc 4444) é feita pela app a partir do texto MEL e do procedimento (O): não consta da MEL. Confirmar com o procedimento de flight planning.</p></section>`})()}
   <section class="pn"><div class="mpad"><div class="seg" style="margin-bottom:10px">${tabs.map(([k,l])=>`<button class="sb${melTab===k?" on":""}" data-mt="${k}" style="--c:var(--acc)" aria-pressed="${melTab===k}">${l}</button>`).join("")}</div>
   ${melTab==="x"?`<div class="mtx">${hiText(s.x,qx)}</div>${s.xr?`<p class="xmu" style="margin:10px 0 0;font-size:12px">Itens referidos: ${s.xr.map(x=>`<button class="lnk xm" data-melitem="${esc(x)}">${esc(x)}</button>`).join(" · ")}</p>`:""}`
    :melTab==="o"?(ops.length?ops.map(o=>`<p class="xmu" style="margin:4px 0 6px;font-size:12px;font-weight:600">${esc(o.t)}${!melReg?" · "+esc(appTxt(D,o.g)):""}</p><div class="mtx">${hiText(o.x,qo)}</div>`).join(""):`<p class="xemp" style="padding:0">Sem procedimento operacional (O) para esta alternativa${melReg?" em "+esc(melReg):""}.</p>`)
