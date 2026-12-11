@@ -535,7 +535,7 @@ input,textarea{font-size:14px;min-height:38px}
 /* MEL */
 .mcnd{display:block;font-size:11.5px;color:var(--bT);margin-top:4px}.mcnd.u{color:var(--yT)}
 .mout summary{cursor:pointer;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}.mout .imr{opacity:.65}
-.fpl .fk{font-weight:700;color:var(--rT);white-space:normal}
+.fpl .fk{font-weight:700;color:var(--rT);white-space:normal}.fpl .fk.ins,.fa.ins{color:var(--gT)}.fpl .fk.nt,.fa.nt{color:var(--bT)}.fa{font-weight:600;color:var(--rT)}.fgh{padding:8px 14px;border-top:1px solid var(--line);background:rgb(75 157 218/.08);font-size:12px;font-weight:600;color:var(--bT)}.fgh.u{background:rgb(229 173 69/.08);color:var(--yT)}
 @media(min-width:701px){.imr.fpl{grid-template-columns:110px 150px minmax(0,1fr)}}
 .mpad{padding:12px 14px}.mcol{display:flex;flex-direction:column;gap:14px}
 .msr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:0 10px}
@@ -1904,7 +1904,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="94";
+const APPV="95";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2096,32 +2096,57 @@ const appl=(D,g)=>{const L=D.G[g]||[];return !melReg||L.includes("ALL")||L.inclu
 const appTxt=(D,g)=>{const L=D.G[g]||[];return L.includes("ALL")?"Todas":L.length>8?L.slice(0,8).join(", ")+` … (+${L.length-8})`:L.join(", ")};
 const melOps=(D,sid)=>(D.ops[sid]||[]).filter(o=>appl(D,o.g));
 function melIm(D,s,all){const seen=new Set(),out=[];
-  [...s.im,...melOps(D,s.id).flatMap(o=>o.im)].forEach(i=>{if(!all&&i.ap===0)return;const k=i.a+"|"+i.d+"|"+(i.c||[]).join(">");if(!seen.has(k)){seen.add(k);out.push(i)}});return out}
+  const L0=[...s.im,...melOps(D,s.id).flatMap(o=>o.im)],hasDl=L0.some(i=>i.dl);
+  L0.forEach(i=>{if(!all&&i.ap===0)return;if(hasDl&&/^Datalink \/ vigilância afetados/.test(i.d))return;const k=i.a+"|"+i.d+"|"+(i.c||[]).join(">");if(!seen.has(k)){seen.add(k);out.push(i)}});return out}
 const melOut=(D,s)=>melIm(D,s,1).filter(i=>i.ap===0);
 const melCnd=i=>i.c&&i.c.length?`<span class="mcnd${i.ap===2?" u":""}">${i.ap===2?"Só se":"Caso"}: ${esc(i.c.join(" › "))}</span>`:"";
-/* Plano de voo ATC (ICAO Doc 4444, itens 10 e 18): códigos a retirar, deduzidos da MEL pela app */
-const FPLE={GPS:[["10a","G","GNSS (GPS)"]],ADSB:[["10b","B1 B2","ADS-B OUT 1090 ES"]],DL:[["10a","J1 J2 J3 J4 J5 J6 J7","CPDLC (ATC datalink)"],["10b","D1 G1","ADS-C (se declarado)"]],
-  VDL:[["10a","J1 J3 J4","CPDLC por VDL"]],HFDL:[["10a","J2","CPDLC por HFDL"]],SATD:[["10a","J5 J6 J7","CPDLC por SATCOM"],["10b","D1","ADS-C por SATCOM (se declarado)"]],SATV:[["10a","M1 M2 M3","SATCOM voz"]],
+/* Plano de voo ATC (ICAO Doc 4444, itens 10 e 18): o que retirar / inserir, deduzido do texto MEL e do procedimento (O) */
+const FPLE={GPS:[["10a","G","GNSS (GPS)"]],ADSB:[["10b","B1 B2","ADS-B OUT 1090 ES"]],HFDL:[["10a","J2","CPDLC FANS 1/A por HFDL"]],SATV:[["10a","M1 M2 M3","SATCOM voz"]],
   HF:[["10a","H","HF"]],GLS:[["10a","A","GBAS (GLS)"]],ILS:[["10a","L","ILS"]],DME:[["10a","D","DME"]],VOR:[["10a","O","VOR"]],ADF:[["10a","F","ADF"]]};
-const FPLI={A320:{"34-50-09":"GPS","34-50-10":"ADSB","46-21-04":"DL","46-21-01":"DL","46-21-02":"DL","46-21-03":"DL","23-20-04":"VDL","23-20-03":"HFDL","23-20-02":"SATD","23-10-03":"SATV","23-10-01":"HF","34-30-03":"GLS","34-30-04":"ILS","34-50-04":"DME","34-50-05":"VOR","34-50-03":"ADF"},
-  A330:{"34-50-08":"GPS","34-50-09":"ADSB","46-21-04":"DL","46-21-01":"DL","46-21-02":"DL","46-21-03":"DL","23-20-04":"VDL","23-20-03":"HFDL","23-20-02":"SATD","23-10-03":"SATV","23-10-01":"HF","34-30-03":"GLS","34-30-04":"ILS","34-50-04":"DME","34-50-05":"VOR","34-50-03":"ADF"}};
+const FPLI0={"23-20-03":"HFDL","23-10-03":"SATV","23-10-01":"HF","34-30-03":"GLS","34-30-04":"ILS","34-50-04":"DME","34-50-05":"VOR","34-50-03":"ADF","46-21-03":"DCDU","46-21-05":"CO"};
+const FPLI={A320:Object.assign({"34-50-09":"GPS","34-50-10":"ADSB"},FPLI0),A330:Object.assign({"34-50-08":"GPS","34-50-09":"ADSB"},FPLI0)};
 const FPLP=[[/RNP\s*AR/i,"T1 T2","RNP AR APCH"],[/RNP\s*APCH/i,"S1 S2","RNP APCH"],[/RNAV\s*10|RNP\s*10/i,"A1","RNAV 10 (RNP 10)"],[/RNP\s*4\b/i,"L1","RNP 4"],[/RNP\s*1\b/i,"O1 O2 O3 O4","RNP 1"],
   [/RNAV\s*5\b/i,"B1 B2 B3 B4 B5 B6","RNAV 5"],[/RNAV\s*2\b/i,"C1 C2 C3 C4","RNAV 2"],[/RNAV\s*1\b/i,"D1 D2 D3 D4","RNAV 1"],[/RNP\s*2\b/i,"","RNP 2"]];
 function melPq(D,s,n){const re=new RegExp("[^\\n]*\\b"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s*")+"\\s+operations[^\\n]*not permitted[^\\n]*","i");
   for(const [t,src] of [[s.x,"x"],...melOps(D,s.id).map(o=>[o.x,"o"])]){const m=re.exec(t);if(m)return {s:src,t:m[0].trim()}}return null}
-function melFpl(D,iid,s,im){const R=[],fl=D.fleet,add=(f,k,d,src,c,ap)=>{const key=f+k+(c||"");if(!R.some(r=>r.key===key))R.push({key,f,k,d,src,c,ap:ap||2})};
-  const either=/^\s*one or (?:both|more)\b/i.test(s.t||"");
+/* datalink: aplicações perdidas (e via ACARS / ATN) → códigos */
+function fplDl(add,dl,src,c,ap,Q){const pick=re=>(Q||[]).find(q=>re.test(q.t))||src;const srcP=pick(/RCP|RSP|Performance/i),srcC=pick(/COMPANY/i);const R="Retirar",I="Inserir",N="Nota";let cpAcars=false,cpAtn=false,adsAcars=false;
+  dl.e.forEach(e=>{const v=e.via,A=e.apps.map(x=>x.replace(/\s+/g,""));
+    if(A.includes("CPDLC")){
+      if(v==="ATN"){add(R,"10a","J1","CPDLC ATN (VDL modo 2)",src,c,ap);cpAtn=true}
+      else if(v==="ACARS"){add(R,"10a","J2 J3 J4 J5 J6 J7","CPDLC FANS 1/A (HFDL, VDL, SATCOM)",src,c,ap);add(R,"18 DAT/","FANS","Entradas FANS / CPDLC por ACARS (ex.: 1FANS)",src,c,ap);cpAcars=true}
+      else{add(R,"10a","J1 J2 J3 J4 J5 J6 J7","CPDLC (todas as vias)",src,c,ap);add(R,"18 DAT/","FANS · CPDLC","Entradas de CPDLC / FANS (ex.: 1FANS)",src,c,ap);cpAcars=cpAtn=true}}
+    if(A.includes("ADS-C")){if(v==="ATN")add(R,"10b","G1","ADS-C ATN",src,c,ap);else if(v==="ACARS"){add(R,"10b","D1","ADS-C FANS 1/A",src,c,ap);adsAcars=true}else{add(R,"10b","D1 G1","ADS-C",src,c,ap);adsAcars=true}}
+    if(A.includes("DCL"))add(R,"10a","E3","PDC / DCL por ACARS",src,c,ap),add(R,"18 DAT/","PDC","Entrada PDC (ex.: 2PDC)",src,c,ap);
+    if(A.includes("D-ATIS"))add(R,"10a","E2","D-FIS / D-ATIS por ACARS",src,c,ap);
+    if(A.includes("OCL"))add(N,"—","OCL","Oceanic clearance por datalink indisponível: pedir por voz",src,c,ap)});
+  const rc=dl.rcp||[],rs=dl.rsp||[];
+  if(rc.includes("all")||(rc.includes("240")))add(R,"10a",rc.includes("all")?"P1 P2":"P2",rc.includes("all")?"RCP 400 / RCP 240 (CPDLC)":"RCP 240 (CPDLC)",srcP,c,ap);
+  if(rc.includes("400"))add(R,"10a","P1","RCP 400 (CPDLC)",srcP,c,ap);
+  if(rs.includes("all"))add(R,"18 SUR/","RSP180 RSP400","RSP do ADS-C",srcP,c,ap);else{if(rs.includes("180"))add(R,"18 SUR/","RSP180","RSP 180 (ADS-C)",srcP,c,ap);if(rs.includes("400"))add(R,"18 SUR/","RSP400","RSP 400 (ADS-C)",srcP,c,ap)}
+  if(dl.co){add(R,"10a","E1","FMC WPR por ACARS, se o COMPANY datalink (ACARS) ficar inoperativo",srcC,c,2);add(N,"—","ACARS","COMPANY datalink pode ficar inoperativo: loadsheet em papel a bordo, envios ACARS manuais",srcC,c,2)}
+  if(cpAtn){add(I,"18 DAT/","CPDLCX","Sem CPDLC ATN: declarar CPDLCX (espaço DLS europeu, acima de FL285 · regra EUROCONTROL IFPS, não consta da MEL)",src,c,ap);add(I,"10a","Z","Obrigatório quando há DAT/ no item 18",src,c,ap)}
+  if(cpAcars&&adsAcars)add(N,"—","NAT DLM","Sem CPDLC FANS e ADS-C: fora do NAT data link mandate (FL290–FL410) → planear ≤ FL280 no NAT HLA (NAT Doc 007, não consta da MEL)",src,c,ap)}
+function melFpl(D,iid,s,im){const R=[],fl=D.fleet,add=(act,f,k,d,src,c,ap)=>{const key=act+f+k+(c||"");if(!R.some(r=>r.key===key))R.push({key,act,f,k,d,src,c,ap:ap||2})};
+  const either=/^\s*one or (?:both|more)\b/i.test(s.t||""),allc=either?"se todos estiverem inoperativos":"";
   im.filter(i=>i.pbn).forEach(i=>i.pbn.forEach(n=>{const m=FPLP.find(([r])=>r.test(n));if(!m)return;
-    add("18 PBN/",m[1],m[1]?`${m[2]} não permitido`:`${m[2]} não permitido: sem código PBN/ no Doc 4444 (rever NAV/ se usado)`,melPq(D,s,n)||i.q[0],i.c&&i.c.join(" › "),i.ap)}));
-  im.filter(i=>i.a==="RVSM").forEach(i=>add("10a","W","RVSM não permitido",i.q[0],i.c&&i.c.join(" › "),i.ap));
+    add("Retirar","18 PBN/",m[1]||"—",m[1]?`${m[2]} não permitido`:`${m[2]} não permitido: sem código PBN/ no Doc 4444 (rever NAV/ se usado)`,melPq(D,s,n)||i.q[0],i.c&&i.c.join(" › "),i.ap)}));
+  im.filter(i=>i.a==="RVSM").forEach(i=>{add("Retirar","10a","W","RVSM não permitido",i.q[0],i.c&&i.c.join(" › "),i.ap);add("Nota","—","FL","Planear fora da banda RVSM (FL290–FL410)",i.q[0],i.c&&i.c.join(" › "),i.ap)});
+  im.filter(i=>i.dl).forEach(i=>fplDl(add,i.dl,i.q[0],i.c&&i.c.join(" › "),i.ap,i.q));
+  im.filter(i=>/Single European Sky/.test(i.d)).forEach(i=>add("Nota","—","SES","Operações no Single European Sky não permitidas",i.q[0],i.c&&i.c.join(" › "),i.ap));
   const eq=FPLI[fl]?.[iid];
-  if(eq&&String(s.req)==="0"){const c=either?"se todos estiverem inoperativos":"";
-    FPLE[eq].forEach(([f,k,d])=>add(f,k,`${d}: o item pode estar todo inoperativo (requeridos 0)`,null,c));
-    if(eq==="GPS"){add("18 PBN/","B2 C2 D2 O2","Variantes GNSS de RNAV 5 / 2 / 1 e RNP 1. RNAV 5/2/1 só com DME: B3/B4, C3/C4, D3/D4 (rever B1/C1/D1)",null,c)}}
+  if(eq&&String(s.req)==="0"){const base={s:"x",t:`${s.id}: instalados ${s.inst} / requeridos ${s.req}`};
+    if(eq==="DCDU")fplDl(add,{e:[{apps:["CPDLC","DCL","OCL"],via:""}],rcp:["all"],rsp:[]},base,"sem procedimento (O): assumido igual ao 46-21-02",2);
+    else if(eq==="CO")add("Retirar","10a","E1 E2 E3","Aplicações ATS por ACARS (FMC WPR, D-FIS, PDC), se forem afetadas",base,allc||"verificar se as aplicações ATS por ACARS são afetadas",2);
+    else{FPLE[eq].forEach(([f,k,d])=>add("Retirar",f,k,`${d}: o item pode estar todo inoperativo (requeridos 0)`,base,allc,allc?2:1));
+      if(eq==="GPS")add("Retirar","18 PBN/","B2 C2 D2 O2","Variantes GNSS de RNAV 5 / 2 / 1 e RNP 1. RNAV 5/2/1 só com DME: B3/B4, C3/C4, D3/D4 (rever B1/C1/D1)",base,allc,allc?2:1)}}
   const txt=[s.x,...melOps(D,s.id).map(o=>o.x)].join("\n").replace(/\s+/g," ");
+  {const m=/Flight Tracking capabilities may be affected[^.]*\./i.exec(txt);if(m)add("Nota","—","Tracking","Flight tracking pode ficar afetado se combinado com avaria de GPS ou ADS-B OUT: avaliar a área de operação (oceânica / remota) com o OCC",{s:"o",t:m[0]},"",1)}
   for(const m of txt.matchAll(/(?:\b(If [^,.]{3,90}),\s*)?(?:the\s+)?([A-Z][\w\s\/()-]{2,60}?)\s+(?:is|are)\s+considered\s+inoperative\.?\s*Refer to Item (\d\d-\d\d-\d\d)/g)){
-    const e=FPLI[fl]?.[m[3]];if(!e)continue;FPLE[e].forEach(([f,k,d])=>add(f,k,`${d}: considerado inoperativo (Item ${m[3]})`,{s:"x",t:m[0].trim()},m[1]||(either?"se todos estiverem inoperativos":"")))}
-  return R}
+    const src={s:"x",t:m[0].trim()},c=m[1]||allc,e=FPLI[fl]?.[m[3]];
+    if(/ATC Datalink/i.test(m[2]))fplDl(add,{e:[{apps:["ADS-C","CPDLC","DCL","OCL","D-ATIS"],via:""}],rcp:["all"],rsp:["all"]},src,c,c?2:1);
+    else if(e&&FPLE[e])FPLE[e].forEach(([f,k,d])=>add("Retirar",f,k,`${d}: considerado inoperativo (Item ${m[3]})`,src,c,c?2:1))}
+  const ord={Retirar:0,Inserir:1,Nota:2};return R.sort((a,b)=>ord[a.act]-ord[b.act])}
 function melLv(s,im){if(s.ng)return"nogo";let r=im.filter(i=>i.a!=="Manutenção").reduce((a,i)=>Math.max(a,LVR[i.l]||0),0);if(s.cat==="B")r=Math.max(r,1);return["low","med","high"][r]}
 const melB=lv=>`<span class="bdg k-${LVK[lv]}">${LVN[lv]}</span>`;
 const vTab=v=>`<div class="vtw"><table class="vt">${v.h&&v.h.length?`<thead><tr>${v.h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead>`:""}<tbody>${v.r.map(r=>`<tr>${r.map((c,k)=>k||r.length===1?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -2182,8 +2207,9 @@ function melRes(D,iid,s){const at=melAt(melDt),dl=melDl(s,at),ops=melOps(D,s.id)
   ${(()=>{const X=melOut(D,s);return X.length?`<details class="mout"><summary>${X.length} constatação(ões) de outros casos do procedimento, que não se aplicam a ${esc(s.id)}</summary>${X.map(i=>`<div class="imr"><b>${esc(i.a)}</b><span>${melB(i.l)}</span><div class="d">${esc(i.d)}${melCnd(i)}</div></div>`).join("")}</details>`:""})()}
   <p class="xnote">Constatações e valores lidos por regras a partir do texto MEL e do procedimento (O) desta matrícula; cada uma cita a frase que a justifica. Os valores de descolagem e aterragem não estão na MEL: são calculados no EFB PERF.</p></section>
   ${(()=>{const F=melFpl(D,iid,s,im);return `<section class="pn"><h2 class="ph">PLANO DE VOO ATC · ITENS 10 E 18<span class="xn">${F.length}</span></h2>
-  ${F.length?F.map(r=>`<div class="imr fpl"><b>Item ${esc(r.f)}</b><span class="xm fk">${r.k?esc(r.k):"—"}</span><div class="d"><span class="t-crit" style="font-weight:600">Retirar</span> · ${esc(r.d)}${r.c?`<span class="mcnd${r.ap===1?"":" u"}">${r.ap===1?"Caso":"Só se"}: ${esc(r.c)}</span>`:""}${r.src?`<span class="srcl" style="cursor:default">Fonte (${r.src.s==="o"?"procedimento (O)":"texto MEL"}): “${esc(r.src.t.length>140?r.src.t.slice(0,140)+"…":r.src.t)}”</span>`:`<span class="xmu" style="display:block;font-size:12px;margin-top:3px">Fonte: ${esc(s.id)} · instalados ${esc(s.inst)} / requeridos ${esc(s.req)}</span>`}</div></div>`).join(""):`<p class="xemp">Sem códigos a retirar dos itens 10 e 18 identificados para esta alternativa.</p>`}
-  <p class="xnote">Retirar só os códigos que estiverem no plano. A conversão para códigos ICAO (Doc 4444) é feita pela app a partir do texto MEL e do procedimento (O): não consta da MEL. Confirmar com o procedimento de flight planning.</p></section>`})()}
+  ${F.length?(()=>{const G=[];F.forEach(r=>{const k=r.c||"";let g=G.find(x=>x.k===k);if(!g)G.push(g={k,ap:r.ap,r:[]});g.r.push(r)});G.sort((a,b)=>(a.k?1:0)-(b.k?1:0));
+   return G.map(g=>(g.k?`<div class="fgh${g.ap===1?"":" u"}">${g.ap===1?"Caso":"Só se"}: ${esc(g.k)}</div>`:"")+g.r.map(r=>`<div class="imr fpl"><b>${r.f==="—"?"Rota":"Item "+esc(r.f)}</b><span class="xm fk ${r.act==="Inserir"?"ins":r.act==="Nota"?"nt":""}">${esc(r.k)}</span><div class="d"><span class="fa ${r.act==="Inserir"?"ins":r.act==="Nota"?"nt":""}">${r.act}</span> · ${esc(r.d)}${r.src?`<span class="srcl" style="cursor:default">Fonte (${r.src.s==="o"?"procedimento (O)":"texto MEL"}): “${esc(r.src.t.length>140?r.src.t.slice(0,140)+"…":r.src.t)}”</span>`:""}</div></div>`).join("")).join("")})():`<p class="xemp">Sem alterações aos itens 10 e 18 identificadas para esta alternativa.</p>`}
+  <p class="xnote">Retirar só os códigos que estiverem no plano. A MEL diz o que se perde (aplicações, RCP/RSP, PBN, equipamento); a conversão para códigos ICAO (Doc 4444) e as inserções (CPDLCX, Z) e notas de rota são regras da app, indicadas em cada linha. Confirmar com o procedimento de flight planning.</p></section>`})()}
   <section class="pn"><div class="mpad"><div class="seg" style="margin-bottom:10px">${tabs.map(([k,l])=>`<button class="sb${melTab===k?" on":""}" data-mt="${k}" style="--c:var(--acc)" aria-pressed="${melTab===k}">${l}</button>`).join("")}</div>
   ${melTab==="x"?`<div class="mtx">${hiText(s.x,qx)}</div>${s.xr?`<p class="xmu" style="margin:10px 0 0;font-size:12px">Itens referidos: ${s.xr.map(x=>`<button class="lnk xm" data-melitem="${esc(x)}">${esc(x)}</button>`).join(" · ")}</p>`:""}`
    :melTab==="o"?(ops.length?ops.map(o=>`<p class="xmu" style="margin:4px 0 6px;font-size:12px;font-weight:600">${esc(o.t)}${!melReg?" · "+esc(appTxt(D,o.g)):""}</p><div class="mtx">${hiText(o.x,qo)}</div>`).join(""):`<p class="xemp" style="padding:0">Sem procedimento operacional (O) para esta alternativa${melReg?" em "+esc(melReg):""}.</p>`)
