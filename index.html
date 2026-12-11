@@ -1904,7 +1904,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="95";
+const APPV="96";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2206,6 +2206,7 @@ function melRes(D,iid,s){const at=melAt(melDt),dl=melDl(s,at),ops=melOps(D,s.id)
   ${imr.length?imr.map(i=>`<div class="imr"><b>${esc(i.a)}</b><span>${melB(i.l)}</span><div class="d">${esc(i.d)}${i.v?vTab(i.v):""}${melCnd(i)}${i.q.map(src).join("")}${!i.q.length&&i.a==="Manutenção"?`<span class="xmu" style="display:block;margin-top:3px;font-size:12px">Fonte: indicador (m) do item</span>`:""}</div></div>`).join(""):`<p class="xemp">Nenhuma restrição operacional identificada no texto deste item e no procedimento (O). Confirme sempre o texto abaixo.</p>`}
   ${(()=>{const X=melOut(D,s);return X.length?`<details class="mout"><summary>${X.length} constatação(ões) de outros casos do procedimento, que não se aplicam a ${esc(s.id)}</summary>${X.map(i=>`<div class="imr"><b>${esc(i.a)}</b><span>${melB(i.l)}</span><div class="d">${esc(i.d)}${melCnd(i)}</div></div>`).join("")}</details>`:""})()}
   <p class="xnote">Constatações e valores lidos por regras a partir do texto MEL e do procedimento (O) desta matrícula; cada uma cita a frase que a justifica. Os valores de descolagem e aterragem não estão na MEL: são calculados no EFB PERF.</p></section>
+  ${n160Sec(D,s)}
   ${(()=>{const F=melFpl(D,iid,s,im);return `<section class="pn"><h2 class="ph">PLANO DE VOO ATC · ITENS 10 E 18<span class="xn">${F.length}</span></h2>
   ${F.length?(()=>{const G=[];F.forEach(r=>{const k=r.c||"";let g=G.find(x=>x.k===k);if(!g)G.push(g={k,ap:r.ap,r:[]});g.r.push(r)});G.sort((a,b)=>(a.k?1:0)-(b.k?1:0));
    return G.map(g=>(g.k?`<div class="fgh${g.ap===1?"":" u"}">${g.ap===1?"Caso":"Só se"}: ${esc(g.k)}</div>`:"")+g.r.map(r=>`<div class="imr fpl"><b>${r.f==="—"?"Rota":"Item "+esc(r.f)}</b><span class="xm fk ${r.act==="Inserir"?"ins":r.act==="Nota"?"nt":""}">${esc(r.k)}</span><div class="d"><span class="fa ${r.act==="Inserir"?"ins":r.act==="Nota"?"nt":""}">${r.act}</span> · ${esc(r.d)}${r.src?`<span class="srcl" style="cursor:default">Fonte (${r.src.s==="o"?"procedimento (O)":"texto MEL"}): “${esc(r.src.t.length>140?r.src.t.slice(0,140)+"…":r.src.t)}”</span>`:""}</div></div>`).join("")).join("")})():`<p class="xemp">Sem alterações aos itens 10 e 18 identificadas para esta alternativa.</p>`}
@@ -2215,11 +2216,25 @@ function melRes(D,iid,s){const at=melAt(melDt),dl=melDl(s,at),ops=melOps(D,s.id)
    :melTab==="o"?(ops.length?ops.map(o=>`<p class="xmu" style="margin:4px 0 6px;font-size:12px;font-weight:600">${esc(o.t)}${!melReg?" · "+esc(appTxt(D,o.g)):""}</p><div class="mtx">${hiText(o.x,qo)}</div>`).join(""):`<p class="xemp" style="padding:0">Sem procedimento operacional (O) para esta alternativa${melReg?" em "+esc(melReg):""}.</p>`)
    :`${s.refs.length?`<ul style="margin:0;padding-inline-start:20px">${s.refs.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:`<p class="xemp" style="padding:0">Sem referências.</p>`}`}</div>
   <p class="xnote">Apoio à decisão. Prevalece a MEL aprovada em vigor (OM(B)) e a decisão de quem está autorizado (OCC / MCC / comandante).</p></section>`}
+/* FO/ES/OE N160 (Anomalias vs. Destinos · Aircraft Tracking · 5G EUA): vem dentro dos ficheiros MEL */
+const nMatch=(ids,sid)=>ids.some(x=>x===sid||(!/[A-Z]$/.test(x)&&sid.startsWith(x)&&/^[A-Z]*$/.test(sid.slice(x.length))));
+function n160Of(D,sid){const N=D&&D.n160;if(!N)return null;
+  const r=N.r.filter(x=>nMatch(x.i,sid)),ta=nMatch(N.trk.a,sid),tb=nMatch(N.trk.b,sid),g5=N.g5.filter(x=>nMatch([x.i],sid));
+  return {N,r,trk:ta?N.trk.b:tb?N.trk.a:null,g5}}
+function n160Trk(D,reg,sid){const n=n160Of(D,sid);if(!n||!n.trk||!reg)return [];return melOpen().filter(m=>m.reg===reg&&m.item!==sid&&nMatch(n.trk,m.item))}
+function n160Sec(D,s){const n=n160Of(D,s.id);if(!n||!(n.r.length||n.trk||n.g5.length))return "";const N=n.N,hit=n160Trk(D,melReg,s.id);
+  return `<section class="pn ${hit.length?"s-crit":"s-att"}"><h2 class="ph">${esc(N.doc)} · ANOMALIAS VS. DESTINOS<span class="xmu" style="margin-left:auto;font-weight:500;letter-spacing:0">${esc(N.rev)} · ${esc(N.date)}</span></h2>
+  ${n.r.map(r=>`<div class="imr"><b>Destinos</b><span>${melB("med")}</span><div class="d"><b>${esc(r.dest||"Restrição operacional (sem destino indicado)")}</b>${r.why?`<br>${esc(r.why)}`:""}<span class="xmu" style="display:block;font-size:12px;margin-top:3px">N160: ${esc(r.an)} · ${esc(r.i.join(", "))}</span></div></div>`).join("")}
+  ${n.trk?`<div class="imr"><b>Aircraft tracking</b><span>${melB(hit.length?"high":"med")}</span><div class="d">${hit.length?`<b class="t-crit">Combinação aberta em ${esc(melReg)}: ${esc(hit.map(m=>m.item).join(", "))}. Possível perda total de aircraft tracking.</b><br>`:""}Em áreas oceânicas ou remotas/desérticas com aircraft tracking obrigatório, verificar antes do despacho se há também: <span class="xm">${esc(n.trk.join(", "))}</span>. Qualquer combinação é avaliada pelo Chief Pilot e/ou Maintenance Coordinator com o MCC.</div></div>`:""}
+  ${n.g5.length?`<div class="imr"><b>EUA · 5G</b><span>${melB("nogo")}</span><div class="d">Não despachar de/para pistas dos EUA não autorizadas pelo processo AMOC (FOT 999.0002/22 Rev 01, ISI 34.42.00048/18). Partidas de aeródromos dos EUA com pista, ou alternante de partida, fora da lista dos AMOC: <b>NO GO</b>.<span class="xmu" style="display:block;font-size:12px;margin-top:3px">N160: ${esc(n.g5.map(g=>g.an).join(" · "))}</span></div></div>`:""}
+  <p class="xnote">Restrições da companhia (DST / ME / DCO / DOV), além da MEL. Se não for possível respeitá-las, a ME informa a Coordenação de Pilotos e Frota para Manutenção, a Chefia de Frota ou o DOV.</p></section>`}
 function melOpenCard(){const L=melOpen(),regs=[...new Set(L.map(m=>m.reg))];
   return `<section class="pn${melDue().length?" s-crit":""}"><h2 class="ph">MEL ABERTOS<span class="xn">${L.length}</span></h2>
   ${regs.length?regs.map(r=>{const I=L.filter(m=>m.reg===r),W=[];
     I.forEach(a=>I.forEach(b=>{if(a!==b&&(a.xr||[]).some(x=>(b.item||"").startsWith(x)))W.push(`${a.item} refere o item ${b.item}: verificar condições combinadas`)}));
     const base=I.map(m=>(m.item||"").replace(/[A-Z]+$/,""));base.forEach((x,i)=>{if(base.indexOf(x)!==i)W.push(`Mais de uma alternativa aberta para o item ${x}`)});
+    const Dn=REGS[r]&&MELD[REGS[r][0]];if(Dn&&Dn.n160){I.forEach(m=>{const t=n160Trk(Dn,r,m.item);if(t.length&&m.item<t[0].item)W.push(`N160: ${m.item} + ${t.map(x=>x.item).join(", ")} → possível perda total de aircraft tracking (oceânico / remoto)`);
+      const n=n160Of(Dn,m.item);if(n){n.r.forEach(x=>{if(x.dest)W.push(`N160 ${m.item}: ${x.dest}`)});if(n.g5.length)W.push(`N160 ${m.item}: EUA 5G — NO GO em pistas fora do AMOC`)}})}
     return `<div class="mgrp xm">${esc(r)}${REGS[r]?" · "+esc(REGS[r][1]):""} · ${I.length}</div>${I.map(m=>{const ms=m.dl?new Date(m.dl)-Date.now():Infinity,k=ms<0?"crit":ms<24*3600000?"att":"mute";
       return `<div class="li mopn m-${k}"><button class="tx" data-melgo="${esc(m.id)}"><b class="xm">${esc(m.item)}</b> ${esc(m.t||"")}<br><span class="xmu">Cat ${esc(m.cat||"?")}${m.dl?` · limite ${esc(melTs(m.dl))} · <span class="${k==="mute"?"":"t-"+k}">${esc(melLeft(m.dl))}</span>`:""}</span></button><button class="lnk" data-melclose="${esc(m.id)}">Fechar</button></div>`}).join("")}
     ${[...new Set(W)].length?`<ul class="xal">${[...new Set(W)].map(w=>`<li class="att">${esc(w)}</li>`).join("")}</ul>`:""}`}).join("")
