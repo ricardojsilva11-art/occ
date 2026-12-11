@@ -533,7 +533,7 @@ input,textarea{font-size:14px;min-height:38px}
 .sres .ty{flex:none;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;border:1px solid var(--line);min-width:72px;text-align:center}
 .sres mark{background:#E5AD45;color:#111;border-radius:3px}
 /* MEL */
-.msum{font-size:14px;line-height:1.5}.msh{display:block;font-size:15px;letter-spacing:.02em}.mss{color:var(--tx2,#B9C4D2);margin-bottom:6px}.msl{padding:2px 0}.msl.crit{color:var(--rT)}.msl.att{color:var(--yT)}.mdt>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.mdt>summary::-webkit-details-marker{display:none}.mdt>summary::after{content:"▸";margin-left:auto;color:var(--mute)}.mdt[open]>summary::after{content:"▾"}
+.msum{font-size:14px;line-height:1.55}.msum p{margin:0 0 10px}.msh{display:block;font-size:15px;letter-spacing:.02em}.mss{color:var(--tx2,#B9C4D2);margin-bottom:6px}.msl{padding:2px 0}.msl.crit{color:var(--rT)}.msl.att{color:var(--yT)}.mdt>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.mdt>summary::-webkit-details-marker{display:none}.mdt>summary::after{content:"▸";margin-left:auto;color:var(--mute)}.mdt[open]>summary::after{content:"▾"}
 .mcnd{display:block;font-size:11.5px;color:var(--bT);margin-top:4px}.mcnd.u{color:var(--yT)}
 .mout summary{cursor:pointer;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}.mout .imr{opacity:.65}
 .fpl .fk{font-weight:700;color:var(--rT);white-space:normal}.fpl .fk.ins,.fa.ins{color:var(--gT)}.fpl .fk.nt,.fa.nt{color:var(--bT)}.fa{font-weight:600;color:var(--rT)}.fgh{padding:8px 14px;border-top:1px solid var(--line);background:rgb(75 157 218/.08);font-size:12px;font-weight:600;color:var(--bT)}.fgh.u{background:rgb(229 173 69/.08);color:var(--yT)}
@@ -1905,7 +1905,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="100";
+const APPV="101";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2220,6 +2220,104 @@ function melSumHtml(S,id){return `<section class="pn"><h2 class="ph">RESUMO<span
   <b class="msh">${esc(S.h)}</b>${S.s?`<div class="mss">${esc(S.s)}</div>`:""}
   ${S.L.length?S.L.map(x=>`<div class="msl${x.k?" "+x.k:""}">- ${esc(x.t)}</div>`).join(""):`<div class="msl">- Sem restrições operacionais identificadas no texto.</div>`}</div></section>`}
 const melSumText=S=>[S.h,S.s,...S.L.map(x=>"- "+x.t)].filter(Boolean).join("\n");
+/* Análise em texto corrido: frases próprias, derivadas das constatações (não copia o texto da MEL) */
+const PQ=[[/higher idle/i,"o ralenti fica mais alto nos dois motores"],
+  [/RTOW/i,"se o EFB falhar, o OCC fornece RTOW para a descolagem e MLW para a aterragem"],
+  [/Determine the associated performance/i,"a performance de descolagem e aterragem tem de ser calculada no EFB PERF"]];
+function prC(i){const d=i.d,m=(re)=>d.match(re);let x;
+  if(i.a==="Despacho")return null;
+  if(i.a==="Manutenção")return null;
+  if(/^ETOPS não permitido/.test(d))return ["v","não pode fazer voos ETOPS"];
+  if(x=m(/^ETOPS além de (\d+) min/))return ["v",`só pode fazer ETOPS até ${x[1]} min`];
+  if(/Condição específica para voos ETOPS/.test(d))return ["v","tem condições adicionais para voos ETOPS"];
+  if(/^Proibido voar em condições de gelo/.test(d))return ["v","não pode voar em condições de gelo conhecidas ou previstas"];
+  if(/gelo/.test(d)){const q=i.q.map(z=>z.t).join(" ");const p=PQ.find(([r])=>r.test(q));return p?["s",p[1]]:["v","exige cuidados adicionais em condições de gelo"]}
+  if(/dia \/ VMC/.test(d))return ["v","fica limitado a operação diurna em VMC"];
+  if(x=m(/^Não permitido: (.*)/))return ["v",`não pode fazer ${x[1].replace(/ \/ /g,", ")}`];
+  if(x=m(/^Capacidade máx\. de aterragem: (.*)/))return ["s",`a capacidade de aterragem fica limitada a ${x[1]}`];
+  if(/não afetada/.test(d))return ["s","a capacidade de aterragem não é afetada"];
+  if(/baixa visibilidade/.test(d))return ["v","não pode fazer operações de baixa visibilidade nem autoland"];
+  if(x=m(/^RVSM não permitido: (.*)/))return ["v",`não pode voar em espaço RVSM (${x[1]})`];
+  if(x=m(/^Teto operacional (.*)/))return ["v",`fica limitado a um teto de ${x[1]}`];
+  if(/não pressurizado/.test(d))return ["v","tem de voar não pressurizado"];
+  if(/oceânicas \/ remotas/.test(d))return ["v","tem restrições em áreas oceânicas e remotas"];
+  if(/Single European Sky/.test(d))return ["v","não pode operar no Single European Sky"];
+  if(/espaço aéreo \/ rota/.test(d))return ["s","as restrições dependem dos requisitos do espaço aéreo da rota"];
+  if(x=m(/^Perdido: (.*)/)){const [a,...r]=x[1].split(" · ");return ["v",`perde ${a.replace(/; /g,", ").replace(/\bsobre\b/g,"por")}${r.length?" e o datalink COMPANY pode ficar inoperativo":""}`]}
+  if(/Datalink \/ vigilância afetados/.test(d))return ["s","há perda de capacidades de datalink / vigilância, a confirmar face aos requisitos da rota"];
+  if(/oxigénio/.test(d))return ["s","é preciso confirmar os requisitos de oxigénio para a rota e a altitude"];
+  if(/Voo sem passageiros/.test(d))return ["v","só pode voar sem passageiros"];
+  if(/passageiros \/ lugares/.test(d))return ["s","há restrição de passageiros ou de lugares"];
+  if(/Porão vazio/.test(d))return ["s","há restrição de carga no porão afetado"];
+  if(/mercadorias perigosas/.test(d))return ["v","não pode transportar mercadorias perigosas no porão afetado"];
+  if(/animais vivos/.test(d))return ["v","não pode transportar animais vivos no porão afetado"];
+  if(/meteorologia/.test(d))return ["s","há restrições meteorológicas (radar, trovoada, precipitação)"];
+  if(/estado de pista/.test(d))return ["s","há restrições ao estado da pista"];
+  if(/Limitação de velocidade/.test(d))return ["s","há uma limitação de velocidade"];
+  if(i.a==="Combustível"){
+    if(i.v)return ["s","o consumo de combustível aumenta "+prV(i.v)];
+    if(x=m(/^Aumento de consumo de combustível: (.*)/))return ["s",`o consumo de combustível aumenta ${/tabela/.test(x[1])?"conforme a tabela do procedimento (O)":x[1]}`];
+    if(x=m(/APU\): (.*)/))return ["s",`o APU em uso acrescenta cerca de ${x[1]} ao consumo`];
+    if(/temperatura/.test(d))return ["s","é preciso monitorizar a temperatura do combustível"];
+    return ["s","o abastecimento e a distribuição de combustível ficam condicionados"]}
+  if(i.a==="Performance"){
+    if(/drift-down/.test(d))return ["s",`o teto de drift-down com um motor baixa${i.v?" "+i.v.r.map(r=>r.join(" ")).join(", "):" "+d.replace(/.*reduzido em /,"")}`];
+    return ["s",d.charAt(0).toLowerCase()+d.slice(1)]}
+  if(i.a==="Descolagem / aterragem"){
+    if(x=m(/item INOP “([^”]+)”/))return ["s",`no EFB PERF, usa-se o item INOP “${x[1]}”`];
+    if(/sem penalização/.test(d))return ["s",d.startsWith("Desc")?"a descolagem não tem penalização":"a aterragem não tem penalização"];
+    const q=i.q.map(z=>z.t).join(" ");return ["s","a performance de descolagem e aterragem é penalizada e tem de ser calculada no EFB PERF"+(/RTOW/.test(q)?"; se o EFB falhar, o OCC fornece RTOW e MLW":"")]}
+  if(i.a==="Coordenação OCC")return ["s","o despacho tem de ser coordenado com o OCC (FO/OC)"];
+  if(/Táxi com um motor/.test(d))return ["v","não pode fazer táxi com um motor"];
+  if(/Verificação antes de cada voo/.test(d))return ["s","há uma verificação antes de cada voo ou diária, a contar no tempo de turnaround"];
+  if(/apoio de solo/.test(d))return ["s","pode ser preciso apoio de solo (GPU, ar externo ou airstarter)"];
+  if(/arrefecimento dos travões/.test(d))return ["s","é preciso contar com o tempo de arrefecimento dos travões no turnaround"];
+  return ["s",d.charAt(0).toLowerCase()+d.slice(1)]}
+function prCond(c){let m;
+  if(m=c.match(/^(?:If|When|With)\s+(one|both|two|all)\s+(.+?)\s+(?:is|are)\s+inoperative$/i)){const q={one:"um",both:"os dois",two:"dois",all:"todos os"}[m[1].toLowerCase()];return `com ${q} ${m[2].replace(/s$/,"")} inoperativo${q==="um"?"":"s"}`}
+  if(m=c.match(/^(?:If|When|With)\s+(?:the\s+)?(.+?)\s+is\s+inoperative$/i))return `com o ${m[1]} inoperativo`;
+  return `no caso “${c}”`}
+function prV(v){const h=v.h||[];
+  if(!h.length&&v.r.length>1&&v.r[0].length>2){const k=v.r.find(r=>/kg/i.test(r[0]));if(k){const V=k.slice(1).map(x=>parseFloat(x)).filter(x=>!isNaN(x));if(V.length)return `entre ${Math.min(...V)} e ${Math.max(...V)} kg/h, conforme o nível de voo`}return "conforme a tabela do procedimento (O)"}if(h.length>1&&v.r.every(r=>r.length===h.length)){const n=x=>parseFloat(String(x).replace(",",".")),u=x=>(String(x).match(/[^\d.,\s][^\d]*$/)||[""])[0].trim();
+  const parts=h.slice(1).map((c,k)=>{const V=v.r.map(r=>n(r[k+1])).filter(x=>!isNaN(x));if(!V.length)return "";const a=Math.min(...V),b=Math.max(...V),un=u(v.r[0][k+1]);return `${a===b?a:"entre "+a+" e "+b}${un?" "+un:""} (${c})`}).filter(Boolean);
+  return parts.join(" ou ")+`, conforme ${/zp|alt|fl/i.test(h[0])?"a altitude":h[0]}`}
+  return v.r.map(r=>r.join(" ")).join(", ")}
+const prJ=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" e "+a[a.length-1];
+const prS=t=>t.charAt(0).toUpperCase()+t.slice(1)+(/[.!?]$/.test(t)?"":".");
+function melProse(D,iid,s,im){const P=[],at=melAt(melDt),dl=melDl(s,at),item=D.items[iid].t;
+  // 1) despacho
+  if(s.ng)P.push(`O item ${s.id} (${item}${s.t?" — "+s.t:""}) não permite despacho: o equipamento tem de estar operativo antes do voo.`);
+  else{let t=`Com o ${s.id} (${item}${s.t?" — "+s.t:""}) diferido, o avião pode ser despachado em categoria ${s.cat}`;
+    t+=dl?`, com prazo até ${melTs(dl)} (${CATD[s.cat]?CATD[s.cat]+" dias":"conforme o item"})`:s.cat==="A"&&s.lim?`, com o limite indicado no item (${s.lim.n} ${s.lim.u})`:"";
+    t+=`. Estão instalados ${s.inst} e são precisos ${s.req} para o despacho`;
+    const fl=String(s.fl||""),M=/\(m\)/i.test(fl),O=/\(o\)/i.test(fl);
+    t+=M&&O?"; antes do voo a manutenção aplica o procedimento (M) e a tripulação o procedimento operacional (O).":M?"; antes do voo a manutenção aplica o procedimento (M).":O?"; a tripulação aplica o procedimento operacional (O).":".";
+    if(s.plac==="Yes")t+=" O item fica identificado com placard.";
+    P.push(t)}
+  // 2) restrições, 3) planeamento, 4) solo
+  const B={r:[],p:[],g:[]},bucket=a=>/Combustível|Performance|Descolagem/.test(a)?"p":/Solo|Coordenação/.test(a)?"g":"r";
+  const nd=String(s.x||"").replace(/\s+/g," ").match(/NO DISPATCH TO:?\s*([^.]+)/i);
+  if(nd)B.r.unshift({v:0,t:/AREAS/i.test(nd[1])?`por indicação da companhia, não pode ser despachado para áreas afetadas por ${/SPOOF|JAMM/i.test(nd[1])?"spoofing ou jamming de GPS":nd[1].toLowerCase()}`:`por indicação da companhia, não pode ser despachado para ${nd[1].replace(/\s*,\s*/g,", ").trim()}`,full:1});
+  const n=n160Of(D,s.id);if(n)n.r.forEach(x=>{if(x.dest)B.r.push({t:`a N160 indica restrição de destinos (${x.dest})${x.why?". "+x.why.replace(/\.$/,""):""}`,full:1})});
+  const seen=new Set();
+  im.forEach(i=>{const c=prC(i);if(!c)return;const k=c[1];if(seen.has(k))return;seen.add(k);
+    const cond=i.c&&i.c.length?i.c.join(", ").replace(/:\s*$/,""):"";
+    B[bucket(i.a)].push({t:c[1],v:c[0]==="v",cond,u:i.ap===2})});
+  const grp=(L,pre)=>{const out=[],V=L.filter(x=>x.v&&!x.full).map(x=>x.t),S=L.filter(x=>!x.v||x.full).map(x=>x.t);
+    if(pre){const all=[...(V.length?[`o avião ${prJ(V)}`]:[]),...S];out.push(prS(`${pre}, ${all.join("; ")}`))}
+    else{S.forEach(t=>out.push(prS(t)));if(V.length)out.push(`O avião ${prJ(V)}.`)}return out};
+  const para=(L,lead)=>{if(!L.length)return;const out=grp(L.filter(x=>!x.cond),"");
+    const C=[...new Set(L.filter(x=>x.cond).map(x=>x.cond+"|"+(x.u?1:0)))];
+    C.forEach(k=>{const [c,u]=k.split("|");out.push(...grp(L.filter(x=>x.cond===c&&(x.u?1:0)==u),(u==="1"?"Se aplicável, ":"")+prCond(c)))});
+    P.push(`${lead} ${out.join(" ")}`)};
+  para(B.r,"Operação.");para(B.p,"Planeamento e performance.");para(B.g,"Solo e coordenação.");
+  // 5) plano de voo ATC
+  const F=melFpl(D,iid,s,im).filter(r=>r.ap!==0),rm=F.filter(r=>r.act==="Retirar").map(r=>`${r.k} (${r.f.trim()})`),ins=F.filter(r=>r.act==="Inserir").map(r=>`${r.k} (${r.f.trim()})`);
+  if(rm.length||ins.length)P.push(`No plano de voo ATC, ${rm.length?"retirar "+prJ(rm):""}${rm.length&&ins.length?" e ":""}${ins.length?"inserir "+prJ(ins):""}${F.some(r=>r.ap===2)?", conforme o caso (ver o detalhe abaixo)":""}.`);
+  if(P.length===1&&!s.ng)P.push("Não foram identificadas restrições operacionais no texto do item nem no procedimento (O); confirme sempre o texto completo.");
+  return {h:`${s.id} · ${item}`,P}}
+function melProseHtml(S){return `<section class="pn"><h2 class="ph">ANÁLISE<span style="margin-left:auto"><button class="lnk" data-melcopy>Copiar</button></span></h2><div class="mpad msum">${S.P.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="xmu" style="font-size:12px;margin:8px 0 0">Texto gerado pela app a partir da MEL e do procedimento (O). Prevalece o texto aprovado.</p></div></section>`}
+const melProseText=S=>[S.h,...S.P].join("\n\n");
 function melRes(D,iid,s){const at=melAt(melDt),dl=melDl(s,at),ops=melOps(D,s.id),im=melIm(D,s),lv=melLv(s,im);
   const qx=[],qo=[];im.forEach(i=>i.q.forEach(q=>{const L=q.s==="o"?qo:qx;if(!L.includes(q.t))L.push(q.t)}));
   const src=q=>{const L=q.s==="o"?qo:qx;return `<button class="srcl" data-msrc="${q.s}:${L.indexOf(q.t)}">Fonte (${q.s==="o"?"procedimento (O)":"texto MEL"}): “${esc(q.t.length>110?q.t.slice(0,110)+"…":q.t)}”</button>`};
@@ -2231,7 +2329,7 @@ function melRes(D,iid,s){const at=melAt(melDt),dl=melDl(s,at),ops=melOps(D,s.id)
   <div class="mata">${esc(s.id)}</div><div class="mtt">${esc(s.t||D.items[iid].t)}</div>
   <div class="mkp">${kp("CATEGORIA",esc(s.cat),CATD[s.cat]?CATD[s.cat]+" dias":s.cat==="A"?"conforme item":"—")}${kp("PRAZO LIMITE",`<span style="font-size:15px">${dlTxt}</span>`,dl?esc(melLeft(dl)):"")}${kp("INST. / REQ.",esc(s.inst)+" / "+esc(s.req),"placard "+(s.plac==="Yes"?"sim":"não"))}${kp("PROCEDIMENTOS",esc(s.fl||"—"),ops.length?"(O) disponível":"sem (O)")}</div>
   ${s.lim&&s.cat==="A"?`<p class="xmu" style="margin:8px 0 0;font-size:12px">Limite Cat A: “${esc(s.lim.q)}”</p>`:""}</div></section>
-  ${(melLastSum=melSum(D,iid,s,im),melSumHtml(melLastSum,s.id))}
+  ${(melLastSum=melProse(D,iid,s,im),melProseHtml(melLastSum))}
   <section class="pn"><details class="mdt"><summary class="ph">IMPACTO POR ÁREA E FONTES<span class="xn">${im.length}</span></summary>
   ${imr.length?imr.map(i=>`<div class="imr"><b>${esc(i.a)}</b><span>${melB(i.l)}</span><div class="d">${esc(i.d)}${i.v?vTab(i.v):""}${melCnd(i)}${i.q.map(src).join("")}${!i.q.length&&i.a==="Manutenção"?`<span class="xmu" style="display:block;margin-top:3px;font-size:12px">Fonte: indicador (m) do item</span>`:""}</div></div>`).join(""):`<p class="xemp">Nenhuma restrição operacional identificada no texto deste item e no procedimento (O). Confirme sempre o texto abaixo.</p>`}
   ${(()=>{const X=melOut(D,s);return X.length?`<details class="mout"><summary>${X.length} constatação(ões) de outros casos do procedimento, que não se aplicam a ${esc(s.id)}</summary>${X.map(i=>`<div class="imr"><b>${esc(i.a)}</b><span>${melB(i.l)}</span><div class="d">${esc(i.d)}${melCnd(i)}</div></div>`).join("")}</details>`:""})()}
@@ -2288,11 +2386,11 @@ const melHo=()=>melOpen().map(m=>`- ${m.reg} ${m.item} ${m.t||""} · Cat ${m.cat
 {const _v=hoV;hoV=function(d,R){const L=melOpen(),due=melDue().length;
   const s=`<section class="pn ${due?"s-crit":L.length?"s-att":""}"><h2 class="ph"><span class="dt" style="background:${due?"var(--r)":L.length?"var(--y)":"var(--line)"}"></span>MEL ABERTOS<span class="xn">${L.length}</span></h2>${L.length?L.map(m=>`<div class="li"><span class="xm" style="font-weight:600;min-width:70px">${esc(m.reg)}</span><span style="flex:1">${esc(m.item)} ${esc(m.t||"")} · Cat ${esc(m.cat||"?")}${m.dl?` · limite ${esc(melTs(m.dl))} · ${esc(melLeft(m.dl))}`:""}</span></div>`).join("")+`<div class="li"><button class="lnk" data-go="mel">Abrir MEL →</button></div>`:`<p class="xemp">Sem itens MEL abertos.</p>`}</section>`;
   return _v(d,R).replace(/(\s*)<\/div>(\s*<section class="pn"><h2 class="ph">NOTAS PARA)/,(m,a,b)=>a+s+"</div>"+b)}}
-const melRead=()=>{const q=$("#mq");if(!q)return;const nq=q.value;if(nq!==melQ){melSub="";melTab="x"}melQ=nq;melReg=$("#mr").value.trim().toUpperCase();melDt=$("#md").value||melDt};
+const melRead=()=>{const q=$("#mq");if(!q)return;const nq=q.value,nr=$("#mr").value.trim().toUpperCase();if(nq!==melQ||nr!==melReg){melSub="";melTab="x"}melQ=nq;melReg=nr;melDt=$("#md").value||melDt};
 vwE.addEventListener("click",e=>{if(view!=="mel")return;const g=s=>e.target.closest(s);let x;
   if(x=g("[data-msrc]")){const [k,i]=x.dataset.msrc.split(":"),go2=()=>{const t=document.querySelector(`#vw .mtx mark[data-mk="${+i}"]`);if(t){t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.add("fl");setTimeout(()=>t.classList.remove("fl"),1600)}};if(melTab!==k){melTab=k;renderView();setTimeout(go2,30)}else go2();return}
   if(x=g("[data-mt]")){melTab=x.dataset.mt;renderView();return}
-  if(x=g("[data-melcopy]")){if(melLastSum)copyText(melSumText(melLastSum),"Resumo MEL");return}
+  if(x=g("[data-melcopy]")){if(melLastSum)copyText(melProseText(melLastSum),"Análise MEL");return}
   if(x=g("[data-melclear]")){melQ="";melReg="";melSub="";melTab="x";melDt=new Date().toISOString().slice(0,16);renderView();$("#mr")?.focus();return}
   if(x=g("[data-melsub]")){melRead();melSub=x.dataset.melsub;renderView();return}
   if(x=g("[data-melitem]")){melRead();melQ=x.dataset.melitem;melSub="";melTab="x";renderView();scrollTo({top:0,behavior:"smooth"});return}
