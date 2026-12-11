@@ -1904,7 +1904,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="98";
+const APPV="99";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2175,7 +2175,7 @@ function melSearch(D){const r=REGS[melReg],fl=melFleet();
   <div class="fld"><label for="md">Diferido em (UTC)</label><input id="md" type="datetime-local" value="${esc(melDt)}"></div></div>
   <datalist id="mregs">${Object.entries(REGS).map(([k,v])=>`<option value="${esc(k)}">${esc(v[1])}</option>`).join("")}</datalist>
   <p class="xmu" style="margin:-4px 0 10px;font-size:12px">${r?`${esc(melReg)} · ${esc(r[1])} · MSN ${esc(r[2])} · MEL ${esc(MELF[r[0]].n)}`:melReg?`<span class="t-crit">Matrícula ${esc(melReg)} não consta das MEL.</span>`:`Sem matrícula: mostra todas as variantes da frota ${esc(MELF[melFl].n)}. <button type="button" class="lnk" data-melfl="${melFl==="A320"?"A330":"A320"}">Mudar para ${melFl==="A320"?"A330":"A319/A320/A321"}</button>`}</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Analisar</button><button type="button" class="btn sec" data-melopen>+ Abrir na aeronave</button></div></form></section>`}
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Analisar</button><button type="button" class="btn sec" data-melopen>+ Abrir na aeronave</button>${melQ||melReg?`<button type="button" class="btn sec" data-melclear title="Limpar matrícula, item e data">✕ Limpar</button>`:""}</div></form></section>`}
 function melBody(D){const q=melQ.trim();const old=melOld(D)?`<div class="pn" style="padding:12px 16px;border-left:3px solid var(--rT)"><b>Ficheiro MEL ${esc(D.fleet||"")} desatualizado neste dispositivo</b> — falta a análise do plano de voo ATC e do N160. Carregue os ficheiros mais recentes em “MEL neste dispositivo”.</div>`:"";return old+melBody0(D,q)}
 function melBody0(D,q){if(!q)return `<section class="pn"><p class="xemp">Escreva o número do item (ex.: 21-52-01) ou parte do nome (ex.: pack, APU, radar).</p></section>`;
   const p=parseMel(q);
@@ -2265,6 +2265,7 @@ const melRead=()=>{const q=$("#mq");if(!q)return;const nq=q.value;if(nq!==melQ){
 vwE.addEventListener("click",e=>{if(view!=="mel")return;const g=s=>e.target.closest(s);let x;
   if(x=g("[data-msrc]")){const [k,i]=x.dataset.msrc.split(":"),go2=()=>{const t=document.querySelector(`#vw .mtx mark[data-mk="${+i}"]`);if(t){t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.add("fl");setTimeout(()=>t.classList.remove("fl"),1600)}};if(melTab!==k){melTab=k;renderView();setTimeout(go2,30)}else go2();return}
   if(x=g("[data-mt]")){melTab=x.dataset.mt;renderView();return}
+  if(x=g("[data-melclear]")){melQ="";melReg="";melSub="";melTab="x";melDt=new Date().toISOString().slice(0,16);renderView();$("#mr")?.focus();return}
   if(x=g("[data-melsub]")){melRead();melSub=x.dataset.melsub;renderView();return}
   if(x=g("[data-melitem]")){melRead();melQ=x.dataset.melitem;melSub="";melTab="x";renderView();scrollTo({top:0,behavior:"smooth"});return}
   if(x=g("[data-melfl]")){melFl=x.dataset.melfl;renderView();return}
