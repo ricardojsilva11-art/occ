@@ -384,8 +384,8 @@ input,textarea{font-size:14px;min-height:38px}
 .gear svg{width:17px;height:17px}
 .wrap{max-width:none;margin:0;padding:16px 20px 32px;gap:14px}
 /* vistas */
-.app[data-v=dash] .cal,.app[data-v=fw] .cal,.app[data-v=ho] .cal,.app[data-v=adm] .cal,.app[data-v=go] .cal,.app[data-v=cf] .cal,.app[data-v=ac] .cal{display:none}
-.app[data-v=dash] #dp,.app[data-v=fw] #dp,.app[data-v=ho] #dp,.app[data-v=adm] #dp{display:none}
+.app[data-v=mel] .cal,.app[data-v=dash] .cal,.app[data-v=fw] .cal,.app[data-v=ho] .cal,.app[data-v=adm] .cal,.app[data-v=go] .cal,.app[data-v=cf] .cal,.app[data-v=ac] .cal{display:none}
+.app[data-v=mel] #dp,.app[data-v=dash] #dp,.app[data-v=fw] #dp,.app[data-v=ho] #dp,.app[data-v=adm] #dp{display:none}
 .app[data-v=esc] #vw,.app[data-v=go] #vw,.app[data-v=cf] #vw,.app[data-v=ac] #vw{display:none}
 .app[data-v=cf] #dp .tabs,.app[data-v=ac] #dp .tabs{display:none}
 .app[data-v=go] #dp .tab[data-t=cur],.app[data-v=go] #dp .tab[data-t=ref]{display:none}
@@ -448,8 +448,8 @@ input,textarea{font-size:14px;min-height:38px}
 .fpc{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer}.fpc input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
 @media(max-width:560px){.fps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* cor com significado */
-.app{--va:#4B9DDA}.app[data-v=dash]{--va:#7C8CF8}.app[data-v=go]{--va:#2BB5A8}.app[data-v=fw]{--va:#3FA9F5}.app[data-v=cf]{--va:#9B7BF0}.app[data-v=ho]{--va:#E07BB3}.app[data-v=esc]{--va:#58C4DD}.app[data-v=ac]{--va:#A3B1C6}.app[data-v=adm]{--va:#8C9AAE}
-.nv[data-v=dash]{--c:#7C8CF8}.nv[data-v=go]{--c:#2BB5A8}.nv[data-v=fw]{--c:#3FA9F5}.nv[data-v=cf]{--c:#9B7BF0}.nv[data-v=ho]{--c:#E07BB3}.nv[data-v=esc]{--c:#58C4DD}.nv[data-v=ac]{--c:#A3B1C6}.nv[data-v=adm]{--c:#8C9AAE}
+.app{--va:#4B9DDA}.app[data-v=dash]{--va:#7C8CF8}.app[data-v=go]{--va:#2BB5A8}.app[data-v=fw]{--va:#3FA9F5}.app[data-v=cf]{--va:#9B7BF0}.app[data-v=ho]{--va:#E07BB3}.app[data-v=esc]{--va:#58C4DD}.app[data-v=ac]{--va:#A3B1C6}.app[data-v=adm]{--va:#8C9AAE}.app[data-v=mel]{--va:#E8955A}
+.nv[data-v=dash]{--c:#7C8CF8}.nv[data-v=go]{--c:#2BB5A8}.nv[data-v=fw]{--c:#3FA9F5}.nv[data-v=cf]{--c:#9B7BF0}.nv[data-v=ho]{--c:#E07BB3}.nv[data-v=esc]{--c:#58C4DD}.nv[data-v=ac]{--c:#A3B1C6}.nv[data-v=adm]{--c:#8C9AAE}.nv[data-v=mel]{--c:#E8955A}
 .nv svg{color:var(--c)}.nv.on{border-left-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
 .top h1{display:flex;align-items:center;gap:9px}.top h1::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--va)}
 .top{border-bottom:1px solid var(--line);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--va) 55%,transparent)}
@@ -532,6 +532,36 @@ input,textarea{font-size:14px;min-height:38px}
 .sres button:hover{background:color-mix(in srgb,var(--mute) 10%,transparent)}
 .sres .ty{flex:none;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;border:1px solid var(--line);min-width:72px;text-align:center}
 .sres mark{background:#E5AD45;color:#111;border-radius:3px}
+/* MEL */
+.mpad{padding:12px 14px}.mcol{display:flex;flex-direction:column;gap:14px}
+.msr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:0 10px}
+@media(max-width:700px){.msr{grid-template-columns:minmax(0,1fr)}}
+.mata{font:600 22px "IBM Plex Mono",monospace;line-height:1.1}.mtt{font-size:16px;font-weight:600;margin-top:2px}
+.mkp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:700px){.mkp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mkp>div{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.mkp small{font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--mute)}.mkp b{font:600 18px "IBM Plex Mono",monospace;overflow-wrap:anywhere}.mkp span{font-size:11px;color:var(--mute)}
+.imr{display:grid;grid-template-columns:150px 70px minmax(0,1fr);gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:start;font-size:13px}
+.ph+.imr{border-top:0}
+@media(max-width:700px){.imr{grid-template-columns:minmax(0,1fr) auto}.imr>.d{grid-column:1/-1}}
+.srcl{display:block;font-size:12px;color:var(--acc);font-weight:500;margin-top:4px;text-align:left;padding:3px 0}
+.mtx{white-space:pre-wrap;font:12.5px/1.55 "IBM Plex Mono",monospace;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto}
+.mtx mark{background:rgb(75 157 218/.28);color:inherit;border-radius:3px;padding:0 2px}.mtx mark.fl{outline:2px solid var(--acc)}
+.mopts{display:grid;gap:8px;margin-top:12px}
+.mopt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:6px;background:var(--card2);border:1px solid var(--line);min-height:52px;font-size:13px}
+.mopt.on{border-color:var(--acc);background:rgb(75 157 218/.14)}.mopt .sid{font-weight:700;min-width:26px;color:var(--acc)}.mopt .tx{flex:1;line-height:1.35}
+.mres{display:block;width:100%;text-align:left;padding:9px 14px;border-top:1px solid var(--line);font-size:13px}.mres:hover{background:var(--card2)}.ph+.mres{border-top:0}
+.mdet{margin-top:10px}.mdet summary{cursor:pointer;color:var(--acc);font-size:12.5px;margin-bottom:6px}
+.vtw{overflow-x:auto;margin:8px 0 2px}
+.vt{border-collapse:collapse;font:12px "IBM Plex Mono",monospace;min-width:0}
+.vt th,.vt td{border:1px solid var(--line);padding:4px 8px;text-align:right;white-space:nowrap}
+.vt thead th{background:var(--card2);color:var(--mute);font-weight:600;white-space:normal;text-align:center}
+.vt tbody th{text-align:left;font-weight:600;background:var(--card2)}
+@media(max-width:700px){.vt th,.vt td{padding:3px 5px;font-size:11px}}
+.mgrp{padding:10px 14px 2px;font-size:12px;font-weight:600;color:var(--mute)}
+.mopn{border-left:3px solid var(--line)}.mopn.m-crit{border-left-color:var(--r)}.mopn.m-att{border-left-color:var(--y)}
+.mopn .tx{flex:1;text-align:left;line-height:1.4}
+.mfile{position:relative;overflow:hidden;display:inline-flex;align-items:center;cursor:pointer}.mfile input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
 .kys{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:10px 0 14px;font-size:14px}
 .kys kbd{font:600 12px "IBM Plex Mono",monospace;padding:3px 8px;border-radius:6px;border:1px solid var(--line)}
 </style>
@@ -550,6 +580,7 @@ input,textarea{font-size:14px;min-height:38px}
   <button class="nv" data-v="esc" data-s="Escala" title="Escala"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM16 3v4M8 3v4M3 10h18"/></svg><span class="lbl">Escala</span></button>
   <div class="ng">REFERÊNCIA</div>
   <button class="nv" data-v="ac" data-s="Aircraft" title="Aircraft"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4zM14 4v6h6M8 14h8M8 17h5"/></svg><span class="lbl">Aircraft</span></button>
+  <button class="nv" data-v="mel" data-s="MEL" title="MEL"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.3-.4-.4-2.3z"/></svg><span class="lbl">MEL</span><span class="nb" id="nbMel" hidden></span></button>
   <div class="ng">SISTEMA</div>
   <button class="nv" data-v="adm" data-s="Admin" title="Administração"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span class="lbl">Administração</span></button>
   <button class="sideT" id="sideT" aria-label="Recolher menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="lbl">Recolher menu</span></button>
@@ -1315,7 +1346,7 @@ function chkPane(d){
 function render(){renderCal();renderDay();applyEd();const u=$("#uname");if(u)u.textContent=cfg.pname||"Utilizador"}
 const _rd=renderDay;renderDay=function(){_rd();document.querySelectorAll("[data-rep]").forEach(fit)};
 /* ===== REDESIGN: navegação por módulos e vistas novas (só leitura dos dados existentes) ===== */
-const VIEWS={dash:["Dashboard","Situação do turno"],fw:["Flight List","Partidas · janela de curfew"],cf:["Curfew","Night stops · limites e extensões"],go:["Relatório e Checklist","RDO · checklists"],ho:["Handover","Passagem de turno"],esc:["Escala","Escala pessoal · RDO, checklists e curfews do dia"],ac:["Aircraft","SR degradation · Autoland · Fuel policy"],adm:["Administração","Configurações"]};
+const VIEWS={dash:["Dashboard","Situação do turno"],fw:["Flight List","Partidas · janela de curfew"],cf:["Curfew","Night stops · limites e extensões"],go:["Relatório e Checklist","RDO · checklists"],ho:["Handover","Passagem de turno"],esc:["Escala","Escala pessoal · RDO, checklists e curfews do dia"],ac:["Aircraft","SR degradation · Autoland · Fuel policy"],mel:["MEL","Análise de impacto operacional · itens abertos"],adm:["Administração","Configurações"]};
 let view="dash";try{const v=localStorage.getItem("occ-view");if(VIEWS[v])view=v}catch(_){}
 let fwQ="",fwF="all",fwS="k",fwD=1,fwSel=null,lastV="";
 function setView(v,opt){if(!VIEWS[v])return;view=v;try{localStorage.setItem("occ-view",v)}catch(_){}
@@ -1427,14 +1458,14 @@ function renderView(){const app=$("#app");if(!app)return;const pv=app.dataset.v;
   document.querySelectorAll(".nv[data-v]").forEach(b=>{const on=b.dataset.v===view;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
   $("#vt").textContent=VIEWS[view][0];$("#vs").textContent=VIEWS[view][1];
   const d=getDay(sel),R=cwAll(d),G=R.filter(r=>!r.c.air),nc=G.filter(r=>[0,1,5].includes(r.c.st[2])).length,ne=G.filter(r=>r.c.st[2]===2||(r.c.v.xr&&r.c.req==null)).length;
-  const b=$("#nbCf");b.textContent=nc||"";b.hidden=!nc;const bn=$("#bellN");bn.textContent=nc+ne||"";bn.hidden=!(nc+ne);$("#bell").setAttribute("aria-label",`Notificações operacionais: ${nc} crítico(s), ${ne} em atenção`);
+  const b=$("#nbCf");b.textContent=nc||"";b.hidden=!nc;{const m=$("#nbMel"),n=(cfg.mel||[]).filter(x=>!x.closed&&x.dl&&new Date(x.dl)-Date.now()<864e5).length;m.textContent=n||"";m.hidden=!n}const bn=$("#bellN");bn.textContent=nc+ne||"";bn.hidden=!(nc+ne);$("#bell").setAttribute("aria-label",`Notificações operacionais: ${nc} crítico(s), ${ne} em atenção`);
   const dt=fromKey(sel);$("#dlab").textContent=(sel===todayK?"Hoje · ":"")+dt.toLocaleDateString("pt-PT",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
   const s=SK[d.shift];$("#tshift").innerHTML=s?`<b>${esc(s.n)}</b>${d.start?` <span class="xm">${esc(d.start)}–${esc(d.end)}</span>`:""}`:"Sem turno";
   $("#uname").textContent=cfg.pname||"Utilizador";$("#uini").textContent=(cfg.pname||"·").trim().charAt(0).toUpperCase()||"·";
   {const na=G.filter(r=>r.c.st[2]===2).length,nx=G.filter(r=>r.c.v.xr&&r.c.req==null).length,ch=(k,n,l,f)=>n?`<button class="sc s-${k}" data-tst="${f}">${n} ${l}</button>`:"";
    $("#tstat").innerHTML=(nc||na||ne||nx)?ch("crit",nc,"CRÍTICO","crit")+ch("att",na,"ATENÇÃO","att")+ch("att",nx,"EXT SEM HORA","all")+ch("mute",G.filter(r=>r.c.st[2]===4).length,"SEM EET","eet"):`<span class="sc s-ok">✓ SEM ALERTAS</span>`}
   const vw=$("#vw"),a=document.activeElement;if(lastV===view+sel&&a&&vw.contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"))return;lastV=view+sel;
-  vw.innerHTML=view==="dash"?dashV(d,R):view==="fw"?fwV(d,R):view==="ho"?hoV(d,R):view==="adm"?admV():"";
+  vw.innerHTML=view==="dash"?dashV(d,R):view==="fw"?fwV(d,R):view==="ho"?hoV(d,R):view==="adm"?admV():view==="mel"?melV():"";
   if(view==="ho"){const t=$("#hon");t&&fit(t)}}
 {const _r2=renderDay;renderDay=function(){_r2();renderView()}}
 $("#side").addEventListener("click",e=>{const b=e.target.closest(".nv[data-v]");if(b){fwSel=null;if(b.dataset.v==="esc"&&sel!==opDay()){sel=opDay();chk=null;winStart=addD(fromKey(sel),-BACK)}setView(b.dataset.v);return}
@@ -1869,7 +1900,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="92";
+const APPV="93";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -1971,10 +2002,10 @@ function srchM(){mbox.innerHTML=`<div class="mtop"><h3 id="mt">Pesquisar</h3><bu
 function keysM(){mbox.innerHTML=`<div class="mtop"><h3 id="mt">Atalhos de teclado</h3><button class="mclose" id="mx" aria-label="Fechar">✕</button></div><p>Funcionam quando não está a escrever num campo.</p>
   <div class="kys">${KV.map((v,i)=>`<kbd>${i+1}</kbd><span>${esc(VIEWS[v][0])}</span>`).join("")}<kbd>T</kbd><span>Ir para o turno em curso</span><kbd>/</kbd><span>Pesquisar</span><kbd>?</kbd><span>Esta ajuda</span><kbd>Esc</kbd><span>Fechar janela</span></div>`;
   document.body.style.overflow="hidden";mod.classList.add("on")}
-const KV=["dash","go","fw","cf","ho","esc","ac","adm"];
+const KV=["dash","go","fw","cf","ho","esc","ac","mel","adm"];
 $("#srch").onclick=srchM;
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||mod.classList.contains("on")||lg.classList.contains("on"))return;const a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;
-  const k=e.key;if(k>="1"&&k<="8"){fwSel=null;setView(KV[+k-1]);return}
+  const k=e.key;if(k>="1"&&k<="9"){fwSel=null;setView(KV[+k-1]);return}
   if(k==="/"){e.preventDefault();srchM();return}if(k==="?"){keysM();return}
   if(k==="t"||k==="T"){goDay(opDay());return}});
 /* ===== Ocorrências IROPS (UI). Divert: cada voo é uma ocorrência com voo/origem/destino/alternante/hora/motivo e imagens (ACARS) ===== */
@@ -2025,6 +2056,147 @@ async function ocView(id){const m=(ocD(getDay(sel),chk).img||[]).find(x=>x.id===
   mbox.innerHTML=`<div class="mtop"><h3 id="mt">Imagem</h3><button class="mclose" id="mx" aria-label="Fechar">✕</button></div><img class="dvv" src="data:image/jpeg;base64,${b}" alt="Imagem">`;document.body.style.overflow="hidden";mod.classList.add("on")}
 function ocFill(){const v=ocD(getDay(sel),chk);document.querySelectorAll("img[data-osrc]").forEach(async im=>{const m=(v.img||[]).find(x=>x.id===im.dataset.osrc);if(!m)return;const b=await imgB64(m);if(b)im.src="data:image/jpeg;base64,"+b;else im.alt="a descarregar…"})}
 {const _r3=renderDay;renderDay=function(){ocMig();_r3();ocFill()}}
+/* ===== MEL · análise de impacto operacional =====
+   Os dados da MEL (manual interno) NÃO estão neste repositório público: cada dispositivo
+   carrega os ficheiros mel-a320.json / mel-a330.json uma vez e guarda-os só no próprio dispositivo (IndexedDB).
+   Os itens abertos ficam em cfg.mel e sincronizam com o código pessoal, como o resto da app. */
+const MELF={A320:{n:"A319/A320/A321"},A330:{n:"A330"}};
+const REGS={"CS-TJE":["A320","A321-211","01307"],"CS-TJF":["A320","A321-211","01399"],"CS-TJH":["A320","A321-211","02270"],"CS-TJI":["A320","A321-251N","08270"],"CS-TJJ":["A320","A321-251N","08374"],"CS-TJK":["A320","A321-251N","08553"],"CS-TJL":["A320","A321-251N","08591"],"CS-TJM":["A320","A321-251N","08145"],"CS-TJN":["A320","A321-251N","08318"],"CS-TJO":["A320","A321-251NX","08923"],"CS-TJP":["A320","A321-251NX","08946"],"CS-TJQ":["A320","A321-251NX","09308"],"CS-TJR":["A320","A321-251NX","10105"],"CS-TJS":["A320","A321-251NX","12710"],"CS-TJT":["A320","A321-251NX","12909"],"CS-TJU":["A320","A321-251NX","13239"],"CS-TNJ":["A320","A320-214","01181"],"CS-TNK":["A320","A320-214","01206"],"CS-TNL":["A320","A320-214","01231"],"CS-TNM":["A320","A320-214","01799"],"CS-TNN":["A320","A320-214","01816"],"CS-TNQ":["A320","A320-214","03769"],"CS-TNR":["A320","A320-214","03883"],"CS-TNS":["A320","A320-214","04021"],"CS-TNT":["A320","A320-214","04095"],"CS-TNU":["A320","A320-214","04106"],"CS-TNV":["A320","A320-214","04145"],"CS-TNW":["A320","A320-214","02792"],"CS-TNX":["A320","A320-214","02822"],"CS-TNY":["A320","A320-214","04742"],"CS-TTP":["A320","A319-111","01165"],"CS-TTR":["A320","A319-112","01756"],"CS-TTS":["A320","A319-112","01765"],"CS-TVA":["A320","A320-251N","08043"],"CS-TVB":["A320","A320-251N","08749"],"CS-TVC":["A320","A320-251N","08831"],"CS-TVD":["A320","A320-251N","08907"],"CS-TVE":["A320","A320-251N","08983"],"CS-TVF":["A320","A320-251N","09088"],"CS-TVG":["A320","A320-251N","09354"],"CS-TVH":["A320","A320-251N","10033"],"CS-TVI":["A320","A320-251N","10338"],"CS-TVJ":["A320","A320-251N","10471"],"CS-TVK":["A320","A320-251N","10506"],"CS-TVL":["A320","A320-251N","11813"],"CS-TVM":["A320","A320-251N","12145"],"CS-TVN":["A320","A320-251N","12279"],"CS-TVO":["A320","A320-251N","12211"],"CS-TVP":["A320","A320-251N","12635"],"CS-TVQ":["A320","A320-251N","13044"],"CS-TVR":["A320","A320-251N","13137"],"CS-TVS":["A320","A320-251N","13354"],"CS-TVT":["A320","A320-251N","13638"],"CS-TVU":["A320","A320-251N","13640"],"CS-TVV":["A320","A320-251N","13711"],"CS-TXA":["A320","A321-251NX","08593"],"CS-TXB":["A320","A321-251NX","08666"],"CS-TXC":["A320","A321-251NX","08773"],"CS-TXD":["A320","A321-251NX","09055"],"CS-TXE":["A320","A321-251NX","09120"],"CS-TXF":["A320","A321-251NX","09230"],"CS-TXG":["A320","A321-251NX","10157"],"CS-TXH":["A320","A321-251NX","10311"],"CS-TXI":["A320","A321-251NX","10617"],"CS-TXJ":["A320","A321-251NX","10461"],"CS-TXK":["A320","A321-251NX","11051"],"CS-TXL":["A320","A321-251NX","11182"],"CS-TXM":["A320","A321-251NX","11304"],"CS-TON":["A330","A330-202","0904"],"CS-TOO":["A330","A330-202","0914"],"CS-TOP":["A330","A330-202","0934"],"CS-TUA":["A330","A330-941","1819"],"CS-TUB":["A330","A330-941","1836"],"CS-TUC":["A330","A330-941","1850"],"CS-TUD":["A330","A330-941","1892"],"CS-TUE":["A330","A330-941","1897"],"CS-TUF":["A330","A330-941","1900"],"CS-TUG":["A330","A330-941","1904"],"CS-TUH":["A330","A330-941","1906"],"CS-TUI":["A330","A330-941","1908"],"CS-TUJ":["A330","A330-941","1909"],"CS-TUK":["A330","A330-941","1913"],"CS-TUL":["A330","A330-941","1914"],"CS-TUM":["A330","A330-941","1918"],"CS-TUN":["A330","A330-941","1921"],"CS-TUO":["A330","A330-941","1922"],"CS-TUP":["A330","A330-941","1925"],"CS-TUQ":["A330","A330-941","1941"],"CS-TUR":["A330","A330-941","1943"],"CS-TUS":["A330","A330-941","1954"],"CS-TUT":["A330","A330-941","2158"],"CS-TUU":["A330","A330-941","2159"]};
+const MELD={};let melDb=null;
+const melIdb=()=>melDb||(melDb=new Promise((ok,ko)=>{const r=indexedDB.open("occ-mel",1);r.onupgradeneeded=()=>r.result.createObjectStore("m");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+const melTx=(mode,fn)=>melIdb().then(db=>new Promise((ok,ko)=>{const t=db.transaction("m",mode),q=fn(t.objectStore("m"));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}));
+function melLoad(fl){if(MELD[fl])return;MELD[fl]={loading:1};
+  melTx("readonly",s=>s.get(fl)).then(j=>{MELD[fl]=j&&j.items?j:{none:1};renderView()}).catch(()=>{MELD[fl]={none:1,err:1};renderView()})}
+async function melImport(files){const ok=[],bad=[];
+  for(const f of files){try{const j=JSON.parse(await f.text());if(!MELF[j.fleet]||!j.items||!j.ops||!j.G)throw 0;await melTx("readwrite",s=>s.put(j,j.fleet));MELD[j.fleet]=j;ok.push(`${MELF[j.fleet].n} Rev ${j.rev}`)}catch(_){bad.push(f.name)}}
+  if(ok.length&&!REGS[melReg]&&!MELD[melFl]?.items)melFl=Object.keys(MELF).find(k=>MELD[k]?.items)||melFl;
+  renderView();toast(ok.length?"MEL carregada: "+ok.join(" · ")+(bad.length?" · ficheiro inválido: "+bad.join(", "):""):"Ficheiro inválido: escolha mel-a320.json ou mel-a330.json")}
+async function melForget(fl){const prev=MELD[fl];await melTx("readwrite",s=>s.delete(fl));MELD[fl]={none:1};renderView();toast(`MEL ${MELF[fl].n} removida deste dispositivo`)}
+let melQ="",melReg="",melDt=new Date().toISOString().slice(0,16),melTab="x",melSub="",melFl="A320";
+const LVN={low:"BAIXO",med:"MÉDIO",high:"ALTO",nogo:"NO-GO"},LVK={low:"ok",med:"att",high:"crit",nogo:"crit"},LVR={low:0,med:1,high:2,nogo:3},CATD={B:3,C:10,D:120};
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const melTs=s=>{const d=new Date(s);return isNaN(d)?"—":d.toLocaleDateString("pt-PT",{day:"2-digit",month:"short",timeZone:"UTC"}).replace(/\./g,"")+" "+d.toISOString().slice(11,16)+"Z"};
+function parseMel(q){q=String(q||"").toUpperCase().replace(/\s+/g,"");
+  if(/^\d{6}[A-Z]{0,2}$/.test(q))q=q.replace(/^(\d\d)(\d\d)(\d\d)/,"$1-$2-$3");
+  else if(/^\d{8}[A-Z]{0,2}$/.test(q))q=q.replace(/^(\d\d)(\d\d)(\d\d)(\d\d)/,"$1-$2-$3-$4");
+  const m=/^(\d\d-\d\d-\d\d(?:-\d\d)?)([A-Z]{0,2})$/.exec(q);return m?{id:m[1],sub:m[2]?m[1]+m[2]:""}:null}
+const melAt=v=>{const d=new Date((v||"")+":00Z");return isNaN(d)?new Date():d};
+/* MI-00-05: B/C/D = 3/10/120 dias de calendário consecutivos, sem contar o dia da descoberta, até às 23:59 */
+function melDl(s,at){let n=CATD[s.cat];if(n==null&&s.lim&&s.lim.u==="calendar days")n=s.lim.n;if(n==null)return null;
+  return new Date(Date.UTC(at.getUTCFullYear(),at.getUTCMonth(),at.getUTCDate()+Number(n),23,59))}
+const melLeft=dl=>{if(!dl)return"";const ms=new Date(dl)-Date.now();if(ms<0)return"EXPIRADO";const h=Math.floor(ms/3600000);return h>=48?`faltam ${Math.floor(h/24)} d ${h%24} h`:`faltam ${h} h ${Math.floor(ms/60000)%60} min`};
+const melOpen=()=>(cfg.mel||[]).filter(m=>!m.closed).sort((a,b)=>(a.reg||"").localeCompare(b.reg||"")||(a.dl||"~").localeCompare(b.dl||"~"));
+const melDue=()=>melOpen().filter(m=>m.dl&&new Date(m.dl)-Date.now()<24*3600000);
+const melFleet=()=>REGS[melReg]?REGS[melReg][0]:melFl;
+const appl=(D,g)=>{const L=D.G[g]||[];return !melReg||L.includes("ALL")||L.includes(melReg)};
+const appTxt=(D,g)=>{const L=D.G[g]||[];return L.includes("ALL")?"Todas":L.length>8?L.slice(0,8).join(", ")+` … (+${L.length-8})`:L.join(", ")};
+const melOps=(D,sid)=>(D.ops[sid]||[]).filter(o=>appl(D,o.g));
+function melIm(D,s){const seen=new Set(),out=[];
+  [...s.im,...melOps(D,s.id).flatMap(o=>o.im)].forEach(i=>{const k=i.a+"|"+i.d;if(!seen.has(k)){seen.add(k);out.push(i)}});return out}
+function melLv(s,im){if(s.ng)return"nogo";let r=im.filter(i=>i.a!=="Manutenção").reduce((a,i)=>Math.max(a,LVR[i.l]||0),0);if(s.cat==="B")r=Math.max(r,1);return["low","med","high"][r]}
+const melB=lv=>`<span class="bdg k-${LVK[lv]}">${LVN[lv]}</span>`;
+const vTab=v=>`<div class="vtw"><table class="vt">${v.h&&v.h.length?`<thead><tr>${v.h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead>`:""}<tbody>${v.r.map(r=>`<tr>${r.map((c,k)=>k||r.length===1?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+function hiText(t,qs){let h=esc(t);qs.forEach((q,i)=>{const w=esc(q).split(/\s+/).filter(Boolean);if(!w.length)return;
+  try{const r=new RegExp(w.map(reEsc).join("\\s+"));h=h.replace(r,m=>`<mark data-mk="${i}">${m}</mark>`)}catch(e){}});return h}
+function melV(){const fl=melFleet(),D=MELD[fl];if(!D)melLoad(fl);
+  let body;
+  if(!D||D.loading)body=`<section class="pn"><p class="xemp">A abrir a MEL ${esc(MELF[fl].n)} guardada neste dispositivo…</p></section>`;
+  else if(D.none)body=melImp(fl);
+  else body=melBody(D);
+  return `<div class="row2"><div class="big mcol">${melSearch(D&&D.items?D:null)}${body}</div><aside class="aside">${melOpenCard()}${melFiles()}</aside></div>`}
+function melImp(fl){return `<section class="pn s-att"><h2 class="ph">CARREGAR A MEL ${esc(MELF[fl].n)}</h2><div class="mpad">
+  <p style="margin:0 0 10px">A MEL é um manual interno e esta app está num site público, por isso os dados não vêm com a app. Carregue o ficheiro <b class="xm">mel-${fl.toLowerCase()}.json</b> uma vez em cada dispositivo: fica guardado só aqui, também sem rede.</p>
+  <label class="btn mfile">Escolher ficheiro(s) MEL<input type="file" accept=".json,application/json" multiple data-melfile></label>
+  <p class="xmu" style="font-size:12px;margin:10px 0 0">Pode escolher os dois ficheiros (A320 e A330) de uma vez.</p></div></section>`}
+function melFiles(){return `<section class="pn"><h2 class="ph">MEL NESTE DISPOSITIVO</h2>${Object.keys(MELF).map(k=>{const D=MELD[k];if(!D)melLoad(k);
+  return `<div class="li"><span style="flex:1"><b>${esc(MELF[k].n)}</b><br><span class="xmu">${D&&D.items?`Rev ${esc(D.rev)} · ${esc(D.date)} · ${Object.keys(D.items).length} itens`:D&&D.loading?"a verificar…":"não carregada"}</span></span>${D&&D.items?`<button class="lnk" data-melforget="${k}">Remover</button>`:""}</div>`}).join("")}
+  <div class="li"><label class="lnk mfile">Carregar / atualizar ficheiros<input type="file" accept=".json,application/json" multiple data-melfile></label></div>
+  <p class="xnote">Ao chegar uma revisão nova, carregue os ficheiros novos: substituem os anteriores.</p></section>`}
+function melSearch(D){const r=REGS[melReg],fl=melFleet();
+  return `<section class="pn"><h2 class="ph">ANÁLISE DE IMPACTO MEL<span class="xmu" style="margin-left:auto;font-weight:500;letter-spacing:0">${D?esc(MELF[fl].n)+" · Rev "+esc(D.rev)+" · "+esc(D.date):""}</span></h2>
+  <form data-melq class="mpad"><div class="msr">
+  <div class="fld"><label for="mr">Matrícula</label><input id="mr" value="${esc(melReg)}" list="mregs" placeholder="CS-TVA" autocomplete="off" autocapitalize="characters"></div>
+  <div class="fld"><label for="mq">Item MEL (número ou nome)</label><input id="mq" value="${esc(melQ)}" placeholder="21-52-01 ou pack" autocomplete="off"></div>
+  <div class="fld"><label for="md">Diferido em (UTC)</label><input id="md" type="datetime-local" value="${esc(melDt)}"></div></div>
+  <datalist id="mregs">${Object.entries(REGS).map(([k,v])=>`<option value="${esc(k)}">${esc(v[1])}</option>`).join("")}</datalist>
+  <p class="xmu" style="margin:-4px 0 10px;font-size:12px">${r?`${esc(melReg)} · ${esc(r[1])} · MSN ${esc(r[2])} · MEL ${esc(MELF[r[0]].n)}`:melReg?`<span class="t-crit">Matrícula ${esc(melReg)} não consta das MEL.</span>`:`Sem matrícula: mostra todas as variantes da frota ${esc(MELF[melFl].n)}. <button type="button" class="lnk" data-melfl="${melFl==="A320"?"A330":"A320"}">Mudar para ${melFl==="A320"?"A330":"A319/A320/A321"}</button>`}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Analisar</button><button type="button" class="btn sec" data-melopen>+ Abrir na aeronave</button></div></form></section>`}
+function melBody(D){const q=melQ.trim();if(!q)return `<section class="pn"><p class="xemp">Escreva o número do item (ex.: 21-52-01) ou parte do nome (ex.: pack, APU, radar).</p></section>`;
+  const p=parseMel(q);
+  if(!p){const t=q.toLowerCase(),R=Object.entries(D.items).filter(([k,v])=>v.t.toLowerCase().includes(t)&&v.b.some(b=>appl(D,b.g))).slice(0,40);
+    return `<section class="pn"><h2 class="ph">RESULTADOS PARA “${esc(q.toUpperCase())}”<span class="xn">${R.length}${R.length===40?"+":""}</span></h2>${R.length?R.map(([k,v])=>`<button class="mres" data-melitem="${esc(k)}"><b class="xm">${esc(k)}</b> ${esc(v.t)}</button>`).join(""):`<p class="xemp">Sem itens com esse nome${melReg?" aplicáveis a "+esc(melReg):""}.</p>`}</section>`}
+  const it=D.items[p.id];
+  if(!it)return `<section class="pn"><p class="xemp">O item <b class="xm">${esc(p.id)}</b> não existe na MEL ${esc(MELF[melFleet()].n)} (Rev ${esc(D.rev)}).</p></section>`;
+  const B=it.b.filter(b=>appl(D,b.g));
+  if(!B.length)return `<section class="pn"><div class="mpad"><div class="mata">${esc(p.id)}</div><div class="mtt">${esc(it.t)}</div><p class="xmu">Este item não se aplica a ${esc(melReg)}.</p></div></section>`;
+  const opts=B.flatMap(b=>b.s.map(s=>({s,b})));
+  const cur=opts.find(o=>o.s.id===(melSub||p.sub))||opts[0];
+  const sec=p.id.slice(0,5),note=D.notes[sec]&&sec.slice(0,2)!=="00"?D.notes[sec]:null;
+  const optHtml=opts.map(o=>{const lv=melLv(o.s,melIm(D,o.s));return `<button class="mopt${o===cur?" on":""}" data-melsub="${esc(o.s.id)}" aria-pressed="${o===cur}"><span class="sid xm">${esc(o.s.id.slice(p.id.length)||"—")}</span><span class="tx"><b>${esc(o.s.t||"Condição base")}</b><br><span class="xmu">Cat ${esc(o.s.cat)} · ${esc(o.s.inst)}/${esc(o.s.req)}${!melReg&&B.length>1?" · "+esc(appTxt(D,o.b.g)):""}</span></span>${melB(lv)}</button>`}).join("");
+  return `<section class="pn"><div class="mpad"><div class="mata">${esc(p.id)}</div><div class="mtt">${esc(it.t)}</div>
+  <p class="xmu" style="margin:4px 0 0;font-size:12px">${melReg?`Aplicável a ${esc(melReg)}`:"Aplicabilidade por variante indicada em cada alternativa"} · ${opts.length} alternativa(s) de despacho</p>
+  ${note?`<details class="mdet"><summary>Nota do capítulo ${esc(sec)}</summary><div class="mtx">${esc(note.x)}</div></details>`:""}
+  <div class="mopts">${optHtml}</div></div></section>${melRes(D,p.id,cur.s)}`}
+function melRes(D,iid,s){const at=melAt(melDt),dl=melDl(s,at),ops=melOps(D,s.id),im=melIm(D,s),lv=melLv(s,im);
+  const qx=[],qo=[];im.forEach(i=>i.q.forEach(q=>{const L=q.s==="o"?qo:qx;if(!L.includes(q.t))L.push(q.t)}));
+  const src=q=>{const L=q.s==="o"?qo:qx;return `<button class="srcl" data-msrc="${q.s}:${L.indexOf(q.t)}">Fonte (${q.s==="o"?"procedimento (O)":"texto MEL"}): “${esc(q.t.length>110?q.t.slice(0,110)+"…":q.t)}”</button>`};
+  const dlTxt=dl?esc(melTs(dl)):s.cat==="A"?(s.lim?esc(s.lim.n+" "+s.lim.u.replace("calendar days","dias").replace(/flights?/,"voo(s)").replace("flight hours","horas de voo").replace("flight cycles","ciclos")):"Ver condições"):s.ng?"—":"Sem prazo definido";
+  const imr=im.map((i,n)=>[i,n]).sort((a,b)=>(LVR[b[0].l]||0)-(LVR[a[0].l]||0)||a[1]-b[1]).map(x=>x[0]);
+  const tabs=[["x","Texto MEL"],["o",`Procedimento (O)${ops.length?"":" —"}`],["r","Referências"]];
+  const kp=(l,v,sub)=>`<div><small>${l}</small><b>${v}</b><span>${sub}</span></div>`;
+  return `<section class="pn ${lv==="nogo"||lv==="high"?"s-crit":lv==="med"?"s-att":""}"><h2 class="ph">IMPACTO OPERACIONAL<span style="margin-left:auto">${melB(lv)}</span></h2><div class="mpad">
+  <div class="mata">${esc(s.id)}</div><div class="mtt">${esc(s.t||D.items[iid].t)}</div>
+  <div class="mkp">${kp("CATEGORIA",esc(s.cat),CATD[s.cat]?CATD[s.cat]+" dias":s.cat==="A"?"conforme item":"—")}${kp("PRAZO LIMITE",`<span style="font-size:15px">${dlTxt}</span>`,dl?esc(melLeft(dl)):"")}${kp("INST. / REQ.",esc(s.inst)+" / "+esc(s.req),"placard "+(s.plac==="Yes"?"sim":"não"))}${kp("PROCEDIMENTOS",esc(s.fl||"—"),ops.length?"(O) disponível":"sem (O)")}</div>
+  ${s.lim&&s.cat==="A"?`<p class="xmu" style="margin:8px 0 0;font-size:12px">Limite Cat A: “${esc(s.lim.q)}”</p>`:""}</div></section>
+  <section class="pn"><h2 class="ph">IMPACTO POR ÁREA<span class="xn">${im.length}</span></h2>
+  ${imr.length?imr.map(i=>`<div class="imr"><b>${esc(i.a)}</b><span>${melB(i.l)}</span><div class="d">${esc(i.d)}${i.v?vTab(i.v):""}${i.q.map(src).join("")}${!i.q.length&&i.a==="Manutenção"?`<span class="xmu" style="display:block;margin-top:3px;font-size:12px">Fonte: indicador (m) do item</span>`:""}</div></div>`).join(""):`<p class="xemp">Nenhuma restrição operacional identificada no texto deste item e no procedimento (O). Confirme sempre o texto abaixo.</p>`}
+  <p class="xnote">Constatações e valores lidos por regras a partir do texto MEL e do procedimento (O) desta matrícula; cada uma cita a frase que a justifica. Os valores de descolagem e aterragem não estão na MEL: são calculados no EFB PERF.</p></section>
+  <section class="pn"><div class="mpad"><div class="seg" style="margin-bottom:10px">${tabs.map(([k,l])=>`<button class="sb${melTab===k?" on":""}" data-mt="${k}" style="--c:var(--acc)" aria-pressed="${melTab===k}">${l}</button>`).join("")}</div>
+  ${melTab==="x"?`<div class="mtx">${hiText(s.x,qx)}</div>${s.xr?`<p class="xmu" style="margin:10px 0 0;font-size:12px">Itens referidos: ${s.xr.map(x=>`<button class="lnk xm" data-melitem="${esc(x)}">${esc(x)}</button>`).join(" · ")}</p>`:""}`
+   :melTab==="o"?(ops.length?ops.map(o=>`<p class="xmu" style="margin:4px 0 6px;font-size:12px;font-weight:600">${esc(o.t)}${!melReg?" · "+esc(appTxt(D,o.g)):""}</p><div class="mtx">${hiText(o.x,qo)}</div>`).join(""):`<p class="xemp" style="padding:0">Sem procedimento operacional (O) para esta alternativa${melReg?" em "+esc(melReg):""}.</p>`)
+   :`${s.refs.length?`<ul style="margin:0;padding-inline-start:20px">${s.refs.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:`<p class="xemp" style="padding:0">Sem referências.</p>`}`}</div>
+  <p class="xnote">Apoio à decisão. Prevalece a MEL aprovada em vigor (OM(B)) e a decisão de quem está autorizado (OCC / MCC / comandante).</p></section>`}
+function melOpenCard(){const L=melOpen(),regs=[...new Set(L.map(m=>m.reg))];
+  return `<section class="pn${melDue().length?" s-crit":""}"><h2 class="ph">MEL ABERTOS<span class="xn">${L.length}</span></h2>
+  ${regs.length?regs.map(r=>{const I=L.filter(m=>m.reg===r),W=[];
+    I.forEach(a=>I.forEach(b=>{if(a!==b&&(a.xr||[]).some(x=>(b.item||"").startsWith(x)))W.push(`${a.item} refere o item ${b.item}: verificar condições combinadas`)}));
+    const base=I.map(m=>(m.item||"").replace(/[A-Z]+$/,""));base.forEach((x,i)=>{if(base.indexOf(x)!==i)W.push(`Mais de uma alternativa aberta para o item ${x}`)});
+    return `<div class="mgrp xm">${esc(r)}${REGS[r]?" · "+esc(REGS[r][1]):""} · ${I.length}</div>${I.map(m=>{const ms=m.dl?new Date(m.dl)-Date.now():Infinity,k=ms<0?"crit":ms<24*3600000?"att":"mute";
+      return `<div class="li mopn m-${k}"><button class="tx" data-melgo="${esc(m.id)}"><b class="xm">${esc(m.item)}</b> ${esc(m.t||"")}<br><span class="xmu">Cat ${esc(m.cat||"?")}${m.dl?` · limite ${esc(melTs(m.dl))} · <span class="${k==="mute"?"":"t-"+k}">${esc(melLeft(m.dl))}</span>`:""}</span></button><button class="lnk" data-melclose="${esc(m.id)}">Fechar</button></div>`}).join("")}
+    ${[...new Set(W)].length?`<ul class="xal">${[...new Set(W)].map(w=>`<li class="att">${esc(w)}</li>`).join("")}</ul>`:""}`}).join("")
+  :`<p class="xemp">Sem itens MEL abertos. Analise um item, escolha a alternativa e use “+ Abrir na aeronave”.</p>`}
+  <p class="xnote">Sincroniza com o seu código. Prazo a menos de 24 h aparece nos alertas do Dashboard e no Handover.</p></section>`}
+function melOpenItem(){melQ=$("#mq")?.value??melQ;melReg=($("#mr")?.value??melReg).trim().toUpperCase();melDt=$("#md")?.value||melDt;
+  if(!melReg){toast("Indique a matrícula");$("#mr")?.focus();return}
+  if(!REGS[melReg]){toast("Matrícula não encontrada nas MEL");$("#mr")?.focus();return}
+  const D=MELD[melFleet()],p=parseMel(melQ);if(!D||!D.items||!p||!D.items[p.id]){renderView();toast("Escolha primeiro um item MEL válido");return}
+  const opts=D.items[p.id].b.filter(b=>appl(D,b.g)).flatMap(b=>b.s);const s=opts.find(x=>x.id===(melSub||p.sub))||opts[0];
+  if(!s){toast("Item não aplicável a "+melReg);return}
+  if(s.ng){toast("Alternativa NO-GO: não pode ser diferida");return}
+  if(melOpen().some(m=>m.reg===melReg&&m.item===s.id)){toast("Já está aberto nesta aeronave");return}
+  const at=melAt(melDt),dl=melDl(s,at);
+  cfg.mel=(cfg.mel||[]).filter(m=>!m.closed||Date.now()-new Date(m.closed)<90*864e5).concat({id:"m"+Date.now().toString(36),reg:melReg,item:s.id,t:D.items[p.id].t+(s.t?" · "+s.t:""),cat:s.cat,at:at.toISOString(),dl:dl?dl.toISOString():null,xr:s.xr||[],rev:D.rev,opened:new Date().toISOString(),closed:null});
+  saveCfg();renderView();toast(`${s.id} aberto em ${melReg}`)}
+const melAl=()=>{const n=Date.now();return melDue().map(m=>{const ms=new Date(m.dl)-n;return ["crit",`MEL ${esc(m.reg)} ${esc(m.item)} — ${ms<0?"prazo expirado":"expira em menos de 24 h"} (${esc(melTs(m.dl))})`]})};
+const melHo=()=>melOpen().map(m=>`- ${m.reg} ${m.item} ${m.t||""} · Cat ${m.cat||"?"}${m.dl?" · limite "+melTs(m.dl)+(new Date(m.dl)<Date.now()?" · EXPIRADO":""):""}`);
+{const _x=xAl;xAl=function(d){return _x(d).concat(melAl())}}
+{const _h=hoText;hoText=function(d,R){const t=_h(d,R),L=melHo();return t.replace(/\nNOTAS:/,()=>`\nMEL ABERTOS (${L.length}):\n${L.length?L.join("\n"):"nil"}\n\nNOTAS:`)}}
+{const _v=hoV;hoV=function(d,R){const L=melOpen(),due=melDue().length;
+  const s=`<section class="pn ${due?"s-crit":L.length?"s-att":""}"><h2 class="ph"><span class="dt" style="background:${due?"var(--r)":L.length?"var(--y)":"var(--line)"}"></span>MEL ABERTOS<span class="xn">${L.length}</span></h2>${L.length?L.map(m=>`<div class="li"><span class="xm" style="font-weight:600;min-width:70px">${esc(m.reg)}</span><span style="flex:1">${esc(m.item)} ${esc(m.t||"")} · Cat ${esc(m.cat||"?")}${m.dl?` · limite ${esc(melTs(m.dl))} · ${esc(melLeft(m.dl))}`:""}</span></div>`).join("")+`<div class="li"><button class="lnk" data-go="mel">Abrir MEL →</button></div>`:`<p class="xemp">Sem itens MEL abertos.</p>`}</section>`;
+  return _v(d,R).replace(/(\s*)<\/div>(\s*<section class="pn"><h2 class="ph">NOTAS PARA)/,(m,a,b)=>a+s+"</div>"+b)}}
+const melRead=()=>{const q=$("#mq");if(!q)return;const nq=q.value;if(nq!==melQ){melSub="";melTab="x"}melQ=nq;melReg=$("#mr").value.trim().toUpperCase();melDt=$("#md").value||melDt};
+vwE.addEventListener("click",e=>{if(view!=="mel")return;const g=s=>e.target.closest(s);let x;
+  if(x=g("[data-msrc]")){const [k,i]=x.dataset.msrc.split(":"),go2=()=>{const t=document.querySelector(`#vw .mtx mark[data-mk="${+i}"]`);if(t){t.scrollIntoView({behavior:"smooth",block:"center"});t.classList.add("fl");setTimeout(()=>t.classList.remove("fl"),1600)}};if(melTab!==k){melTab=k;renderView();setTimeout(go2,30)}else go2();return}
+  if(x=g("[data-mt]")){melTab=x.dataset.mt;renderView();return}
+  if(x=g("[data-melsub]")){melRead();melSub=x.dataset.melsub;renderView();return}
+  if(x=g("[data-melitem]")){melRead();melQ=x.dataset.melitem;melSub="";melTab="x";renderView();scrollTo({top:0,behavior:"smooth"});return}
+  if(x=g("[data-melfl]")){melFl=x.dataset.melfl;renderView();return}
+  if(x=g("[data-melforget]")){const k=x.dataset.melforget;if(confirm(`Remover a MEL ${MELF[k].n} deste dispositivo?`))melForget(k);return}
+  if(g("[data-melopen]")){melOpenItem();return}
+  if(x=g("[data-melgo]")){const m=(cfg.mel||[]).find(y=>y.id===x.dataset.melgo);if(m){melReg=m.reg;const p=parseMel(m.item);melQ=p?p.id:m.item;melSub=m.item;melDt=(m.at||new Date().toISOString()).slice(0,16);melTab="x";renderView();scrollTo({top:0,behavior:"smooth"})}return}
+  if(x=g("[data-melclose]")){const m=(cfg.mel||[]).find(y=>y.id===x.dataset.melclose);if(m){m.closed=new Date().toISOString();saveCfg();renderView();toast(`${m.item} fechado em ${m.reg}`,()=>{m.closed=null;saveCfg();renderView()})}return}});
+vwE.addEventListener("submit",e=>{const f=e.target.closest("[data-melq]");if(!f)return;e.preventDefault();melRead();document.activeElement?.blur();renderView()});
+vwE.addEventListener("change",e=>{const t=e.target.closest("[data-melfile]");if(t&&t.files.length){melImport([...t.files]);t.value=""}});
 function startWith(k){KEY=k;try{localStorage.setItem("occ-key",k)}catch(_){}LK="occ-"+fnv(k);loadLocal();sel=opDay();lastOp=sel;winStart=addD(fromKey(sel),-BACK);migrateHours();lg.classList.remove("on");render();setSync(false,"A ligar…");sync()}
 if(KEY)startWith(KEY);else{render();showLogin()}
 function rollDay(){const nk=key(new Date()),op=opDay();if(lastOp==null)lastOp=op;if(nk===todayK&&op===lastOp){sbnUpd();if(view==="dash"&&!mod.classList.contains("on")){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName)))renderView()}return}
