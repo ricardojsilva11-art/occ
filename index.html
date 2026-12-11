@@ -1904,7 +1904,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="96";
+const APPV="97";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2185,12 +2185,13 @@ function melBody(D){const q=melQ.trim();if(!q)return `<section class="pn"><p cla
   if(!B.length)return `<section class="pn"><div class="mpad"><div class="mata">${esc(p.id)}</div><div class="mtt">${esc(it.t)}</div><p class="xmu">Este item não se aplica a ${esc(melReg)}.</p></div></section>`;
   const opts=B.flatMap(b=>b.s.map(s=>({s,b})));
   const cur=opts.find(o=>o.s.id===(melSub||p.sub))||opts[0];
+  const only=!!p.sub&&opts.some(o=>o.s.id===p.sub);
   const sec=p.id.slice(0,5),note=D.notes[sec]&&sec.slice(0,2)!=="00"?D.notes[sec]:null;
   const optHtml=opts.map(o=>{const lv=melLv(o.s,melIm(D,o.s));return `<button class="mopt${o===cur?" on":""}" data-melsub="${esc(o.s.id)}" aria-pressed="${o===cur}"><span class="sid xm">${esc(o.s.id.slice(p.id.length)||"—")}</span><span class="tx"><b>${esc(o.s.t||"Condição base")}</b><br><span class="xmu">Cat ${esc(o.s.cat)} · ${esc(o.s.inst)}/${esc(o.s.req)}${!melReg&&B.length>1?" · "+esc(appTxt(D,o.b.g)):""}</span></span>${melB(lv)}</button>`}).join("");
   return `<section class="pn"><div class="mpad"><div class="mata">${esc(p.id)}</div><div class="mtt">${esc(it.t)}</div>
-  <p class="xmu" style="margin:4px 0 0;font-size:12px">${melReg?`Aplicável a ${esc(melReg)}`:"Aplicabilidade por variante indicada em cada alternativa"} · ${opts.length} alternativa(s) de despacho</p>
+  <p class="xmu" style="margin:4px 0 0;font-size:12px">${melReg?`Aplicável a ${esc(melReg)}`:"Aplicabilidade por variante indicada em cada alternativa"} · ${opts.length} alternativa(s) de despacho${only&&opts.length>1?` · <button class="lnk" data-melitem="${esc(p.id)}">ver as outras</button>`:""}</p>
   ${note?`<details class="mdet"><summary>Nota do capítulo ${esc(sec)}</summary><div class="mtx">${esc(note.x)}</div></details>`:""}
-  <div class="mopts">${optHtml}</div></div></section>${melRes(D,p.id,cur.s)}`}
+  ${only?"":`<div class="mopts">${optHtml}</div>`}</div></section>${melRes(D,p.id,cur.s)}`}
 function melRes(D,iid,s){const at=melAt(melDt),dl=melDl(s,at),ops=melOps(D,s.id),im=melIm(D,s),lv=melLv(s,im);
   const qx=[],qo=[];im.forEach(i=>i.q.forEach(q=>{const L=q.s==="o"?qo:qx;if(!L.includes(q.t))L.push(q.t)}));
   const src=q=>{const L=q.s==="o"?qo:qx;return `<button class="srcl" data-msrc="${q.s}:${L.indexOf(q.t)}">Fonte (${q.s==="o"?"procedimento (O)":"texto MEL"}): “${esc(q.t.length>110?q.t.slice(0,110)+"…":q.t)}”</button>`};
