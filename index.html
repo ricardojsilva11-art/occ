@@ -1905,7 +1905,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="103";
+const APPV="104";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2235,7 +2235,7 @@ function prC(i){const d=i.d,m=re=>d.match(re),q0=i.q.find(z=>z.s==="o")||i.q[0];
   if(x=m(/^ETOPS além de (\d+) min/))return ["v",`may conduct ETOPS only up to ${x[1]} min`];
   if(/Condição específica para voos ETOPS/.test(d))return ["v","has additional conditions for ETOPS flights"];
   if(/^Proibido voar em condições de gelo/.test(d))return ["v","may not be operated in known or forecast icing conditions"];
-  if(/gelo/.test(d)){const q=i.q.map(z=>z.t).join(" ");const p=PQ.find(([r])=>r.test(q));return p?["s",p[1]]:["v","requires additional care in icing conditions"]}
+  if(/gelo/.test(d)){const q=i.q.map(z=>z.t).join(" ");const p=PQ.find(([r])=>r.test(q));return p?["s",p[1]]:["s","the severity of forecast icing conditions must be taken into account for flight planning"]}
   if(/dia \/ VMC/.test(d))return ["v","is limited to day VMC operations"];
   if(x=m(/^Não permitido: (.*)/))return ["v",`may not conduct ${x[1].replace(/ \/ /g,", ")} operations`];
   if(x=m(/^Capacidade máx\. de aterragem: (.*)/))return ["s",`landing capability is limited to ${x[1].replace(/\bwithout\b/,"without")}`];
@@ -2303,7 +2303,7 @@ function melProse(D,iid,s,im){const P=[],at=melAt(melDt),dl=melDl(s,at),item=D.i
   const n=n160Of(D,s.id);if(n)n.r.forEach(x=>{if(x.dest){B.r.push({t:`N160 restricts destinations: ${n6(x.dest)}`,full:1});if(x.why)n6(x.why).split(/(?<=\.)\s+(?=[A-Z])/).forEach(w=>B.r.push({t:w,full:1}))}});
   const seen=new Set();
   im.forEach(i=>{const c=prC(i);if(!c)return;const k=c[1];if(seen.has(k))return;seen.add(k);
-    const cond=i.c&&i.c.length?i.c.join(", ").replace(/:\s*$/,""):"";
+    const cond=i.c&&i.c.length?i.c.map(x=>x.replace(/:\s*$/,"").replace(/^(If|When|For|With|Outside|Within)\b/,w=>w.toLowerCase())).join(", and ").replace(/(,|\band) (If|When|With|For)\b/g,(m,a,b)=>a+" "+b.toLowerCase()):"";
     B[bucket(i.a)].push({t:c[1],v:c[0]==="v",cond,u:i.ap===2,tab:c[2]&&c[2].r&&c[2].r.length?c[2]:null})});
   const grp=(L,pre)=>{const out=[],V=L.filter(x=>x.v&&!x.full).map(x=>x.t),S=L.filter(x=>!x.v||x.full).map(x=>x.t);
     if(pre){const all=[...(V.length?[`the aircraft ${prJ(V)}`]:[]),...S];out.push(prS(`${pre}, ${all.join("; ")}`))}
