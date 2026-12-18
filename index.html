@@ -384,8 +384,8 @@ input,textarea{font-size:14px;min-height:38px}
 .gear svg{width:17px;height:17px}
 .wrap{max-width:none;margin:0;padding:16px 20px 32px;gap:14px}
 /* vistas */
-.app[data-v=mel] .cal,.app[data-v=dash] .cal,.app[data-v=fw] .cal,.app[data-v=ho] .cal,.app[data-v=adm] .cal,.app[data-v=go] .cal,.app[data-v=cf] .cal,.app[data-v=ac] .cal{display:none}
-.app[data-v=mel] #dp,.app[data-v=dash] #dp,.app[data-v=fw] #dp,.app[data-v=ho] #dp,.app[data-v=adm] #dp{display:none}
+.app[data-v=nt] .cal,.app[data-v=sw] .cal,.app[data-v=mel] .cal,.app[data-v=dash] .cal,.app[data-v=fw] .cal,.app[data-v=ho] .cal,.app[data-v=adm] .cal,.app[data-v=go] .cal,.app[data-v=cf] .cal,.app[data-v=ac] .cal{display:none}
+.app[data-v=nt] #dp,.app[data-v=sw] #dp,.app[data-v=mel] #dp,.app[data-v=dash] #dp,.app[data-v=fw] #dp,.app[data-v=ho] #dp,.app[data-v=adm] #dp{display:none}
 .app[data-v=esc] #vw,.app[data-v=go] #vw,.app[data-v=cf] #vw,.app[data-v=ac] #vw{display:none}
 .app[data-v=cf] #dp .tabs,.app[data-v=ac] #dp .tabs{display:none}
 .app[data-v=go] #dp .tab[data-t=cur],.app[data-v=go] #dp .tab[data-t=ref]{display:none}
@@ -448,8 +448,18 @@ input,textarea{font-size:14px;min-height:38px}
 .fpc{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--ink);cursor:pointer}.fpc input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
 @media(max-width:560px){.fps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* cor com significado */
-.app{--va:#4B9DDA}.app[data-v=dash]{--va:#7C8CF8}.app[data-v=go]{--va:#2BB5A8}.app[data-v=fw]{--va:#3FA9F5}.app[data-v=cf]{--va:#9B7BF0}.app[data-v=ho]{--va:#E07BB3}.app[data-v=esc]{--va:#58C4DD}.app[data-v=ac]{--va:#A3B1C6}.app[data-v=adm]{--va:#8C9AAE}.app[data-v=mel]{--va:#E8955A}
-.nv[data-v=dash]{--c:#7C8CF8}.nv[data-v=go]{--c:#2BB5A8}.nv[data-v=fw]{--c:#3FA9F5}.nv[data-v=cf]{--c:#9B7BF0}.nv[data-v=ho]{--c:#E07BB3}.nv[data-v=esc]{--c:#58C4DD}.nv[data-v=ac]{--c:#A3B1C6}.nv[data-v=adm]{--c:#8C9AAE}.nv[data-v=mel]{--c:#E8955A}
+.app{--va:#4B9DDA}.app[data-v=dash]{--va:#7C8CF8}.app[data-v=go]{--va:#2BB5A8}.app[data-v=fw]{--va:#3FA9F5}.app[data-v=cf]{--va:#9B7BF0}.app[data-v=ho]{--va:#E07BB3}.app[data-v=esc]{--va:#58C4DD}.app[data-v=ac]{--va:#A3B1C6}.app[data-v=adm]{--va:#8C9AAE}.app[data-v=mel]{--va:#E8955A}.app[data-v=nt]{--va:#E0B341}.app[data-v=sw]{--va:#7FC8F8}
+.nv[data-v=dash]{--c:#7C8CF8}.nv[data-v=go]{--c:#2BB5A8}.nv[data-v=fw]{--c:#3FA9F5}.nv[data-v=cf]{--c:#9B7BF0}.nv[data-v=ho]{--c:#E07BB3}.nv[data-v=esc]{--c:#58C4DD}.nv[data-v=ac]{--c:#A3B1C6}.nv[data-v=adm]{--c:#8C9AAE}.nv[data-v=mel]{--c:#E8955A}.nv[data-v=nt]{--c:#E0B341}.nv[data-v=sw]{--c:#7FC8F8}
+.dcol{display:flex;flex-direction:column;gap:14px}.dpad{padding:12px 14px}.ph .pill{height:30px;font-size:12.5px;padding:0 10px;border-radius:8px}
+.dcin,.dcq{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:500 13.5px "IBM Plex Mono",monospace;resize:vertical}.dcq{font-family:inherit;font-size:15px;height:44px}
+.dcl{margin-top:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.dcsrc{padding:8px 12px;background:rgb(0 0 0/.18);font-size:12.5px;color:var(--mute);white-space:pre-wrap;word-break:break-word}
+.dcf{display:flex;gap:10px;padding:7px 12px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.4}.dcf b{flex:0 0 auto;min-width:74px;color:var(--va)}.dcf.w b{color:var(--rT)}#ntQo .dcf:first-child{border-top:0}
+.dct td,.dct th{vertical-align:top;text-align:left;padding:7px 12px;border-top:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}.dct td:first-child{white-space:nowrap;width:1%}.dct th{font-size:11px;color:var(--mute);letter-spacing:.05em}.dsm{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}
+.dnote{margin:8px 14px 12px;color:var(--mute);font-size:12px;line-height:1.45}.dlist ul{margin:4px 0 10px;padding-left:18px;font-size:13px;line-height:1.45}.dlist li{margin:3px 0}
+.swh{display:flex;gap:10px;align-items:center;margin:12px 0 0}.swr{margin-top:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.swrh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:9px 12px;background:rgb(0 0 0/.18);font-size:13px}.swrh b.xm{font-size:16px}
+.swg{display:grid;grid-template-columns:minmax(76px,auto) repeat(3,1fr);font-size:13px}.swg>div{padding:7px 10px;border-top:1px solid var(--line)}.swg small{display:block;font-size:10.5px;color:var(--mute);margin-top:2px}
+.swth{font-size:11px;color:var(--mute);font-weight:600}.swl{color:var(--mute);font-size:12px}.swcc{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:7px;color:#fff;font:700 16px "IBM Plex Mono",monospace}
+.swn{margin:0;padding:8px 12px;border-top:1px solid var(--line);font-size:13px}.swn .swcc{min-width:24px;height:24px;font-size:13px}
 .nv svg{color:var(--c)}.nv.on{border-left-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
 .top h1{display:flex;align-items:center;gap:9px}.top h1::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--va)}
 .top{border-bottom:1px solid var(--line);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--va) 55%,transparent)}
@@ -586,6 +596,8 @@ input,textarea{font-size:14px;min-height:38px}
   <div class="ng">REFERÊNCIA</div>
   <button class="nv" data-v="ac" data-s="Aircraft" title="Aircraft"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h11l5 5v11H4zM14 4v6h6M8 14h8M8 17h5"/></svg><span class="lbl">Aircraft</span></button>
   <button class="nv" data-v="mel" data-s="MEL" title="MEL"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.3-.4-.4-2.3z"/></svg><span class="lbl">MEL</span><span class="nb" id="nbMel" hidden></span></button>
+  <button class="nv" data-v="nt" data-s="NOTOC" title="NOTOC"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12zM12 8v5M12 16v.5"/></svg><span class="lbl">NOTOC</span></button>
+  <button class="nv" data-v="sw" data-s="SNOWTAM" title="SNOWTAM"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg><span class="lbl">SNOWTAM</span></button>
   <div class="ng">SISTEMA</div>
   <button class="nv" data-v="adm" data-s="Admin" title="Administração"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><span class="lbl">Administração</span></button>
   <button class="sideT" id="sideT" aria-label="Recolher menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="lbl">Recolher menu</span></button>
@@ -1351,7 +1363,7 @@ function chkPane(d){
 function render(){renderCal();renderDay();applyEd();const u=$("#uname");if(u)u.textContent=cfg.pname||"Utilizador"}
 const _rd=renderDay;renderDay=function(){_rd();document.querySelectorAll("[data-rep]").forEach(fit)};
 /* ===== REDESIGN: navegação por módulos e vistas novas (só leitura dos dados existentes) ===== */
-const VIEWS={dash:["Dashboard","Situação do turno"],fw:["Flight List","Partidas · janela de curfew"],cf:["Curfew","Night stops · limites e extensões"],go:["Relatório e Checklist","RDO · checklists"],ho:["Handover","Passagem de turno"],esc:["Escala","Escala pessoal · RDO, checklists e curfews do dia"],ac:["Aircraft","SR degradation · Autoland · Fuel policy"],mel:["MEL","Análise de impacto operacional · itens abertos"],adm:["Administração","Configurações"]};
+const VIEWS={dash:["Dashboard","Situação do turno"],fw:["Flight List","Partidas · janela de curfew"],cf:["Curfew","Night stops · limites e extensões"],go:["Relatório e Checklist","RDO · checklists"],ho:["Handover","Passagem de turno"],esc:["Escala","Escala pessoal · RDO, checklists e curfews do dia"],ac:["Aircraft","SR degradation · Autoland · Fuel policy"],mel:["MEL","Análise de impacto operacional · itens abertos"],nt:["NOTOC","Descodificação operacional · mercadorias perigosas e cargas especiais"],sw:["SNOWTAM","Descodificação GRF · RWYCC e condição da pista"],adm:["Administração","Configurações"]};
 let view="dash";try{const v=localStorage.getItem("occ-view");if(VIEWS[v])view=v}catch(_){}
 let fwQ="",fwF="all",fwS="k",fwD=1,fwSel=null,lastV="";
 function setView(v,opt){if(!VIEWS[v])return;view=v;try{localStorage.setItem("occ-view",v)}catch(_){}
@@ -1470,7 +1482,7 @@ function renderView(){const app=$("#app");if(!app)return;const pv=app.dataset.v;
   {const na=G.filter(r=>r.c.st[2]===2).length,nx=G.filter(r=>r.c.v.xr&&r.c.req==null).length,ch=(k,n,l,f)=>n?`<button class="sc s-${k}" data-tst="${f}">${n} ${l}</button>`:"";
    $("#tstat").innerHTML=(nc||na||ne||nx)?ch("crit",nc,"CRÍTICO","crit")+ch("att",na,"ATENÇÃO","att")+ch("att",nx,"EXT SEM HORA","all")+ch("mute",G.filter(r=>r.c.st[2]===4).length,"SEM EET","eet"):`<span class="sc s-ok">✓ SEM ALERTAS</span>`}
   const vw=$("#vw"),a=document.activeElement;if(lastV===view+sel&&a&&vw.contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"))return;lastV=view+sel;
-  vw.innerHTML=view==="dash"?dashV(d,R):view==="fw"?fwV(d,R):view==="ho"?hoV(d,R):view==="adm"?admV():view==="mel"?melV():"";
+  vw.innerHTML=view==="dash"?dashV(d,R):view==="fw"?fwV(d,R):view==="ho"?hoV(d,R):view==="adm"?admV():view==="mel"?melV():view==="nt"?ntV():view==="sw"?swV():"";
   if(view==="ho"){const t=$("#hon");t&&fit(t)}}
 {const _r2=renderDay;renderDay=function(){_r2();renderView()}}
 $("#side").addEventListener("click",e=>{const b=e.target.closest(".nv[data-v]");if(b){fwSel=null;if(b.dataset.v==="esc"&&sel!==opDay()){sel=opDay();chk=null;winStart=addD(fromKey(sel),-BACK)}setView(b.dataset.v);return}
@@ -1905,7 +1917,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="104";
+const APPV="105";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2403,6 +2415,207 @@ vwE.addEventListener("click",e=>{if(view!=="mel")return;const g=s=>e.target.clos
   if(x=g("[data-melclose]")){const m=(cfg.mel||[]).find(y=>y.id===x.dataset.melclose);if(m){m.closed=new Date().toISOString();saveCfg();renderView();toast(`${m.item} fechado em ${m.reg}`,()=>{m.closed=null;saveCfg();renderView()})}return}});
 vwE.addEventListener("submit",e=>{const f=e.target.closest("[data-melq]");if(!f)return;e.preventDefault();melRead();document.activeElement?.blur();renderView()});
 vwE.addEventListener("change",e=>{const t=e.target.closest("[data-melfile]");if(t&&t.files.length){melImport([...t.files]);t.value=""}});
+/* ===== NOTOC e SNOWTAM: descodificação operacional para o OOV (referência; confirmar sempre no IATA DGR, ICAO Doc 9481 e manual da companhia) ===== */
+let ntTx="",swTx="";try{ntTx=localStorage.getItem("occ-nt")||"";swTx=localStorage.getItem("occ-sw")||""}catch(_){}
+const DGCL=[["1","Explosivos (1.1 a 1.6)","Explosão, projeção, incêndio","Em avião de passageiros, normalmente só a Divisão 1.4S. A letra a seguir à divisão (ex. 1.4S) é o grupo de compatibilidade."],
+ ["2.1","Gás inflamável","Incêndio, explosão","Ex. aerossóis inflamáveis, isqueiros, cartuchos de gás."],
+ ["2.2","Gás não inflamável, não tóxico","Pressão; asfixia; criogénicos causam queimaduras de frio","Ex. CO₂, azoto, extintores, oxigénio comprimido (com risco subsidiário 5.1)."],
+ ["2.3","Gás tóxico","Envenenamento por inalação","Raramente aceite em avião."],
+ ["3","Líquido inflamável","Incêndio, vapores inflamáveis","Ex. tintas, perfumes, álcool, combustível, adesivos."],
+ ["4.1","Sólido inflamável / autorreativo","Incêndio","Ex. fósforos, alguns pós metálicos."],
+ ["4.2","Combustão espontânea","Inflama-se sem fonte de ignição","Pode reacender depois de apagado."],
+ ["4.3","Perigoso quando molhado","Liberta gás inflamável em contacto com água","Não usar água."],
+ ["5.1","Comburente (oxidante)","Alimenta e intensifica um incêndio","Separar de inflamáveis."],
+ ["5.2","Peróxido orgânico","Instável; pode arder ou reagir violentamente","Pode exigir temperatura controlada."],
+ ["6.1","Tóxico","Envenenamento (ingestão, inalação, pele)","Separar de alimentos (EAT) e animais (AVI)."],
+ ["6.2","Infeccioso","Doença em pessoas ou animais","Categoria A: UN2814 / UN2900. Categoria B (UN3373) não vai no NOTOC."],
+ ["7","Radioativo","Radiação","Categorias I-Branca, II-Amarela e III-Amarela. TI = índice de transporte. Separar de pessoas, animais (AVI) e filme não revelado (FIL)."],
+ ["8","Corrosivo","Queimaduras; danos na estrutura do avião","Ex. ácidos, baterias com ácido."],
+ ["9","Diversos","Depende da substância","Ex. baterias de lítio (incêndio difícil de extinguir), gelo seco (CO₂, limites por porão), material magnetizado."]];
+const IMPC=[
+ ["RCL","Líquido criogénico","2.2","Queimaduras de frio; desloca o oxigénio em espaço fechado."],
+ ["RCM","Corrosivo","8",""],
+ ["RCX","Explosivos 1.3C","1","Normalmente só avião cargueiro (CAO)."],
+ ["RGX","Explosivos 1.3G","1","Normalmente só avião cargueiro (CAO)."],
+ ["RXB","Explosivos 1.4B","1",""],["RXC","Explosivos 1.4C","1",""],["RXD","Explosivos 1.4D","1",""],["RXE","Explosivos 1.4E","1",""],["RXG","Explosivos 1.4G","1",""],
+ ["RXS","Explosivos 1.4S","1","Aceite em avião de passageiros (ex. munições de armas desportivas)."],
+ ["REX","Explosivos proibidos em condições normais","1","Só com isenção ou aprovação da autoridade."],
+ ["RFG","Gás inflamável","2.1",""],["RNG","Gás não inflamável, não tóxico","2.2",""],["RPG","Gás tóxico","2.3",""],
+ ["RFL","Líquido inflamável","3",""],["RFS","Sólido inflamável","4.1",""],["RSC","Combustão espontânea","4.2",""],["RFW","Perigoso quando molhado","4.3","Não usar água."],
+ ["ROX","Comburente (oxidante)","5.1","Separar de inflamáveis."],["ROP","Peróxido orgânico","5.2",""],
+ ["RPB","Tóxico","6.1","Separar de alimentos e animais."],["RIS","Substância infecciosa","6.2",""],
+ ["RRW","Radioativo, Categoria I-Branca","7",""],["RRY","Radioativo, Categorias II e III-Amarela","7","Ver o TI total e as distâncias de separação de pessoas e animais."],
+ ["RRE","Radioativo, embalagem isenta (excepted)","7","Não vai no NOTOC."],
+ ["RMD","Mercadorias perigosas diversas","9",""],
+ ["ICE","Gelo seco (UN1845)","9","Limites por porão e por avião. Liberta CO₂: ventilar o porão antes de entrar. Separar de animais (AVI)."],
+ ["MAG","Material magnetizado","9","Pode afetar as bússolas."],
+ ["RBI","Baterias de iões de lítio, totalmente reguladas","9","Risco de incêndio difícil de extinguir. O código exato (RBI/RLI) depende da edição da IATA DGR e do tipo."],
+ ["RLI","Baterias de iões de lítio, totalmente reguladas","9","UN3480 / UN3481."],
+ ["RBM","Baterias de lítio metal, totalmente reguladas","9","O código exato (RBM/RLM) depende da edição da IATA DGR e do tipo."],
+ ["RLM","Baterias de lítio metal, totalmente reguladas","9","UN3090 / UN3091."],
+ ["ELI","Baterias de iões de lítio, Secção II","9","Não vai no NOTOC."],["ELM","Baterias de lítio metal, Secção II","9","Não vai no NOTOC."],
+ ["RSB","Esferas de polímero / composto para moldagem","9","UN2211 / UN3314."],
+ ["RDS","Amostras de diagnóstico (UN3373, Categoria B)","6.2","Não vai no NOTOC."],
+ ["REQ","Mercadorias perigosas em quantidades isentas","","Não vai no NOTOC."],
+ ["CAO","Apenas avião cargueiro","","Nunca em avião de passageiros. Num cargueiro, normalmente tem de estar acessível em voo."],
+ ["AVI","Animais vivos","","Porão com ventilação e aquecimento. Separar de gelo seco (ICE), radioativos (RRY) e restos mortais (HUM)."],
+ ["PER","Perecíveis","",""],["PEF","Flores","",""],["PEM","Carne","",""],["PEP","Fruta e legumes","",""],["PES","Peixe e marisco","",""],
+ ["HEG","Ovos para incubação","","Separar de gelo seco (ICE) e radioativos (RRY)."],
+ ["EAT","Alimentos para consumo humano","","Separar de tóxicos (6.1) e infecciosos (6.2)."],
+ ["LHO","Órgãos humanos vivos / sangue","","Prioridade máxima; tempo crítico."],
+ ["HUM","Restos mortais","","Separar de animais (AVI) e de alimentos (EAT/PER)."],
+ ["VAL","Carga valiosa","","Segurança e cadeia de custódia."],["VUN","Carga vulnerável (risco de furto)","",""],["DIP","Mala diplomática","",""],
+ ["WET","Carga húmida","","Embalada para não verter."],["OBX","Carga com odor","","Não junto a animais ou alimentos."],
+ ["BIG","Volume de grandes dimensões","",""],["HEA","Carga pesada (mais de 150 kg por volume)","","Fixação e limites de piso."],
+ ["PIL","Produtos farmacêuticos","","Temperatura controlada."],["ACT","Contentor de temperatura ativa","","Pode levar baterias ou gelo seco."],
+ ["COL","Carga refrigerada","",""],["FRO","Carga congelada","",""],["CRT","Temperatura ambiente controlada (+15 a +25 °C)","",""],["ERT","Temperatura ambiente alargada (+2 a +25 °C)","",""],
+ ["AOG","Peças para avião imobilizado","",""],["FIL","Filme não revelado","","Separar de radioativos (RRY)."],["SWP","Armas desportivas","",""],["MUW","Munições de guerra","",""]];
+const UNL={"0012":["Cartuchos para armas (projétil inerte)","1.4S"],"0014":["Cartuchos para armas, sem bala","1.4S"],"0323":["Cartuchos, dispositivo de potência","1.4S"],
+ "1006":["Árgon, comprimido","2.2"],"1013":["Dióxido de carbono (gás)","2.2"],"1044":["Extintores","2.2"],"1057":["Isqueiros","2.1"],"1066":["Azoto, comprimido","2.2"],"1072":["Oxigénio, comprimido","2.2 (5.1)"],
+ "1133":["Adesivos","3"],"1170":["Etanol","3"],"1202":["Gasóleo","3"],"1203":["Gasolina","3"],"1210":["Tinta de impressão","3"],"1263":["Tinta (ou material relacionado)","3"],"1266":["Produtos de perfumaria","3"],
+ "1760":["Líquido corrosivo, n.o.s.","8"],"1789":["Ácido clorídrico","8"],"1824":["Hidróxido de sódio em solução","8"],"1830":["Ácido sulfúrico","8"],"1845":["Gelo seco (dióxido de carbono sólido)","9"],
+ "1863":["Combustível de aviação (turbina)","3"],"1950":["Aerossóis","2.1 ou 2.2"],"1956":["Gás comprimido, n.o.s.","2.2"],"1977":["Azoto, líquido refrigerado","2.2"],"1993":["Líquido inflamável, n.o.s.","3"],
+ "2037":["Recipientes pequenos com gás (cartuchos)","2.1 ou 2.2"],"2211":["Esferas de polímero expansíveis","9"],"2794":["Baterias com ácido","8"],"2795":["Baterias com alcali","8"],"2800":["Baterias não derramáveis","8"],
+ "2807":["Material magnetizado","9"],"2814":["Substância infecciosa, afeta pessoas (Categoria A)","6.2"],"2900":["Substância infecciosa, afeta só animais (Categoria A)","6.2"],
+ "2908":["Radioativo, embalagem vazia (isenta)","7"],"2909":["Radioativo, artigos de urânio natural/empobrecido (isenta)","7"],"2910":["Radioativo, quantidade limitada (isenta)","7"],"2911":["Radioativo, instrumentos ou artigos (isenta)","7"],
+ "2915":["Radioativo, embalagem Tipo A","7"],"2916":["Radioativo, embalagem Tipo B(U)","7"],"2990":["Equipamento salva-vidas autoinsuflável","9"],"3072":["Equipamento salva-vidas não autoinsuflável","9"],
+ "3077":["Substância perigosa para o ambiente, sólida, n.o.s.","9"],"3082":["Substância perigosa para o ambiente, líquida, n.o.s.","9"],"3090":["Baterias de lítio metal","9"],"3091":["Baterias de lítio metal em/com equipamento","9"],
+ "3164":["Artigos pressurizados, pneumáticos ou hidráulicos","2.2"],"3166":["Veículo ou motor a combustível","9"],"3171":["Veículo ou equipamento a bateria","9"],"3245":["Organismos geneticamente modificados","9"],
+ "3268":["Dispositivos de segurança (ex. airbags)","9"],"3291":["Resíduos clínicos, n.o.s.","6.2"],"3314":["Composto plástico para moldagem","9"],"3316":["Kit químico / kit de primeiros socorros","9"],
+ "3332":["Radioativo, Tipo A, forma especial","7"],"3363":["Mercadorias perigosas em máquinas ou aparelhos","9"],"3373":["Substância biológica, Categoria B","6.2"],
+ "3480":["Baterias de iões de lítio","9"],"3481":["Baterias de iões de lítio em/com equipamento","9"]};
+const ERGN={1:"Explosivos",2:"Gás, não inflamável",3:"Líquido ou sólido inflamável",4:"Combustão espontânea ou pirofórico",5:"Comburente (oxidante)",6:"Tóxico",7:"Radioativo",8:"Corrosivo",9:"Sem risco inerente geral (diversos)",10:"Gás inflamável",11:"Substância infecciosa",12:"Incêndio, calor, fumo, vapor tóxico e inflamável (baterias de lítio)"};
+const ERGL={A:"Anestésico",C:"Corrosivo",E:"Explosivo",F:"Inflamável",H:"Altamente inflamável",i:"Irritante / provoca lágrimas",L:"Outro risco baixo ou nenhum",M:"Magnético",N:"Nocivo",P:"Tóxico",S:"Combustão espontânea ou pirofórico",W:"Se molhado, liberta gás tóxico ou inflamável",X:"Comburente (oxidante)",Y:"Conforme o tipo de substância infecciosa, a autoridade pode pôr em quarentena pessoas, animais, carga e avião",Z:"O sistema de supressão de incêndio do porão pode não extinguir nem conter o fogo; considerar aterragem rápida"};
+const NTF=[["Estação de carregamento, voo, data e matrícula","Confirma que o NOTOC é deste voo e deste avião."],["Estação de descarga","Onde a carga sai. Importante em voos com escala."],
+ ["AWB (Air Waybill)","Identifica a remessa. Serve para contactar a carga ou o expedidor."],["Designação oficial (Proper Shipping Name)","O que é. Se for “n.o.s.”, vem também o nome técnico."],
+ ["Classe ou divisão","Tipo de perigo (ex. 3, 2.1, 6.1). Na Classe 1 inclui o grupo de compatibilidade (ex. 1.4S)."],["Risco(s) subsidiário(s)","Outros perigos além da classe principal."],
+ ["Número UN / ID","Identificação única da substância para bombeiros e para o ERG."],["Grupo de embalagem (PG I, II, III)","Grau de perigo: I alto, II médio, III baixo."],
+ ["Número de volumes e quantidade","Quantidade líquida ou peso bruto por volume e total. Diz quanto há a bordo."],
+ ["Radioativos: categoria e TI","Categoria I-Branca, II-Amarela ou III-Amarela e índice de transporte (TI). O TI total limita a carga e a posição."],
+ ["Posição de carga","Porão, posição e ULD. Diz onde está. Crítico para tripulação e bombeiros."],["CAO","Apenas avião cargueiro."],
+ ["Código IMP","Código de 3 letras do tipo de carga (ex. RFL, ICE, AVI)."],["Código ERG (drill code)","Ação de emergência da ICAO (Doc 9481), ex. 3L ou 12FZ."],
+ ["Declaração de volumes sem danos ou fugas","Confirma que nada foi carregado danificado ou a verter."],["Assinaturas","Do responsável pelo carregamento e do comandante (confirma que recebeu a informação)."],
+ ["Outras cargas especiais","Parte separada: descrição, volumes, quantidade, posição e informação suplementar (ex. temperatura para AVI e PER)."]];
+const ntImp=c=>IMPC.find(x=>x[0]===c);
+const ntErg=c=>{const m=String(c).match(/^(1[0-2]|[1-9])([ACEFHiLMNPSWXYZ]{0,3})$/);if(!m)return null;return {n:m[1],t:ERGN[m[1]],L:[...m[2]].map(l=>[l,ERGL[l]])}};
+function ntDecode(tx){const out=[];String(tx||"").split(/\n/).forEach(line=>{const L=line.trim();if(!L)return;const f=[],U=L.toUpperCase(),seen=new Set(),add=(k,a,b,w)=>{if(seen.has(k))return;seen.add(k);f.push({a,b,w})};
+  let m;const reUN=/\b(UN|ID)\s?(\d{4})\b/g;while(m=reUN.exec(U)){const u=UNL[m[2]];add("u"+m[2],m[1]+m[2],u?`${u[0]} · Classe ${u[1]}`:"Número UN/ID: identificação da substância (procurar no IATA DGR / ERG)")}
+  const reC=/(?:\b(?:CLASS|CL|DIV)\.?\s*)(\d(?:\.\d)?[A-S]?)\b|(?<!TI\s?)(?<![\d.])(\d\.\d[A-S]?)(?![\d.])/g;while(m=reC.exec(U)){const c=m[1]||m[2],b=c.replace(/[A-S]$/,""),g=c.match(/[A-S]$/),d=DGCL.find(x=>x[0]===b)||(b.startsWith("1")?DGCL[0]:null);if(d)add("c"+c,"Classe "+c,`${d[1]} · ${d[2]}${g?` · grupo de compatibilidade ${g[0]}`:""}`)}
+  const reP=/\bPG\s*(III|II|I)\b/g;while(m=reP.exec(U))add("p"+m[1],"PG "+m[1],"Grupo de embalagem: "+({I:"perigo alto",II:"perigo médio",III:"perigo baixo"})[m[1]]);
+  U.split(/[^A-Z]+/).forEach(w=>{if(w.length===3){const c=ntImp(w);if(c)add("i"+w,w,c[1]+(c[2]?` · Classe ${c[2]}`:"")+(c[3]?` · ${c[3]}`:""),w==="CAO"?1:0)}});
+  const reE=/(?<![\w.])(1[0-2]|[1-9])([ACEFHLMNPSWXYZi]{1,3})(?![\w])/g;while(m=reE.exec(line.replace(/\b(\d{1,2})I\b/g,"$1i"))){const e=ntErg(m[1]+m[2]);if(e)add("e"+m[0],m[0],`ERG drill ${e.n}: ${e.t}`+e.L.map(([l,t])=>` · ${l}: ${t}`).join(""))}
+  const reT=/\bTI\s*[:=]?\s*(\d+(?:\.\d+)?)/g;while(m=reT.exec(U))add("t"+m[1],"TI "+m[1],"Índice de transporte (radioativos). Somar todos os TI a bordo.");
+  const reR=/\b(I-WHITE|II-YELLOW|III-YELLOW)\b/g;while(m=reR.exec(U))add("r"+m[1],m[1],"Categoria de radioativo: "+({"I-WHITE":"I-Branca (nível de radiação mais baixo)","II-YELLOW":"II-Amarela","III-YELLOW":"III-Amarela (nível mais alto)"})[m[1]]);
+  const reA=/\b(\d{3}-\d{8})\b/g;while(m=reA.exec(U))add("a"+m[1],"AWB "+m[1],"Número da carta de porte aéreo da remessa.");
+  const reU=/\b((?:AKE|AKH|AKN|AAP|AMA|AMJ|PMC|PAG|PLA|PKC|ALF|DQF|RKN|RAP|AAU)\d{4,5}[A-Z0-9]{2})\b/g;while(m=reU.exec(U))add("d"+m[1],m[1],"ULD (contentor ou palete) onde a carga está.");
+  out.push({L,f})});return out}
+function ntOut(){const R=ntDecode(ntTx);if(!ntTx.trim())return `<p class="xemp">Cole aqui o texto do NOTOC (ou parte dele) para ver o significado de cada código. Ou carregue em “Exemplo”.</p>`;
+  const n=R.reduce((a,r)=>a+r.f.length,0);if(!n)return `<p class="xemp">Não reconheci nenhum código. Procure o código em baixo, em “Códigos IMP”.</p>`;
+  return R.filter(r=>r.f.length).map(r=>`<div class="dcl"><div class="dcsrc xm">${esc(r.L)}</div>${r.f.map(x=>`<div class="dcf${x.w?" w":""}"><b class="xm">${esc(x.a)}</b><span>${esc(x.b)}</span></div>`).join("")}</div>`).join("")}
+const NTEX="TP1352 LIS-LHR 18DEC CS-TJE\nAWB 047-12345675 UN1845 DRY ICE CLASS 9 PG III 2 PKG 40 KG AKE12345TP ICE 9L\nAWB 047-87654321 UN3480 LITHIUM ION BATTERIES CLASS 9 PG II 1 PKG 5 KG RBI 12FZ\nAWB 047-11223344 UN2915 RADIOACTIVE MATERIAL TYPE A PACKAGE CLASS 7 III-YELLOW TI 1.2 RRY 7L\nAVI 1 DOG 30 KG TEMP +10";
+function ntV(){const T=(h,rows)=>`<table class="xt dct"><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+  return `<div class="row2"><div class="big dcol">
+  <section class="pn"><h2 class="ph">DESCODIFICAR NOTOC<span style="flex:1"></span><button class="pill" data-ntex>Exemplo</button><button class="pill" data-ntclr>Limpar</button></h2><div class="dpad">
+   <textarea id="ntIn" class="dcin" rows="5" placeholder="Cole aqui o NOTOC: UN1845 DRY ICE 9 … ICE 9L" spellcheck="false" autocapitalize="characters">${esc(ntTx)}</textarea><div id="ntOut">${ntOut()}</div></div></section>
+  <section class="pn"><h2 class="ph">PROCURAR CÓDIGO<span style="flex:1"></span></h2><div class="dpad"><input id="ntQ" class="dcq" placeholder="Código ou palavra: RFL, ICE, 3480, lítio, 12FZ…" autocomplete="off" spellcheck="false"><div id="ntQo"></div></div></section>
+  <section class="pn"><h2 class="ph">CAMPOS DO NOTOC</h2>${T(["Campo","Para que serve"],NTF.map(([a,b],i)=>`<tr><td><b>${i+1}. ${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join(""))}<p class="dnote">Cada companhia tem o seu modelo de NOTOC, mas a informação obrigatória é esta (IATA DGR 9.5.1).</p></section>
+  <section class="pn"><h2 class="ph">CÓDIGOS IMP · MERCADORIAS PERIGOSAS</h2>${T(["IMP","Significado","Classe","Nota operacional"],IMPC.filter(x=>x[2]||["REQ","CAO"].includes(x[0])).map(x=>`<tr><td class="xm"><b>${x[0]}</b></td><td>${esc(x[1])}</td><td class="xm">${x[2]||"—"}</td><td>${esc(x[3])}</td></tr>`).join(""))}</section>
+  <section class="pn"><h2 class="ph">CÓDIGOS IMP · CARGAS ESPECIAIS</h2>${T(["IMP","Significado","Nota operacional"],IMPC.filter(x=>!x[2]&&!["REQ","CAO"].includes(x[0])).map(x=>`<tr><td class="xm"><b>${x[0]}</b></td><td>${esc(x[1])}</td><td>${esc(x[3])}</td></tr>`).join(""))}</section>
+  <section class="pn"><h2 class="ph">CÓDIGO ERG (ICAO DOC 9481)</h2><p class="dnote" style="margin-top:10px">O código ERG é um número (drill, 1 a 12) seguido de letras de risco adicional. Ex.: <b class="xm">3L</b> = drill 3 (líquido inflamável) + L (outro risco baixo). <b class="xm">12FZ</b> = drill 12 (baterias de lítio) + F (inflamável) + Z (supressão de incêndio do porão pode não chegar).</p>
+   ${T(["Drill","Risco principal"],Object.entries(ERGN).map(([k,v])=>`<tr><td class="xm"><b>${k}</b></td><td>${esc(v)}</td></tr>`).join(""))}
+   ${T(["Letra","Risco adicional"],Object.entries(ERGL).map(([k,v])=>`<tr><td class="xm"><b>${k}</b></td><td>${esc(v)}</td></tr>`).join(""))}</section>
+  </div><aside class="aside">
+  <section class="pn s-att"><h2 class="ph">O QUE FAZ O OOV</h2><div class="dpad dlist">
+   <b>Antes da partida</b><ul><li>O NOTOC é entregue ao comandante antes da partida e assinado por ele.</li><li>Fica uma cópia no aeroporto de partida e acessível no próximo aeroporto de chegada.</li><li>Carga CAO nunca em voo de passageiros.</li><li>Gelo seco: total dentro do limite do avião e de cada porão.</li><li>Radioativos: TI total dentro do limite; afastados de pessoas, animais e filme.</li><li>Alterações de última hora (LMC) refletidas no NOTOC.</li></ul>
+   <b>Emergência em voo</b><ul><li>Ter o NOTOC à mão.</li><li>Dar ao ATC e aos serviços de emergência: designação oficial, número UN, classe/divisão e risco subsidiário, grupo de compatibilidade (Classe 1), quantidade e posição no avião.</li><li>O código ERG diz à tripulação que procedimento seguir.</li><li>Avisar o aeroporto de destino ou alternante (handling e bombeiros) do que vai a bordo.</li></ul>
+   <b>Divert</b><ul><li>Enviar o NOTOC (ou a informação) ao alternante e ao handling.</li><li>Animais (AVI), perecíveis (PER), órgãos (LHO) e restos mortais (HUM): tratar das necessidades no alternante.</li><li>Gelo seco: ventilar o porão antes de entrar.</li><li>Descarga de mercadorias perigosas só por pessoal com formação.</li></ul>
+   <b>Depois</b><ul><li>Incidentes ou acidentes com mercadorias perigosas são reportados (Safety e autoridade), conforme o manual da companhia.</li></ul></div></section>
+  <section class="pn"><h2 class="ph">CLASSES E DIVISÕES</h2>${T(["Classe","Nome","Perigo"],DGCL.map(x=>`<tr title="${esc(x[3])}"><td class="xm"><b>${x[0]}</b></td><td>${esc(x[1])}<small class="dsm">${esc(x[3])}</small></td><td>${esc(x[2])}</td></tr>`).join(""))}
+   <p class="dnote">Grupo de embalagem: <b>PG I</b> perigo alto · <b>PG II</b> médio · <b>PG III</b> baixo.</p></section>
+  <section class="pn"><h2 class="ph">NÃO VÃO NO NOTOC</h2><div class="dpad dlist"><ul><li>UN3373, substância biológica Categoria B (RDS)</li><li>Mercadorias perigosas em quantidades isentas (REQ)</li><li>Radioativos em embalagem isenta (RRE)</li><li>Baterias de lítio Secção II (ELI / ELM)</li></ul></div></section>
+  <p class="dnote">Referência rápida. Em caso de dúvida prevalecem o IATA DGR, o ICAO Doc 9481 (ERG) e o manual de operações da companhia.</p>
+  </aside></div>`}
+function ntQo(q){q=String(q||"").trim();if(!q)return "";const Q=q.toUpperCase(),n=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase(),QN=n(q),R=[];
+  const e=ntErg(q.replace(/^(\d{1,2})I$/i,"$1i").replace(/[a-hj-z]/g,c=>c.toUpperCase()));if(e)R.push([q.toUpperCase(),`ERG drill ${e.n}: ${e.t}`+e.L.map(([l,t])=>` · ${l}: ${t}`).join("")]);
+  IMPC.forEach(x=>{if(x[0]===Q||n(x[1]).includes(QN))R.push([x[0],x[1]+(x[2]?` · Classe ${x[2]}`:"")+(x[3]?` · ${x[3]}`:"")])});
+  Object.entries(UNL).forEach(([k,v])=>{if(Q.replace(/^(UN|ID)\s?/,"")===k||(QN.length>2&&n(v[0]).includes(QN)))R.push(["UN"+k,`${v[0]} · Classe ${v[1]}`])});
+  DGCL.forEach(x=>{if(x[0]===Q||(QN.length>2&&n(x[1]).includes(QN)))R.push(["Classe "+x[0],`${x[1]} · ${x[2]} · ${x[3]}`])});
+  return R.length?R.slice(0,30).map(([a,b])=>`<div class="dcf"><b class="xm">${esc(a)}</b><span>${esc(b)}</span></div>`).join(""):`<p class="xemp" style="padding:8px 0 0">Sem resultados para “${esc(q)}”.</p>`}
+
+/* --- SNOWTAM (formato ICAO GRF, em vigor desde novembro de 2021) --- */
+const SWC=[["DRY SNOW ON TOP OF COMPACTED SNOW","Neve seca sobre neve compactada"],["WET SNOW ON TOP OF COMPACTED SNOW","Neve molhada sobre neve compactada"],["WATER ON TOP OF COMPACTED SNOW","Água sobre neve compactada"],
+ ["SPECIALLY PREPARED WINTER RUNWAY","Pista de inverno especialmente preparada"],["DRY SNOW ON TOP OF ICE","Neve seca sobre gelo"],["WET SNOW ON TOP OF ICE","Neve molhada sobre gelo"],["COMPACTED SNOW","Neve compactada"],
+ ["STANDING WATER","Água acumulada"],["DRY SNOW","Neve seca"],["WET SNOW","Neve molhada"],["WET ICE","Gelo molhado"],["SLUSH","Slush (neve derretida)"],["FROST","Geada"],["ICE","Gelo"],["WET","Molhada"],["DRY","Seca"],["NR","Não reportado"]];
+const RCAM=[[6,"—","Seca","#36B37E"],[5,"GOOD","Geada; molhada (inclui húmida); slush, neve seca ou neve molhada até 3 mm","#36B37E"],[4,"GOOD TO MEDIUM","Neve compactada com OAT igual ou inferior a −15 °C","#9BC53D"],
+ [3,"MEDIUM","Molhada escorregadia; neve seca ou molhada com mais de 3 mm; neve seca ou molhada sobre neve compactada; neve compactada com OAT acima de −15 °C","#E5AD45"],
+ [2,"MEDIUM TO POOR","Água acumulada com mais de 3 mm; slush com mais de 3 mm","#F28C45"],[1,"POOR","Gelo","#E05252"],[0,"LESS THAN POOR","Gelo molhado; água sobre neve compactada; neve seca ou molhada sobre gelo","#9B1C1C"]];
+const SWF=[["A","Aeródromo (indicador ICAO)"],["B","Data e hora da avaliação (MMDDhhmm UTC)"],["C","Pista: número de designação mais baixo"],["D","RWYCC de cada terço (0 a 6)"],["E","Cobertura de cada terço (25 / 50 / 75 / 100 %)"],
+ ["F","Profundidade do contaminante solto em cada terço (mm)"],["G","Descrição da condição de cada terço"],["H","Largura da pista a que se aplicam os RWYCC (se menor que a publicada)"],["I","Comprimento de pista reduzido"],["J","Neve arrastada pelo vento"],
+ ["K","Areia solta na pista"],["L","Tratamento químico"],["M","Montes de neve na pista"],["N","Montes de neve em taxiway"],["O","Montes de neve junto à pista"],["P","Condição das taxiways"],["R","Condição da placa (apron)"],["S","Coeficiente de atrito medido"],["T","Observações em linguagem clara"]];
+const swRev=r=>{const m=String(r).match(/^(\d{2})([LCR]?)$/);if(!m)return "";const n=(+m[1]+17)%36+1;return String(n).padStart(2,"0")+({L:"R",R:"L",C:"C"}[m[2]]||"")};
+const swCov=v=>v==="NR"?"NR (menos de 10 % ou seca)":({"25":"10–25 %","50":"26–50 %","75":"51–75 %","100":"76–100 %"}[v]||v+" %");
+const swCnd=c=>{const x=SWC.find(y=>y[0]===c);return x?x[1]:c};
+function swParse(tx){const T=String(tx||"").toUpperCase().replace(/\r/g,"").replace(/\b[A-HJ-PR-T]\)\s*/g," ").replace(/[ \t]+/g," "),C=SWC.map(x=>x[0].replace(/ /g,"\\s+")).join("|");
+  const out={n:(T.match(/SNOWTAM\s*(\d{1,4})/)||[])[1]||"",loc:"",rw:[],rest:[]};
+  const hr=/(\d{8})\s+(\d{2}[LCR]?)\s+([0-6])\/([0-6])\/([0-6])/g,H=[];let m;while(m=hr.exec(T))H.push({i:m.index,e:hr.lastIndex,m});
+  const pre=H.length?T.slice(0,H[0].i):T;const lc=pre.match(/\b([A-Z]{4})\b(?![\s\S]*\b[A-Z]{4}\b)/)||pre.match(/\b([A-Z]{4})\b/);out.loc=(T.match(/\b([A-Z]{4})\s+\d{8}\b/)||[])[1]||(lc&&lc[1]!=="SNOW"?lc[1]:"");
+  H.forEach((h,k)=>{let s=T.slice(h.e,k+1<H.length?H[k+1].i:T.length).trim();const r={tm:h.m[1],rwy:h.m[2],cc:[+h.m[3],+h.m[4],+h.m[5]],cov:null,dep:null,cnd:null,w:null};
+    const tri=/^((?:NR|\d{2,3})\/(?:NR|\d{2,3})\/(?:NR|\d{2,3}))\s*/;let x=s.match(tri);if(x){r.cov=x[1].split("/");s=s.slice(x[0].length)}x=s.match(tri);if(x){r.dep=x[1].split("/");s=s.slice(x[0].length)}
+    x=s.match(new RegExp(`^(${C})\\s*\\/\\s*(${C})\\s*\\/\\s*(${C})\\b\\s*`));if(x){r.cnd=[x[1],x[2],x[3]].map(y=>y.replace(/\s+/g," "));s=s.slice(x[0].length)}
+    x=s.match(/^(\d{2})(?!\d|\/)\s*/);if(x&&!/^\d{2}\s*[LCR]?\s+(?:REDUCED|SNOWBANK)/.test(s)){r.w=x[1];s=s.slice(x[0].length)}
+    out.rw.push(r);if(s.trim())out.rest.push(s.trim())});
+  if(!H.length)out.rest.push(T.trim());return out}
+const SWS=[[/RWY\s*(\d{2}[LCR]?)\s+REDUCED TO\s+(\d+)/,m=>`Item I · Comprimento de pista reduzido: RWY ${m[1]} disponível só ${m[2]} m.`],[/DRIFTING SNOW/,()=>"Item J · Neve arrastada pelo vento."],[/LOOSE SAND/,()=>"Item K · Areia solta na pista."],
+ [/CHEMICALLY TREATED/,()=>"Item L · Pista tratada quimicamente."],[/ADJ(?:ACENT)?\s+SNOWBANKS?/,()=>"Item O · Montes de neve junto à pista (podem afetar motores ou asas)."],[/TWY[^.]*SNOWBANK|SNOWBANK[^.]*TWY/,()=>"Item N · Montes de neve em taxiway."],
+ [/SNOWBANKS?/,()=>"Item M · Montes de neve na pista (L/R = lado esquerdo/direito; FM CL = distância ao eixo, em metros)."],[/TWY\s+[A-Z0-9]+(?:\s+[A-Z0-9]+)*\s+POOR/,()=>"Item P · Taxiway com condição POOR."],
+ [/APRON[^.]*POOR/,()=>"Item R · Placa (apron) com condição POOR."],[/\bMU\b|FRICTION|\bTAP\s*\d|\bSFT\b/,()=>"Item S · Coeficiente de atrito medido (informativo; o desempenho usa o RWYCC)."]];
+function swObs(tm){const n=new Date(),mo=+tm.slice(0,2)-1;let y=n.getUTCFullYear();if(mo>n.getUTCMonth()+1)y--;return new Date(Date.UTC(y,mo,+tm.slice(2,4),+tm.slice(4,6),+tm.slice(6,8)))}
+function swOut(){if(!swTx.trim())return `<p class="xemp">Cole aqui o SNOWTAM (formato ICAO GRF) para o ver descodificado. Ou carregue em “Exemplo”.</p>`;const P=swParse(swTx);
+  if(!P.rw.length)return `<p class="xemp">Não encontrei nenhuma pista no formato GRF (ex. <span class="xm">12180630 03 5/5/3 100/100/50 NR/NR/04 WET/WET/SLUSH</span>). Confirme o texto colado: SNOWTAM no formato antigo (antes de novembro de 2021) não é descodificado aqui.</p>`;
+  const now=Date.now(),cc=v=>{const r=RCAM.find(x=>x[0]===v);return `<span class="swcc" style="background:${r[3]}">${v}</span>`};
+  return `<div class="swh">${P.n?`<span class="bdg" style="background:var(--line)">SNOWTAM ${esc(P.n)}</span>`:""}${P.loc?`<b class="xm" style="font-size:18px">${esc(P.loc)}</b>`:""}</div>`+
+  P.rw.map(r=>{const o=swObs(r.tm),age=(now-o)/36e5,lo=Math.min(...r.cc),lr=RCAM.find(x=>x[0]===lo),rv=swRev(r.rwy),T3=["Toque (TDZ)","Meio","Fim (rollout)"];
+    return `<div class="swr"><div class="swrh"><b class="xm">RWY ${esc(r.rwy)}</b><span class="xm">${String(o.getUTCDate()).padStart(2,"0")}/${String(o.getUTCMonth()+1).padStart(2,"0")} ${hz(o.toISOString())}</span>
+      <span class="${age>8?"t-crit":"xmu"}">${age<0?"":age>8?"⚠ avaliação com mais de 8 h — confirmar se há SNOWTAM mais recente":"há "+(age<1?Math.round(age*60)+" min":Math.floor(age)+" h "+Math.round(age%1*60)+" min")}</span></div>
+     <div class="swg"><div></div>${T3.map(t=>`<div class="swth">${t}</div>`).join("")}
+      <div class="swl">RWYCC</div>${r.cc.map(v=>`<div>${cc(v)}<small>${esc(RCAM.find(x=>x[0]===v)[1])}</small></div>`).join("")}
+      ${r.cov?`<div class="swl">Cobertura</div>${r.cov.map(v=>`<div>${esc(swCov(v))}</div>`).join("")}`:""}
+      ${r.dep?`<div class="swl">Profundidade</div>${r.dep.map(v=>`<div>${v==="NR"?"NR":esc(+v+" mm")}</div>`).join("")}`:""}
+      ${r.cnd?`<div class="swl">Condição</div>${r.cnd.map(v=>`<div><b>${esc(swCnd(v))}</b><small class="xm">${esc(v)}</small></div>`).join("")}`:""}</div>
+     ${r.w?`<p class="swn">Largura avaliada: ${esc(r.w)} m (os RWYCC aplicam-se só a esta largura).</p>`:""}
+     <p class="swn">Pior terço: ${cc(lo)} ${esc(lr[1])}${lo===0?" — operações normalmente não permitidas":lo<=2?" — atenção ao desempenho de aterragem":""}.</p>
+     ${rv?`<p class="swn">Terços reportados a partir da RWY ${esc(r.rwy)}. A aterrar na <b>RWY ${esc(rv)}</b> a ordem inverte: <b class="xm">${[...r.cc].reverse().join("/")}</b>.</p>`:""}</div>`}).join("")+
+  (P.rest.length?`<div class="swr"><div class="swrh"><b>Informação adicional</b></div><div class="dcsrc xm">${esc(P.rest.join(" ").replace(/^\(+|\)+$/g,"").trim())}</div>${(()=>{const t=P.rest.join(" "),L=[];SWS.forEach(([re,f])=>{const m=t.match(re);if(m)L.push(f(m))});return L.map(x=>`<div class="dcf"><span>${esc(x)}</span></div>`).join("")})()}</div>`:"")}
+const SWEX="(SNOWTAM 0124\nLPPT\n12180630 03 5/3/2 100/100/75 NR/06/05 WET/WET SNOW/SLUSH 40\nRWY 03 REDUCED TO 3200. DRIFTING SNOW. TWY A POOR. CHEMICALLY TREATED RWY 03.)";
+function swV(){const T=(h,rows)=>`<table class="xt dct"><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+  return `<div class="row2"><div class="big dcol">
+  <section class="pn"><h2 class="ph">DESCODIFICAR SNOWTAM<span style="flex:1"></span><button class="pill" data-swex>Exemplo</button><button class="pill" data-swclr>Limpar</button></h2><div class="dpad">
+   <textarea id="swIn" class="dcin" rows="5" placeholder="Cole aqui o SNOWTAM: LPPT 12180630 03 5/5/3 100/100/50 NR/NR/04 WET/WET/SLUSH …" spellcheck="false" autocapitalize="characters">${esc(swTx)}</textarea><div id="swOut">${swOut()}</div></div></section>
+  <section class="pn"><h2 class="ph">RCAM · RWYCC E AÇÃO DE TRAVAGEM</h2>${T(["RWYCC","Ação de travagem","Condição da superfície"],RCAM.map(r=>`<tr><td><span class="swcc" style="background:${r[3]}">${r[0]}</span></td><td class="xm"><b>${r[1]}</b></td><td>${esc(r[2])}</td></tr>`).join(""))}
+   <p class="dnote">Pista contaminada: mais de 25 % da superfície coberta. Os RWYCC podem ser baixados ou subidos pelo aeroporto com base em observações e medições.</p></section>
+  <section class="pn"><h2 class="ph">CONDIÇÕES (ITEM G)</h2>${T(["SNOWTAM","Significado"],SWC.map(([a,b])=>`<tr><td class="xm">${a}</td><td>${esc(b)}</td></tr>`).join(""))}</section>
+  </div><aside class="aside">
+  <section class="pn s-att"><h2 class="ph">O QUE VER COMO OOV</h2><div class="dpad dlist"><ul>
+   <li>Os três terços são reportados a partir da pista com o número mais baixo. Para a cabeceira oposta, a ordem inverte (a app mostra-a).</li>
+   <li>O desempenho de aterragem usa o RWYCC e o contaminante previstos para a hora de chegada: confirmar no cálculo de performance da companhia.</li>
+   <li>RWYCC 0 (less than poor): operações normalmente não permitidas.</li>
+   <li>Um SNOWTAM vale no máximo 8 horas. Confirmar sempre se há um mais recente e o ATIS.</li>
+   <li>Ver também comprimento reduzido, montes de neve e taxiways/placa com condição POOR.</li></ul></div></section>
+  <section class="pn"><h2 class="ph">ITENS DO SNOWTAM</h2>${T(["Item","Significado"],SWF.map(([a,b])=>`<tr><td class="xm"><b>${a})</b></td><td>${esc(b)}</td></tr>`).join(""))}
+   <p class="dnote">A–H: cálculo de desempenho (uma linha por pista). I–T: consciência situacional. No texto transmitido as letras normalmente não aparecem; a ordem é esta.</p></section>
+  <section class="pn"><h2 class="ph">COBERTURA E PROFUNDIDADE</h2>${T(["Código","Cobertura"],[["25","10–25 %"],["50","26–50 %"],["75","51–75 %"],["100","76–100 %"],["NR","Menos de 10 % ou seca"]].map(([a,b])=>`<tr><td class="xm"><b>${a}</b></td><td>${b}</td></tr>`).join(""))}
+   <p class="dnote">Profundidade em milímetros, só para neve seca, neve molhada, slush e água acumulada. Nos outros casos aparece NR.</p></section>
+  <p class="dnote">Referência rápida. Prevalecem o ICAO Doc 9981 / Annex 14, o NOTAM/ATIS em vigor e o manual de operações da companhia.</p>
+  </aside></div>`}
+vwE.addEventListener("input",e=>{const t=e.target;
+  if(t.id==="ntIn"){ntTx=t.value;try{localStorage.setItem("occ-nt",ntTx)}catch(_){}$("#ntOut").innerHTML=ntOut();return}
+  if(t.id==="ntQ"){$("#ntQo").innerHTML=ntQo(t.value);return}
+  if(t.id==="swIn"){swTx=t.value;try{localStorage.setItem("occ-sw",swTx)}catch(_){}$("#swOut").innerHTML=swOut();return}});
+vwE.addEventListener("click",e=>{const g=s=>e.target.closest(s);
+  if(g("[data-ntex]")){ntTx=NTEX;try{localStorage.setItem("occ-nt",ntTx)}catch(_){}$("#ntIn").value=ntTx;$("#ntOut").innerHTML=ntOut();return}
+  if(g("[data-ntclr]")){ntTx="";try{localStorage.removeItem("occ-nt")}catch(_){}$("#ntIn").value="";$("#ntOut").innerHTML=ntOut();$("#ntIn").focus();return}
+  if(g("[data-swex]")){swTx=SWEX;try{localStorage.setItem("occ-sw",swTx)}catch(_){}$("#swIn").value=swTx;$("#swOut").innerHTML=swOut();return}
+  if(g("[data-swclr]")){swTx="";try{localStorage.removeItem("occ-sw")}catch(_){}$("#swIn").value="";$("#swOut").innerHTML=swOut();$("#swIn").focus();return}});
 function startWith(k){KEY=k;try{localStorage.setItem("occ-key",k)}catch(_){}LK="occ-"+fnv(k);loadLocal();sel=opDay();lastOp=sel;winStart=addD(fromKey(sel),-BACK);migrateHours();lg.classList.remove("on");render();setSync(false,"A ligar…");sync()}
 if(KEY)startWith(KEY);else{render();showLogin()}
 function rollDay(){const nk=key(new Date()),op=opDay();if(lastOp==null)lastOp=op;if(nk===todayK&&op===lastOp){sbnUpd();if(view==="dash"&&!mod.classList.contains("on")){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName)))renderView()}return}
