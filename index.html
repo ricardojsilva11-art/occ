@@ -1927,7 +1927,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="106";
+const APPV="107";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2586,7 +2586,7 @@ function swBox(v,c,d,cov,big){const r=RCAM.find(x=>x[0]===v),dd=d&&d!=="NR"?" "+
 function swOut(){if(!swTx.trim())return `<p class="xemp">Cole aqui o SNOWTAM (formato ICAO GRF). Ou carregue em “Exemplo”.</p>`;const P=swParse(swTx);
   if(!P.rw.length)return `<p class="xemp">Não encontrei nenhuma pista no formato GRF (ex. <span class="xm">12180630 03 5/5/3 100/100/50 NR/NR/04 WET/WET/SLUSH</span>). SNOWTAM no formato antigo (antes de novembro de 2021) não é descodificado.</p>`;
   const now=Date.now(),W=Math.min(...P.rw.flatMap(r=>r.cc)),wl=swLv(W),wr=RCAM.find(x=>x[0]===W),t=P.rest.join(" "),AL=[];SWS.forEach(([re,f])=>{const m=t.match(re);if(m)AL.push(f(m))});
-  return `<div class="swtop o-${wl[0]}"><div><b class="xm">${esc(P.loc||"SNOWTAM")}</b>${P.n?`<small>SNOWTAM ${esc(P.n)}</small>`:""}</div><div class="swv"><span class="swcc" style="background:${wr[3]}">${W}</span><span><b>${esc(wr[1]==="—"?"DRY":wr[1])}</b><small>${esc(wl[1])}</small></span></div></div>`+
+  return `<div class="swtop o-${wl[0]}"><div><b class="xm">${esc(P.loc||"SNOWTAM")}</b>${P.n?`<small>SNOWTAM ${esc(P.n)}</small>`:""}</div><div class="swv"><span class="swcc" style="background:${wr[3]}">${W}</span><span><b>${esc(wr[1]==="—"?"DRY":wr[1])}</b><small>${esc(wl[1])}</small>${(()=>{const r=P.rw.find(x=>x.cc.includes(W));if(!r||W>=6)return "";const i=r.cc.indexOf(W),T=["toque","meio","fim"],rv=swRev(r.rwy);return `<small>Origem: RWY ${esc(r.rwy)}, terço do ${T[i]}${rv?` (a aterrar na ${esc(rv)} é o do ${T[2-i]})`:""}${(r.cnd||[])[i]?" · "+esc(r.cnd[i]):""}</small>`})()}</span></div></div>`+
   (AL.length?`<div class="swal">${AL.map(([x,k])=>`<span class="swa k${k}">${k===2?"⚠ ":""}${esc(x)}</span>`).join("")}</div>`:"")+
   P.rw.map(r=>{const o=swObs(r.tm),age=(now-o)/36e5,rv=swRev(r.rwy),cc=r.cc,cn=r.cnd||[],dp=r.dep||[],cv=r.cov||[];
     return `<div class="swr"><div class="swrh"><b class="xm">RWY ${esc(r.rwy)}${rv?"/"+esc(rv):""}</b><span class="xm">${hz(o.toISOString())}</span><span class="${age>8?"t-crit":"xmu"}">${age>8?"⚠ mais de 8 h · procurar SNOWTAM mais recente":age>=0?"há "+swAge(age):""}</span>${r.w?`<span class="xmu">largura ${esc(r.w)} m</span>`:""}</div>
