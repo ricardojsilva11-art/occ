@@ -1927,7 +1927,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="108";
+const APPV="109";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2575,9 +2575,11 @@ function swParse(tx){const T=String(tx||"").toUpperCase().replace(/\r/g,"").repl
     x=s.match(/^(\d{2})(?!\d|\/)\s*/);if(x&&!/^\d{2}\s*[LCR]?\s+(?:REDUCED|SNOWBANK)/.test(s)){r.w=x[1];s=s.slice(x[0].length)}
     out.rw.push(r);if(s.trim())out.rest.push(s.trim())});
   if(!H.length)out.rest.push(T.trim());return out}
-const SWS=[[/RWY\s*(\d{2}[LCR]?)\s+REDUCED TO\s+(\d+)/,m=>[`RWY ${m[1]} reduzida a ${m[2]} m`,2]],[/DRIFTING SNOW/,()=>["Neve arrastada (drifting snow)",1]],[/LOOSE SAND/,()=>["Areia solta na pista",1]],
- [/CHEMICALLY TREATED/,()=>["Pista com tratamento químico",0]],[/(?:RWY\s*(\d{2}[LCR]?)\s+)?ADJ(?:ACENT)?\s+SNOW ?BANKS?/,m=>[(m[1]?"RWY "+m[1]+": m":"M")+"ontes de neve junto à pista",1]],[/TWY[^.]*SNOW ?BANK|SNOW ?BANK[^.]*TWY/,()=>["Montes de neve em taxiway",1]],
- [/RWY\s*(\d{2}[LCR]?)\s+SNOW ?BANKS?(?!\s*TWY)/,m=>[`RWY ${m[1]}: montes de neve na pista`,2]],[/(TWY\s+[A-Z0-9]+(?:\s+[A-Z0-9]+)*?)\s+POOR/,m=>[`${m[1]} POOR`,2]],[/APRON[^.]*POOR/,()=>["Placa (apron) POOR",2]],[/\bMU\b|FRICTION/,()=>["Atrito medido reportado (informativo)",0]]];
+const SWSIDE={LR:"L & R",L:"L side",R:"R side"};
+const swBank=(r,sd,d)=>`Snowbank RWY ${r}${sd?" · "+SWSIDE[sd]:""}${d?` · ${+d} m FM CL`:""}`;
+const SWS=[[/RWY\s*(\d{2}[LCR]?)\s+REDUCED TO\s+(\d+)/,m=>[`RWY ${m[1]} length reduced to ${m[2]} m`,2]],[/DRIFTING SNOW/,()=>["Drifting snow",1]],[/LOOSE SAND/,()=>["Loose sand on RWY",1]],
+ [/CHEMICALLY TREATED/,()=>["RWY chemically treated",0]],[/(?:RWY\s*(\d{2}[LCR]?)\s+)?ADJ(?:ACENT)?\s+SNOW ?BANKS?/,m=>[`Snowbanks adjacent to RWY${m[1]?" "+m[1]:""}`,1]],[/TWY\s*([A-Z0-9]+)?[^.]*SNOW ?BANK|SNOW ?BANK[^.]*TWY\s*([A-Z0-9]+)?/,m=>[`Snowbank on TWY${m[1]||m[2]?" "+(m[1]||m[2]):""}`,1]],
+ [/RWY\s*(\d{2}[LCR]?)\s+SNOW ?BANKS?(?!\s*TWY)\s*(LR|L|R)?\s?(\d+)?/,m=>[swBank(m[1],m[2],m[3]),2]],[/(TWY\s+[A-Z0-9]+(?:\s+[A-Z0-9]+)*?)\s+POOR/,m=>[`${m[1]} POOR`,2]],[/APRON[^.]*POOR/,()=>["APRON POOR",2]],[/\bMU\b|FRICTION/,()=>["Measured friction reported (info only)",0]]];
 function swObs(tm){const n=new Date(),mo=+tm.slice(0,2)-1;let y=n.getUTCFullYear();if(mo>n.getUTCMonth()+1)y--;return new Date(Date.UTC(y,mo,+tm.slice(2,4),+tm.slice(4,6),+tm.slice(6,8)))}
 const swLv=v=>v>=5?["ok","Sem restrição de contaminação"]:v>=3?["att","Contaminada · confirmar performance de aterragem"]:v>=1?["crit","Travagem fraca · performance muito limitada"]:["crit","LESS THAN POOR · operações normalmente não permitidas"];
 const swAge=h=>h<0?"":h<1?Math.round(h*60)+" min":Math.floor(h)+" h "+String(Math.round(h%1*60)).padStart(2,"0");
@@ -2594,15 +2596,15 @@ function swOut(){if(!swTx.trim())return `<p class="xemp">Cole aqui o SNOWTAM (fo
      ${rv?`<div class="swd"><span class="swdl">Aterrar <b class="xm">${esc(rv)}</b></span><div class="swbs">${[2,1,0].map(i=>swBox(cc[i],cn[i],dp[i],cv[i],1)).join("")}</div></div>`:""}
      <div class="swleg"><span>Toque</span><span>Meio</span><span>Fim</span></div></div>`}).join("")+
   (P.rest.length?swSA(t):"")}
-/* itens I–T (consciência situacional): frase a frase, com tradução operacional e o texto original por baixo */
-const SWG=[[/\bRWY\s*(\d{2}[LCR]?)\s+REDUCED TO\s+(\d+)\s*M?\b/g,"RWY $1 reduzida a $2 m"],[/DRIFTING SNOW/g,"neve arrastada pelo vento"],[/LOOSE SAND/g,"areia solta"],[/CHEMICALLY TREATED/g,"tratada quimicamente"],
- [/\bADJ(?:ACENT)? SNOW ?BANKS?\b/g,"montes de neve junto à pista"],[/SNOW ?BANKS?/g,"montes de neve na pista"],[/SNOW REMOVAL/g,"remoção de neve"],[/\bIN PROGRESS\b/g,"em curso"],[/\bNOT CLEARED\b/g,"não limpa"],[/\bCLEARED\b/g,"limpa"],[/\bCLSD\b|\bCLOSED\b/g,"fechada"],
- [/\bNEXT (?:OBS|OBSERVATION|ASSESSMENT)\b/g,"próxima avaliação"],[/\bADJ(?:ACENT)?\b/g,"junto a"],[/\bFM CL\b/g,"do eixo"],[/\bFM\b/g,"de"],[/\bTWYS\b/g,"taxiways"],[/\bTWY\b/g,"taxiway"],[/\bAPRONS?\b/g,"placa"],
- [/\bRWYS\b/g,"pistas"],[/\bPOOR\b/g,"POOR (fraca)"],[/\bGOOD\b/g,"GOOD (boa)"],[/\bMEDIUM\b/g,"MEDIUM (média)"],[/\bALL\b/g,"todas"],[/\bAVBL\b/g,"disponível"],[/\bU\/S\b/g,"fora de serviço"],[/\bTHR\b/g,"cabeceira"],
- [/\bSFC\b/g,"superfície"],[/\bPATCHES\b/g,"manchas"],[/\bSANDED\b/g,"com areia"],[/\bDE-?ICING\b/g,"descongelamento"],[/\bTREATED\b/g,"tratada"],[/\bAND\b/g,"e"],[/\bWITH\b/g,"com"],[/\bBTN\b/g,"entre"],[/\bEXC\b/g,"exceto"],
- [/\bLR\s?(\d+)\b/g,"esq. e dir. a $1 m"],[/\bL\s?(\d+)\b(?!\s*M\b)/g,"à esquerda a $1 m"],[/\bR\s?(\d+)\b(?!\s*M\b)/g,"à direita a $1 m"],[/\bLR\b/g,"esq. e dir."],[/\bFRICTION\b|\bMU\b/g,"atrito medido"],[/\bREDUCED\b/g,"reduzida"],[/\bREMARKS?\b|\bRMK\b/g,"observação"],[/\bCONDITIONS?\b/g,"condição"],[/\bSNOW\b/g,"neve"],[/\bWET\b/g,"molhada"],[/\bICE\b/g,"gelo"]];
+/* itens I–T (consciência situacional): linguagem operacional, com o texto original por baixo quando é diferente */
+function swLine(x){let m;
+  if(m=x.match(/^RWY\s*(\d{2}[LCR]?)\s+SNOW ?BANKS?\s*(LR|L|R)?\s?(\d+)?\s*(?:M\b)?\s*(?:FM\s*CL)?$/))return [swBank(m[1],m[2],m[3]),1];
+  if(m=x.match(/^(?:RWY\s*(\d{2}[LCR]?)\s+)?ADJ(?:ACENT)?\s+SNOW ?BANKS?/))return [`Snowbanks adjacent to RWY${m[1]?" "+m[1]:""}`,1];
+  if(m=x.match(/RWY\s*(\d{2}[LCR]?)\s+REDUCED TO\s+(\d+)/))return [`RWY ${m[1]} length reduced to ${m[2]} m`,1];
+  if(/^DRIFTING SNOW$/.test(x))return ["Drifting snow",1];if(/^LOOSE SAND/.test(x))return ["Loose sand on RWY",1];if(/CHEMICALLY TREATED/.test(x))return [x.replace(/^CHEMICALLY TREATED\s*/,"RWY chemically treated ").trim(),0];
+  return [x,/POOR|CLSD|CLOSED/.test(x)?1:0]}
 function swSA(t){const L=t.replace(/^\(+|\)+$/g,"").split(/\.\s+|\.$|\n+/).map(x=>x.replace(/\s+/g," ").trim()).filter(x=>x&&x!==")");if(!L.length)return "";
-  return `<div class="swr"><div class="swrh"><b>Restante informação (itens I a T)</b></div>${L.map(x=>{let y=x;SWG.forEach(([re,r])=>{y=y.replace(re,r)});const k=/POOR|CLSD|CLOSED|REDUCED|SNOW ?BANK/.test(x);return `<div class="swsa${k?" k":""}"><span>${k?"⚠ ":""}${esc(y.charAt(0).toUpperCase()+y.slice(1))}</span><small class="xm">${esc(x)}</small></div>`}).join("")}</div>`}
+  return `<div class="swr"><div class="swrh"><b>Outras informações (itens I a T)</b></div>${L.map(x=>{const [y,k]=swLine(x);return `<div class="swsa${k?" k":""}"><span>${k?"⚠ ":""}${esc(y)}</span>${y!==x?`<small class="xm">${esc(x)}</small>`:""}</div>`}).join("")}</div>`}
 const SWEX="(SNOWTAM 0124\nLPPT\n12180630 03 5/3/2 100/100/75 NR/06/05 WET/WET SNOW/SLUSH 40\nRWY 03 REDUCED TO 3200. DRIFTING SNOW. TWY A POOR. CHEMICALLY TREATED RWY 03.)";
 function swV(){const T=(h,rows)=>`<table class="xt dct"><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
   return `<div class="row2"><div class="big dcol">
