@@ -20,6 +20,18 @@ CREATE INDEX docs_srv ON docs(uid, srv);
 2. Edit code → colar `worker/worker.js` → Deploy
 3. Settings → Bindings → Add → D1 database → nome da variável `DB` → base `occ`
 
+### Deploy automático
+
+Cada push para `main` que mexa em `worker/` publica o servidor pelo GitHub Actions (`.github/workflows/deploy-worker.yml`, configuração em `worker/wrangler.toml`).
+Precisa, uma vez, dos segredos do repositório `CLOUDFLARE_API_TOKEN` (modelo «Edit Cloudflare Workers») e `CLOUDFLARE_ACCOUNT_ID`. Sem eles o deploy é saltado.
+
+### Segurança do servidor
+
+- CORS só para `https://ricardojsilva11-art.github.io` (outras origens: variável `ORIGENS`).
+- Por endereço IP e por dia: no máximo 10 códigos novos (`NOVOS_POR_DIA`) e 20 códigos desconhecidos diferentes; depois disso o IP fica bloqueado até ao dia seguinte (UTC). Quem tenta adivinhar códigos fica travado depressa; quem sincroniza várias vezes com o seu próprio código não conta.
+- Cada código guarda no máximo 5000 documentos (`MAX_DOCS`) de até 250 KB; pedidos acima de 30 MB são recusados.
+- Usa um código pessoal com 12 ou mais caracteres, misturando letras e números.
+
 ## Publicar a app
 
 Settings → Pages → Branch `main` / pasta `/ (root)` → Save.

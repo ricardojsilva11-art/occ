@@ -1,0 +1,13 @@
+# Servidor do OC Diário (Cloudflare Worker "occ-api").
+# Deploy automático pelo GitHub Actions (.github/workflows/deploy-worker.yml) em cada push para main que mexa em worker/.
+# keep_vars mantém as variáveis definidas no painel (ORIGENS, NOVOS_POR_DIA, MAX_DOCS).
+name = "occ-api"
+main = "worker.js"
+compatibility_date = "2026-11-24"
+workers_dev = true
+keep_vars = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "occ"
+database_id = "98130675-d2bc-4002-aeea-e42369ad6dbb"

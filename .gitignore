@@ -1,3 +1,5 @@
 # MEL: manual interno, nunca no repositório público
 mel-*.json
 *.pdf
+.wrangler/
+node_modules/
