@@ -513,6 +513,12 @@ input,textarea{font-size:14px;min-height:38px}
 .ergl{padding:8px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:13px}.ergl div{display:flex;gap:10px}.ergl b{color:var(--yT);min-width:14px}
 .ergf{margin:0;padding:8px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute)}
 .ntraw{margin-top:12px}.ntraw summary{cursor:pointer;color:var(--acc);font-size:13px;padding:6px 0}
+.colh{cursor:pointer;user-select:none;position:relative}.colh:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.colc{margin-left:auto;width:22px;height:22px;flex:none;display:inline-grid;place-items:center;border-radius:4px;color:var(--mute)}.colc::before{content:"▾";font-size:13px;transition:transform .15s}
+.colh .colc:only-child{margin-left:auto}.ph .colc,.nth .colc,.swrh .colc{margin-left:8px}.ph>span[style*="flex:1"]~.colc,.ph .lk~.colc{margin-left:8px}
+.isCol>.colh .colc::before{transform:rotate(-90deg)}.colh:hover .colc{background:rgb(255 255 255/.06);color:var(--ink)}
+.isCol>*:not(.colh){display:none!important}.isCol>.colh{border-bottom:0}
+.swrh.colh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.swrh .colc{margin-left:auto}
 /* telemóvel e tablet estreito: menu passa para barra inferior */
 @media(max-width:760px){
  .app{display:block}
@@ -1524,6 +1530,18 @@ $("#dgo").addEventListener("change",e=>{if(e.target.value){goDay(e.target.value)
 $("#bell").onclick=()=>setView("dash");
 $("#tstat").addEventListener("click",e=>{const b=e.target.closest("[data-tst]");if(b){fwF=b.dataset.tst;setView("fw")}});
 const vwE=$("#vw");
+/* Janelas recolhíveis: tocar no título esconde/mostra; fica guardado por módulo e título */
+let colS=new Set();try{colS=new Set(JSON.parse(localStorage.getItem("occ-colw")||"[]"))}catch(_){}
+const COLSEL=".pn>.ph,.swr>.swrh,.ntc>.nth";
+const colKey=h=>{let t="";if(h.classList.contains("swrh")){const b=h.querySelector("b");t=b?b.textContent:h.textContent}else{h.childNodes.forEach(n=>{if(n.nodeType===3)t+=n.textContent;else if(n.tagName==="B"&&!t)t+=n.textContent})}
+  t=t.replace(/\s+/g," ").replace(/\d+\s*$/,"").trim()||h.textContent.replace(/\s+/g," ").slice(0,40);return view+"|"+t};
+function colApply(){vwE.querySelectorAll(COLSEL).forEach(h=>{const p=h.parentElement,k=colKey(h);
+  if(!h.classList.contains("colh")){h.classList.add("colh");h.setAttribute("tabindex","0");h.setAttribute("role","button");const i=document.createElement("span");i.className="colc";i.setAttribute("aria-hidden","true");h.appendChild(i)}
+  const c=colS.has(k);p.classList.toggle("isCol",c);h.setAttribute("aria-expanded",c?"false":"true");h.title=c?"Mostrar":"Esconder"})}
+function colTog(h){const k=colKey(h);colS.has(k)?colS.delete(k):colS.add(k);try{localStorage.setItem("occ-colw",JSON.stringify([...colS]))}catch(_){}colApply()}
+vwE.addEventListener("click",e=>{const h=e.target.closest(".colh");if(!h||e.target.closest("button,a,input,textarea,select,summary,label"))return;e.stopPropagation();colTog(h)},true);
+vwE.addEventListener("keydown",e=>{const h=e.target.closest(".colh");if(h&&e.target===h&&(e.key==="Enter"||e.key===" ")){e.preventDefault();colTog(h)}});
+{let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;colApply()})}).observe(vwE,{childList:true,subtree:true})}
 vwE.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
   if(x=g("[data-pdx]")){const id=x.dataset.pdx,p=(cfg.pend||[]).find(y=>y.id===id);if(p){p.done=new Date().toISOString();saveCfg();renderView();toast("Pendente fechado",()=>{p.done=null;saveCfg();renderView()})}return}
   if(x=g("[data-pdre]")){const p=(cfg.pend||[]).find(y=>y.id===x.dataset.pdre);if(p){p.done=null;saveCfg();renderView()}return}
@@ -1945,7 +1963,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="114";
+const APPV="115";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
