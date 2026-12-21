@@ -495,6 +495,18 @@ input,textarea{font-size:14px;min-height:38px}
 .fleetb{height:40px;margin:2px 0 6px 46px;color:#fff}
 @media(max-width:560px){.flc{grid-template-columns:1fr 1fr}.flc>div:first-child{grid-column:1/-1}.fleetb{margin-left:0;width:100%}}
 .tmv{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;z-index:2}.tmv button{width:34px;height:30px;border-radius:6px;background:rgb(0 0 0/.45);color:#fff;font-size:12px;border:1px solid rgb(255 255 255/.25)}.tmv button:hover{background:rgb(0 0 0/.65)}
+.nthd{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;padding:10px 14px;background:var(--card2);border:1px solid var(--line);border-radius:8px}.nthd small,.ntx small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}.nthd b{font-size:15px}
+.nthl{margin:16px 0 6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.ntc{border:1px solid #6B5A2E;border-radius:8px;overflow:hidden;margin-bottom:12px}.nth{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:rgb(229 173 69/.12)}.nth b{font-size:16px}.nts{font-weight:700;color:var(--yT)}
+.ntt{width:100%;border-collapse:collapse}.ntt th{text-align:left}.ntt td{white-space:normal;vertical-align:top}.ntt td:first-child{text-transform:uppercase;font-size:12px;font-weight:600}.ntt .nn{text-align:center;width:70px;font-weight:700}
+.ntt .dv{color:var(--rT);font:700 14px "IBM Plex Mono",monospace}.ntt .dv small{display:block;font:400 12px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.ntx{display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 14px;border-top:1px solid var(--line)}
+.ergc{border-top:1px solid var(--line);background:rgb(224 82 82/.05)}.ergh{display:flex;gap:10px;align-items:baseline;padding:10px 14px}.ergh b{font-size:20px;color:var(--rT)}.ergh span{font-weight:600}
+.ergg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:1px solid var(--line)}.ergg>div{background:var(--card);padding:8px 12px;font-size:13px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.ergg>div.k{background:color-mix(in srgb,var(--r) 8%,var(--card))}
+.ergg small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--mute);text-transform:uppercase;margin-bottom:2px}
+.ergl{padding:8px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:13px}.ergl div{display:flex;gap:10px}.ergl b{color:var(--yT);min-width:14px}
+.ergf{margin:0;padding:8px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute)}
+.ntraw{margin-top:12px}.ntraw summary{cursor:pointer;color:var(--acc);font-size:13px;padding:6px 0}
 /* telemóvel e tablet estreito: menu passa para barra inferior */
 @media(max-width:760px){
  .app{display:block}
@@ -1927,7 +1939,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="109";
+const APPV="110";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2519,10 +2531,83 @@ function ntDecode(tx){const out=[];String(tx||"").split(/\n/).forEach(line=>{con
   const reA=/\b(\d{3}-\d{8})\b/g;while(m=reA.exec(U))add("a"+m[1],"AWB "+m[1],"Número da carta de porte aéreo da remessa.");
   const reU=/\b((?:AKE|AKH|AKN|AAP|AMA|AMJ|PMC|PAG|PLA|PKC|ALF|DQF|RKN|RAP|AAU)\d{4,5}[A-Z0-9]{2})\b/g;while(m=reU.exec(U))add("d"+m[1],m[1],"ULD (contentor ou palete) onde a carga está.");
   out.push({L,f})});return out}
+/* --- NOTOC no formato TAP (SPECIAL LOAD NOTIFICATION TO CAPTAIN): leitura completa + ficha ICAO Doc 9481 Table 4-1 --- */
+const T41={1:["Explosion may cause structural failure","Fire and/or explosion","As indicated by the drill letter(s)","Use 100% oxygen; no smoking","All agents according to availability; use standard fire procedure","Possible abrupt loss of pressurization"],
+ 2:["Gas, non-flammable, pressure may create hazard in fire","Minimal","As indicated by the drill letter(s)","Use 100% oxygen; establish and maintain maximum ventilation for “A”, “i” or “P” drill letter","All agents according to availability; use standard fire procedure","Possible abrupt loss of pressurization"],
+ 3:["Flammable liquid or solid","Fire and/or explosion","Smoke, fumes and heat, and as indicated by the drill letter(s)","Use 100% oxygen; establish and maintain maximum ventilation; no smoking; minimum electrics","All agents according to availability; no water on “W” drill letter","Possible abrupt loss of pressurization"],
+ 4:["Spontaneously combustible or pyrophoric when exposed to air","Fire and/or explosion","Smoke, fumes and heat, and as indicated by the drill letter(s)","Use 100% oxygen; establish and maintain maximum ventilation","All agents according to availability; no water on “W” drill letter","Possible abrupt loss of pressurization; minimum electrics if “F” or “H” drill letter"],
+ 5:["Oxidizer, may ignite other materials, may explode in heat of a fire","Fire and/or explosion, possible corrosion damage","Eye, nose and throat irritation; skin damage on contact","Use 100% oxygen; establish and maintain maximum ventilation","All agents according to availability; no water on “W” drill letter","Possible abrupt loss of pressurization"],
+ 6:["Toxic*, may be fatal if inhaled, ingested, or absorbed by skin","Contamination with toxic* liquid or solid","Acute toxicity, effects may be delayed","Use 100% oxygen; establish and maintain maximum ventilation; do not touch without gloves","All agents according to availability; no water on “W” drill letter","Possible abrupt loss of pressurization; minimum electrics if “F” or “H” drill letter"],
+ 7:["Radiation from broken/unshielded packages","Contamination with spilled radioactive material","Exposure to radiation, and personnel contamination","Do not move packages; avoid contact","All agents according to availability","Call for a qualified person to meet the aircraft"],
+ 8:["Corrosive, fumes disabling if inhaled or in contact with skin","Possible corrosion damage","Eye, nose and throat irritation; skin damage on contact","Use 100% oxygen; establish and maintain maximum ventilation; do not touch without gloves","All agents according to availability; no water on “W” drill letter","Possible abrupt loss of pressurization; minimum electrics if “F” or “H” drill letter"],
+ 9:["No general inherent hazard","As indicated by the drill letter","As indicated by the drill letter","Use 100% oxygen; establish and maintain maximum ventilation if “A” drill letter","All agents according to availability","None"],
+ 10:["Gas, flammable, high fire risk if any ignition source present","Fire and/or explosion","Smoke, fumes and heat, and as indicated by the drill letter","Use 100% oxygen; establish and maintain maximum ventilation; no smoking; minimum electrics","All agents according to availability","Possible abrupt loss of pressurization"],
+ 11:["Infectious substances may affect humans or animals if inhaled, ingested or absorbed through the mucous membrane or an open wound","Contamination with Infectious substances","Delayed infection to humans or animals","Do not touch. Minimum re-circulation and ventilation in affected area","All agents according to availability. No water on “Y” drill letter","Call for a qualified person to meet the aircraft"],
+ 12:["Fire, heat, smoke, toxic and flammable vapour","Fire and/or explosion","Smoke, fumes, heat","Use 100% oxygen; establish and maintain maximum ventilation","All agents according to availability. Use water if available","Possible abrupt loss of pressurization; consider landing immediately"]};
+const T41H=["Risco inerente","Risco para o avião","Risco para os ocupantes","Derrame ou fuga","Combate a incêndio","Considerações adicionais"];
+const T41L={A:"ANAESTHETIC",C:"CORROSIVE",E:"EXPLOSIVE",F:"FLAMMABLE",H:"HIGHLY IGNITABLE",i:"IRRITANT / TEAR PRODUCING",L:"OTHER HAZARD LOW OR NONE",M:"MAGNETIC",N:"NOXIOUS",P:"TOXIC (POISON)",S:"SPONTANEOUSLY COMBUSTIBLE OR PYROPHORIC",W:"IF WET GIVES OFF TOXIC OR FLAMMABLE GAS",X:"OXIDIZER",Y:"DEPENDING ON THE TYPE OF INFECTIOUS SUBSTANCE, THE APPROPRIATE NATIONAL AUTHORITY MAY BE REQUIRED TO QUARANTINE INDIVIDUALS, ANIMALS, CARGO AND THE AIRCRAFT",Z:"AIRCRAFT CARGO FIRE SUPPRESSION SYSTEM MAY NOT EXTINGUISH OR CONTAIN THE FIRE; CONSIDER LANDING IMMEDIATELY"};
+const T41G="1. Complete appropriate aircraft emergency procedures · 2. Consider landing as soon as practicable · 3. Use drill from the chart";
+const ntQty=s=>/^\d+(?:[.,]\d+)?\s?(?:KG|K|L|G|LT|LTR)$/i.test(s);
+const ntCls=s=>/^(?:[1-9](?:\.\d)?[A-S]?)$/.test(s);
+function ntParse(tx){const t=String(tx||"").replace(/\r/g,""),U=t.toUpperCase();if(!/DANGEROUS GOODS|EMERGENCY RESPONSE CODE|SPECIAL LOAD NOTIFICATION/.test(U))return null;
+  const L=t.split("\n"),R={hdr:null,items:[],other:[],si:[],phone:""};
+  const hi=L.findIndex(l=>/\bFROM\b.*\bFLIGHT\b/i.test(l));if(hi>=0&&L[hi+1]){const w=L[hi+1].trim().split(/\s+/);if(w.length>=4)R.hdr={from:w[0],flt:w[1],date:w[2],reg:w[3]}}
+  const pm=U.match(/EMERGENCY TELEPHONE NUMBER\s*[:.]?\s*([+\d][\d ]{5,})/);if(pm)R.phone=pm[1].trim();
+  const dgS=L.findIndex(l=>/\*+\s*DANGEROUS GOODS/i.test(l)),osS=L.findIndex(l=>/\*+\s*OTHER SPECIAL LOADS/i.test(l)),siS=L.findIndex(l=>/^\s*SI\b/i.test(l));
+  const dg=L.slice(dgS>=0?dgS+1:0,osS>=0?osS:(siS>=0?siS:L.length));let cur=null;
+  dg.forEach(raw=>{const l=raw.trim();if(!l||/^[-*=]+$/.test(l)||/^TO\s+AWB|^COMP\b|^CAT\b|^CODE\b/i.test(l)||/\bNR\s+RSK\b/i.test(l))return;
+    let m;if(m=l.match(/^(\d{1,2})\s+([A-Z].*)$/i)){cur={seq:m[1],psn:m[2].trim(),erc:"",to:"",awb:"",cl:"",un:"",sub:"",pcs:"",qty:"",cat:"",pg:"",imp:"",cao:"",pos:"",uld:""};R.items.push(cur);return}
+    if(!cur)return;
+    if(m=l.match(/(?:EMERGENCY RESPONSE CODE|\bERC\b|DRILL CODE)\s*[:.]?\s*(\S+)/i)){cur.erc=m[1].replace(/^(\d{1,2})I/,"$1i");return}
+    const w=l.split(/\s+/);
+    if(!cur.to&&/^[A-Z]{3}$/i.test(w[0])&&w.some(x=>/^(UN|ID)\d{0,4}$/i.test(x))){
+      cur.to=w[0].toUpperCase();let i=1;if(w[i]&&/^\d[\d-]{5,}$/.test(w[i])){cur.awb=w[i];i++}
+      if(w[i]&&ntCls(w[i].toUpperCase())){cur.cl=w[i].toUpperCase();i++}
+      if(w[i]&&/^(UN|ID)(\d{4})?$/i.test(w[i])){const mm=w[i].match(/^(UN|ID)(\d{4})?$/i);cur.unp=mm[1].toUpperCase();if(mm[2])cur.un=mm[2];i++}
+      if(w[i]&&/^\d{4}$/.test(w[i])&&!cur.un&&(w[i+1]&&!ntQty(w[i+1])||!w[i+1])){cur.un=w[i];i++}
+      const rest=w.slice(i).map(x=>x.toUpperCase());let ii=rest.findIndex(x=>ntImp(x)&&x.length===3);if(ii<0)ii=rest.length;
+      const mid=rest.slice(0,ii);for(let k=0;k<mid.length-1;k++)if(/^\d+(?:[.,]\d+)?$/.test(mid[k])&&/^(KG|K|L|G|LT|LTR)$/.test(mid[k+1])){mid.splice(k,2,mid[k]+mid[k+1]);break}
+      let qi=mid.findIndex(ntQty);if(qi<0){const ti=mid.findIndex(x=>/^\d+\.\d+$/.test(x));qi=ti}
+      if(qi>=0){cur.qty=mid[qi].replace(/(\d)(KG|K|L|G|LT|LTR)$/i,"$1 $2").replace(/ K$/," KG");const pre=mid.slice(0,qi);if(pre.length){cur.pcs=pre[pre.length-1];cur.sub=pre.slice(0,-1).join(" ")}
+        mid.slice(qi+1).forEach(x=>{if(/^(I|II|III)$/.test(x))cur.pg=x;else if(/^(I|II|III)-?(W|WHITE|Y|YELLOW)/.test(x)||/WHITE|YELLOW/.test(x))cur.cat=x;else cur.sub=cur.sub||""})}
+      else{cur.pcs=mid[0]||"";cur.sub=mid.slice(1).join(" ")}
+      const aft=rest.slice(ii);if(aft[0]){cur.imp=aft[0];if(/^[YN]$/.test(aft[1]||"")){cur.cao=aft[1];cur.pos=aft[2]||""}else cur.pos=aft[1]||""}
+      return}
+    if(cur.to){w.forEach(x=>{const X=x.toUpperCase();if(/^\d{4}$/.test(X)&&!cur.un)cur.un=X;else if(/^(UN|ID)\d{4}$/.test(X)&&!cur.un)cur.un=X.slice(2);else if(/^[A-Z]{3}\d{4,5}[A-Z0-9]{2}$/.test(X)&&!cur.uld)cur.uld=X;else if(/^\d[\d-]{5,}$/.test(X)&&!cur.awb)cur.awb=X})}});
+  if(osS>=0)R.other=L.slice(osS+1,siS>osS?siS:L.length).map(x=>x.trim()).filter(x=>x&&!/^[-*=]+$/.test(x)&&!/^TO\s+AWB|^CODE\b/i.test(x));
+  if(siS>=0)R.si=L.slice(siS+1).map(x=>x.trim()).filter(x=>x&&!/^[-*=]+$/.test(x)&&!/LOADING SUPERVISOR|CAPTAIN|NAME AND SIGNATURE|EMERGENCY TELEPHONE/i.test(x));
+  return R}
+function ntCard(e){const d=ntErg(e);if(!d)return `<p class="xemp">Código ERG “${esc(e)}” não reconhecido.</p>`;const r=T41[d.n];
+  return `<div class="ergc"><div class="ergh"><b class="xm">${esc(e)}</b><span>Drill ${d.n} · ${esc(r[0])}</span></div>
+   <div class="ergg">${T41H.map((h,i)=>`<div class="${i===3||i===4?"k":""}"><small>${h}</small><span>${esc(r[i])}</span></div>`).join("")}</div>
+   ${d.L.length?`<div class="ergl">${d.L.map(([l])=>`<div><b class="xm">${l}</b><span>${esc(T41L[l]||"")}</span></div>`).join("")}</div>`:""}
+   <p class="ergf">${esc(T41G)}</p></div>`}
+function ntItem(it){const u=UNL[it.un],c=it.cl.replace(/[A-S]$/,""),cd=DGCL.find(x=>x[0]===c)||(c.startsWith("1")?DGCL[0]:null),im=it.imp&&ntImp(it.imp);
+  const row=(n,lab,val,note)=>`<tr><td>${lab}</td><td class="xm nn">${n}</td><td class="dv">${val?esc(val):"<span class=\"xmu\">—</span>"}${note?`<small>${esc(note)}</small>`:""}</td></tr>`;
+  const sub=it.sub||"";
+  return `<div class="ntc"><div class="nth"><span class="xm nts">${esc(it.seq)}</span><b>${esc(it.psn)}</b>${it.erc?`<span class="bdg k-att xm">ERC ${esc(it.erc)}</span>`:""}${it.cao==="Y"?`<span class="bdg k-crit">CAO</span>`:""}</div>
+   <table class="xt ntt"><thead><tr><th>INFORMATION</th><th>NUMBER</th><th>DATA</th></tr></thead><tbody>
+    ${row(1,"Emergency response drill code",it.erc,it.erc&&ntErg(it.erc)?"Drill "+ntErg(it.erc).n+": "+T41[ntErg(it.erc).n][0]:"")}
+    ${row(2,"Proper shipping name",it.psn,u?u[0]:"")}
+    ${row(3,"Class/division (for class 1 the compatibility group)",it.cl,cd?cd[1]:"")}
+    ${row(4,"UN number",it.un?(it.unp||"UN")+" "+it.un:"",u?"":"")}
+    ${row(5,"Subsidiary risk",sub||"NONE",sub&&DGCL.find(x=>x[0]===sub)?DGCL.find(x=>x[0]===sub)[1]:"")}
+    ${row(6,"Quantity",it.cat&&/^\d+(?:\.\d+)?$/.test(it.qty)?"TI "+it.qty:it.qty,(it.pcs?it.pcs+" volume(s)":"")+(it.cat&&/^\d+(?:\.\d+)?$/.test(it.qty)?" · índice de transporte (radioativo)":""))}
+    ${row(7,"Location",it.pos,"")}
+    ${row(8,"ULD code (if applicable)",it.uld,"")}
+   </tbody></table>
+   <div class="ntx">${[["Destino",it.to],["AWB",it.awb],["Volumes",it.pcs],["Código IMP",it.imp+(im?" · "+im[1]:"")],["CAO (só cargueiro)",it.cao==="Y"?"SIM":it.cao==="N"?"Não":""],["Grupo de embalagem",it.pg],["Radioativo (cat.)",it.cat]].filter(x=>x[1]&&x[1].trim()).map(([a,b])=>`<span><small>${a}</small><b class="xm">${esc(b)}</b></span>`).join("")}</div>
+   ${it.erc?ntCard(it.erc):""}</div>`}
+function ntFull(R){const h=R.hdr;
+  return `${h?`<div class="nthd">${[["From",h.from],["Flight",h.flt],["Date",h.date],["A/C reg",h.reg]].map(([a,b])=>`<span><small>${a}</small><b class="xm">${esc(b)}</b></span>`).join("")}${R.phone?`<span><small>Emergency phone</small><b class="xm">${esc(R.phone)}</b></span>`:""}</div>`:""}
+   <div class="nthl"><b>Dangerous goods · ${R.items.length}</b></div>${R.items.length?R.items.map(ntItem).join(""):`<p class="xemp">Sem mercadorias perigosas neste NOTOC.</p>`}
+   ${R.other.length?`<div class="nthl"><b>Other special loads</b></div><div class="dcsrc" style="border:1px solid var(--line);border-radius:8px">${esc(R.other.join("\n"))}</div>`:""}
+   ${R.si.length?`<div class="nthl"><b>SI</b></div><div class="dcsrc" style="border:1px solid var(--line);border-radius:8px">${esc(R.si.join("\n"))}</div>`:""}`}
 function ntOut(){const R=ntDecode(ntTx);if(!ntTx.trim())return `<p class="xemp">Cole aqui o texto do NOTOC (ou parte dele) para ver o significado de cada código. Ou carregue em “Exemplo”.</p>`;
-  const n=R.reduce((a,r)=>a+r.f.length,0);if(!n)return `<p class="xemp">Não reconheci nenhum código. Procure o código em baixo, em “Códigos IMP”.</p>`;
-  return R.filter(r=>r.f.length).map(r=>`<div class="dcl"><div class="dcsrc xm">${esc(r.L)}</div>${r.f.map(x=>`<div class="dcf${x.w?" w":""}"><b class="xm">${esc(x.a)}</b><span>${esc(x.b)}</span></div>`).join("")}</div>`).join("")}
-const NTEX="TP1352 LIS-LHR 18DEC CS-TJE\nAWB 047-12345675 UN1845 DRY ICE CLASS 9 PG III 2 PKG 40 KG AKE12345TP ICE 9L\nAWB 047-87654321 UN3480 LITHIUM ION BATTERIES CLASS 9 PG II 1 PKG 5 KG RBI 12FZ\nAWB 047-11223344 UN2915 RADIOACTIVE MATERIAL TYPE A PACKAGE CLASS 7 III-YELLOW TI 1.2 RRY 7L\nAVI 1 DOG 30 KG TEMP +10";
+  const n=R.reduce((a,r)=>a+r.f.length,0),P0=ntParse(ntTx);if(!n&&!(P0&&(P0.items.length||P0.hdr)))return `<p class="xemp">Não reconheci nenhum código. Procure o código em baixo, em “Códigos IMP”.</p>`;
+  const G=R.filter(r=>r.f.length).map(r=>`<div class="dcl"><div class="dcsrc xm">${esc(r.L)}</div>${r.f.map(x=>`<div class="dcf${x.w?" w":""}"><b class="xm">${esc(x.a)}</b><span>${esc(x.b)}</span></div>`).join("")}</div>`).join("");
+  const P=ntParse(ntTx);if(P&&(P.items.length||P.hdr))return ntFull(P)+`<details class="ntraw"><summary>Ver códigos linha a linha</summary>${G}</details>`;return G}
+const NTEX="SPECIAL LOAD NOTIFICATION TO CAPTAIN\nFROM   FLIGHT     DATE      A/C REG    PREPARED BY\nLIS    TP089/19   19AUG25   CS-TUI     EXAMPLE\n*************************************************************\n*** DANGEROUS GOODS ***\nTO  AWB NR    CL/DV  UN/ID  SUB  PCS  QTY/TI  RRR  PCK  IMP   CAO   POS\n              COMP   NR     RSK               CAT  GRP  CODE        ULD/CODE\n-------------------------------------------------------------\n01 DRY ICE\nEMERGENCY RESPONSE CODE 9L\nGRU 32282541  9      UN          1    140kg             ICE   N     12P\n                     1845                                     PMC56204TP\n*************************************************************\n*** OTHER SPECIAL LOADS ***\nTO  AWB NR    CONTENTS            PCS  QTY  IMP   POS\n                                            CODE  ULD/CODE\n-------------------------------------------------------------\nNO SPECIAL LOAD UPLIFTED EX LIS\n*************************************************************\nSI **********************************************************\nTHERE IS NO EVIDENCE THAT ANY DAMAGED OR LEAKING PACKAGES\nCONTAINING DANGEROUS GOODS HAVE BEEN LOADED ON THE AIRCRAFT.\n*************************************************************\nLOADING SUPERVISOR                         CAPTAIN\n(NAME AND SIGNATURE)                       (NAME AND SIGNATURE)\nEMERGENCY TELEPHONE NUMBER 351 21 8383383";
 function ntV(){const T=(h,rows)=>`<table class="xt dct"><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
   return `<div class="row2"><div class="big dcol">
   <section class="pn"><h2 class="ph">DESCODIFICAR NOTOC<span style="flex:1"></span><button class="pill" data-ntex>Exemplo</button><button class="pill" data-ntclr>Limpar</button></h2><div class="dpad">
@@ -2531,9 +2616,9 @@ function ntV(){const T=(h,rows)=>`<table class="xt dct"><thead><tr>${h.map(x=>`<
   <section class="pn"><h2 class="ph">CAMPOS DO NOTOC</h2>${T(["Campo","Para que serve"],NTF.map(([a,b],i)=>`<tr><td><b>${i+1}. ${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join(""))}<p class="dnote">Cada companhia tem o seu modelo de NOTOC, mas a informação obrigatória é esta (IATA DGR 9.5.1).</p></section>
   <section class="pn"><h2 class="ph">CÓDIGOS IMP · MERCADORIAS PERIGOSAS</h2>${T(["IMP","Significado","Classe","Nota operacional"],IMPC.filter(x=>x[2]||["REQ","CAO"].includes(x[0])).map(x=>`<tr><td class="xm"><b>${x[0]}</b></td><td>${esc(x[1])}</td><td class="xm">${x[2]||"—"}</td><td>${esc(x[3])}</td></tr>`).join(""))}</section>
   <section class="pn"><h2 class="ph">CÓDIGOS IMP · CARGAS ESPECIAIS</h2>${T(["IMP","Significado","Nota operacional"],IMPC.filter(x=>!x[2]&&!["REQ","CAO"].includes(x[0])).map(x=>`<tr><td class="xm"><b>${x[0]}</b></td><td>${esc(x[1])}</td><td>${esc(x[3])}</td></tr>`).join(""))}</section>
-  <section class="pn"><h2 class="ph">CÓDIGO ERG (ICAO DOC 9481)</h2><p class="dnote" style="margin-top:10px">O código ERG é um número (drill, 1 a 12) seguido de letras de risco adicional. Ex.: <b class="xm">3L</b> = drill 3 (líquido inflamável) + L (outro risco baixo). <b class="xm">12FZ</b> = drill 12 (baterias de lítio) + F (inflamável) + Z (supressão de incêndio do porão pode não chegar).</p>
-   ${T(["Drill","Risco principal"],Object.entries(ERGN).map(([k,v])=>`<tr><td class="xm"><b>${k}</b></td><td>${esc(v)}</td></tr>`).join(""))}
-   ${T(["Letra","Risco adicional"],Object.entries(ERGL).map(([k,v])=>`<tr><td class="xm"><b>${k}</b></td><td>${esc(v)}</td></tr>`).join(""))}</section>
+  <section class="pn"><h2 class="ph">AIRCRAFT EMERGENCY RESPONSE DRILL CODES (ICAO DOC 9481 · TABLE 4-1)</h2><p class="dnote" style="margin-top:10px">O código ERG é um número (drill, 1 a 12) seguido de letras de risco adicional. Ex.: <b class="xm">3L</b> = drill 3 (líquido inflamável) + L (outro risco baixo). <b class="xm">12FZ</b> = drill 12 (baterias de lítio) + F (inflamável) + Z (supressão de incêndio do porão pode não chegar).</p>
+   <p class="dnote">${esc(T41G)}</p><div class="tw">${T(["Drill",...T41H],Object.entries(T41).map(([k,v])=>`<tr><td class="xm"><b>${k}</b></td>${v.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join(""))}</div>
+   ${T(["Letra","Risco adicional","Additional hazard (ICAO)"],Object.entries(ERGL).map(([k,v])=>`<tr><td class="xm"><b>${k}</b></td><td>${esc(v)}</td><td>${esc(T41L[k]||"")}</td></tr>`).join(""))}<p class="dnote">* Toxic has the same meaning as poison.</p></section>
   </div><aside class="aside">
   <section class="pn s-att"><h2 class="ph">O QUE FAZ O OOV</h2><div class="dpad dlist">
    <b>Antes da partida</b><ul><li>O NOTOC é entregue ao comandante antes da partida e assinado por ele.</li><li>Fica uma cópia no aeroporto de partida e acessível no próximo aeroporto de chegada.</li><li>Carga CAO nunca em voo de passageiros.</li><li>Gelo seco: total dentro do limite do avião e de cada porão.</li><li>Radioativos: TI total dentro do limite; afastados de pessoas, animais e filme.</li><li>Alterações de última hora (LMC) refletidas no NOTOC.</li></ul>
