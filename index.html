@@ -496,6 +496,7 @@ input,textarea{font-size:14px;min-height:38px}
 @media(max-width:560px){.flc{grid-template-columns:1fr 1fr}.flc>div:first-child{grid-column:1/-1}.fleetb{margin-left:0;width:100%}}
 .tmv{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;z-index:2}.tmv button{width:34px;height:30px;border-radius:6px;background:rgb(0 0 0/.45);color:#fff;font-size:12px;border:1px solid rgb(255 255 255/.25)}.tmv button:hover{background:rgb(0 0 0/.65)}
 .nthd{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;padding:10px 14px;background:var(--card2);border:1px solid var(--line);border-radius:8px}.nthd small,.ntx small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}.nthd b{font-size:15px}
+.ntnos{margin:0;padding:6px 14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
 .nthl{margin:16px 0 6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .ntc{border:1px solid #6B5A2E;border-radius:8px;overflow:hidden;margin-bottom:12px}.nth{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:rgb(229 173 69/.12)}.nth b{font-size:16px}.nts{font-weight:700;color:var(--yT)}
 .ntt{width:100%;border-collapse:collapse}.ntt th{text-align:left}.ntt td{white-space:normal;vertical-align:top}.ntt td:first-child{text-transform:uppercase;font-size:12px;font-weight:600}.ntt .nn{text-align:center;width:70px;font-weight:700}
@@ -1939,7 +1940,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="110";
+const APPV="111";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2555,8 +2556,8 @@ function ntParse(tx){const t=String(tx||"").replace(/\r/g,""),U=t.toUpperCase();
   const pm=U.match(/EMERGENCY TELEPHONE NUMBER\s*[:.]?\s*([+\d][\d ]{5,})/);if(pm)R.phone=pm[1].trim();
   const dgS=L.findIndex(l=>/\*+\s*DANGEROUS GOODS/i.test(l)),osS=L.findIndex(l=>/\*+\s*OTHER SPECIAL LOADS/i.test(l)),siS=L.findIndex(l=>/^\s*SI\b/i.test(l));
   const dg=L.slice(dgS>=0?dgS+1:0,osS>=0?osS:(siS>=0?siS:L.length));let cur=null;
-  dg.forEach(raw=>{const l=raw.trim();if(!l||/^[-*=]+$/.test(l)||/^TO\s+AWB|^COMP\b|^CAT\b|^CODE\b/i.test(l)||/\bNR\s+RSK\b/i.test(l))return;
-    let m;if(m=l.match(/^(\d{1,2})\s+([A-Z].*)$/i)){cur={seq:m[1],psn:m[2].trim(),erc:"",to:"",awb:"",cl:"",un:"",sub:"",pcs:"",qty:"",cat:"",pg:"",imp:"",cao:"",pos:"",uld:""};R.items.push(cur);return}
+  dg.forEach(raw=>{const l=raw.trim();if(!l||/^[-*=.]+$/.test(l)||/^TO\s+AWB|^COMP\b|^CAT\b|^CODE\b/i.test(l)||/\bNR\s+RSK\b/i.test(l))return;
+    let m;if(m=l.match(/^(\d{1,2})\s*[.)]?\s*([A-Z].*)$/i)){cur={seq:m[1].padStart(2,"0"),psn:m[2].replace(/\s*\*+\s*$/,"").trim(),nos:/\*\s*$/.test(m[2])||/N\.?O\.?S\.?/i.test(m[2]),note:[],erc:"",to:"",awb:"",cl:"",un:"",sub:"",pcs:"",qty:"",cat:"",pg:"",imp:"",cao:"",pos:"",uld:""};R.items.push(cur);return}
     if(!cur)return;
     if(m=l.match(/(?:EMERGENCY RESPONSE CODE|\bERC\b|DRILL CODE)\s*[:.]?\s*(\S+)/i)){cur.erc=m[1].replace(/^(\d{1,2})I/,"$1i");return}
     const w=l.split(/\s+/);
@@ -2574,8 +2575,9 @@ function ntParse(tx){const t=String(tx||"").replace(/\r/g,""),U=t.toUpperCase();
       const aft=rest.slice(ii);if(aft[0]){cur.imp=aft[0];if(/^[YN]$/.test(aft[1]||"")){cur.cao=aft[1];cur.pos=aft[2]||""}else cur.pos=aft[1]||""}
       return}
     if(cur.to){w.forEach(x=>{const X=x.toUpperCase();if(/^\d{4}$/.test(X)&&!cur.un)cur.un=X;else if(/^(UN|ID)\d{4}$/.test(X)&&!cur.un)cur.un=X.slice(2);else if(/^[A-Z]{3}\d{4,5}[A-Z0-9]{2}$/.test(X)&&!cur.uld)cur.uld=X;else if(/^\d[\d-]{5,}$/.test(X)&&!cur.awb)cur.awb=X})}});
-  if(osS>=0)R.other=L.slice(osS+1,siS>osS?siS:L.length).map(x=>x.trim()).filter(x=>x&&!/^[-*=]+$/.test(x)&&!/^TO\s+AWB|^CODE\b/i.test(x));
-  if(siS>=0)R.si=L.slice(siS+1).map(x=>x.trim()).filter(x=>x&&!/^[-*=]+$/.test(x)&&!/LOADING SUPERVISOR|CAPTAIN|NAME AND SIGNATURE|EMERGENCY TELEPHONE/i.test(x));
+  if(osS>=0)R.other=L.slice(osS+1,siS>osS?siS:L.length).map(x=>x.trim()).filter(x=>x&&!/^[-*=.]+$/.test(x)&&!/^TO\s+AWB|^CODE\b/i.test(x));
+  if(siS>=0){R.si=[L[siS].replace(/^\s*SI\b\s*\**/i,"").trim(),...L.slice(siS+1).map(x=>x.trim())].filter(x=>x&&!/^[-*=.]+$/.test(x)&&!/^\*+$/.test(x)&&!/LOADING SUPERVISOR|CAPTAIN|NAME AND SIGNATURE|EMERGENCY TELEPHONE/i.test(x));
+    R.si.forEach(x=>{const m=x.match(/^(\d{1,2})[.)]?\s+(.+)$/);if(m){const it=R.items.find(i=>+i.seq===+m[1]);if(it)it.note.push(m[2].trim())}})}
   return R}
 function ntCard(e){const d=ntErg(e);if(!d)return `<p class="xemp">Código ERG “${esc(e)}” não reconhecido.</p>`;const r=T41[d.n];
   return `<div class="ergc"><div class="ergh"><b class="xm">${esc(e)}</b><span>Drill ${d.n} · ${esc(r[0])}</span></div>
@@ -2585,14 +2587,14 @@ function ntCard(e){const d=ntErg(e);if(!d)return `<p class="xemp">Código ERG �
 function ntItem(it){const u=UNL[it.un],c=it.cl.replace(/[A-S]$/,""),cd=DGCL.find(x=>x[0]===c)||(c.startsWith("1")?DGCL[0]:null),im=it.imp&&ntImp(it.imp);
   const row=(n,lab,val,note)=>`<tr><td>${lab}</td><td class="xm nn">${n}</td><td class="dv">${val?esc(val):"<span class=\"xmu\">—</span>"}${note?`<small>${esc(note)}</small>`:""}</td></tr>`;
   const sub=it.sub||"";
-  return `<div class="ntc"><div class="nth"><span class="xm nts">${esc(it.seq)}</span><b>${esc(it.psn)}</b>${it.erc?`<span class="bdg k-att xm">ERC ${esc(it.erc)}</span>`:""}${it.cao==="Y"?`<span class="bdg k-crit">CAO</span>`:""}</div>
+  return `<div class="ntc"><div class="nth"><span class="xm nts">${esc(it.seq)}</span><b>${esc(it.psn)}</b>${it.erc?`<span class="bdg k-att xm">ERC ${esc(it.erc)}</span>`:""}${it.cao==="Y"?`<span class="bdg k-crit">CAO</span>`:""}${it.note&&it.note.length?it.note.map(n=>`<span class="bdg k-info">${esc(n)}</span>`).join(""):""}</div>${it.nos?`<p class="ntnos">N.O.S. (not otherwise specified): designação genérica; o nome técnico vem na documentação da carga (DGD).</p>`:""}
    <table class="xt ntt"><thead><tr><th>INFORMATION</th><th>NUMBER</th><th>DATA</th></tr></thead><tbody>
     ${row(1,"Emergency response drill code",it.erc,it.erc&&ntErg(it.erc)?"Drill "+ntErg(it.erc).n+": "+T41[ntErg(it.erc).n][0]:"")}
     ${row(2,"Proper shipping name",it.psn,u?u[0]:"")}
     ${row(3,"Class/division (for class 1 the compatibility group)",it.cl,cd?cd[1]:"")}
     ${row(4,"UN number",it.un?(it.unp||"UN")+" "+it.un:"",u?"":"")}
     ${row(5,"Subsidiary risk",sub||"NONE",sub&&DGCL.find(x=>x[0]===sub)?DGCL.find(x=>x[0]===sub)[1]:"")}
-    ${row(6,"Quantity",it.cat&&/^\d+(?:\.\d+)?$/.test(it.qty)?"TI "+it.qty:it.qty,(it.pcs?it.pcs+" volume(s)":"")+(it.cat&&/^\d+(?:\.\d+)?$/.test(it.qty)?" · índice de transporte (radioativo)":""))}
+    ${row(6,"Quantity",it.cat&&/^\d+(?:\.\d+)?$/.test(it.qty)?"TI "+it.qty:it.qty,(it.pcs?it.pcs+" volume(s)":"")+(it.cat&&/^\d+(?:\.\d+)?$/.test(it.qty)?" · índice de transporte (radioativo)":!it.cat&&/^\d+(?:\.\d+)?$/.test(it.qty)?" · unidade não indicada no NOTOC":""))}
     ${row(7,"Location",it.pos,"")}
     ${row(8,"ULD code (if applicable)",it.uld,"")}
    </tbody></table>
