@@ -496,6 +496,10 @@ input,textarea{font-size:14px;min-height:38px}
 @media(max-width:560px){.flc{grid-template-columns:1fr 1fr}.flc>div:first-child{grid-column:1/-1}.fleetb{margin-left:0;width:100%}}
 .tmv{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;z-index:2}.tmv button{width:34px;height:30px;border-radius:6px;background:rgb(0 0 0/.45);color:#fff;font-size:12px;border:1px solid rgb(255 255 255/.25)}.tmv button:hover{background:rgb(0 0 0/.65)}
 .nthd{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;padding:10px 14px;background:var(--card2);border:1px solid var(--line);border-radius:8px}.nthd small,.ntx small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}.nthd b{font-size:15px}
+.ntimp{margin-top:12px}.ntih{margin:0 0 6px;font-weight:600;font-size:14px}.ntis{margin:0 0 8px;padding-left:18px;font-size:13px;color:var(--mute)}.ntis li{margin:2px 0}
+.ntip{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.ntip li{padding:7px 10px;border-left:3px solid var(--line);border-radius:0 6px 6px 0;background:var(--card2);font-size:13px;line-height:1.4}
+.ntip li.n3{border-color:var(--r);background:rgb(224 82 82/.12)}.ntip li.n2{border-color:var(--y);background:rgb(229 173 69/.10)}.ntip li.n1{border-color:var(--b)}
+.ntie{margin-top:8px}.ntie summary{cursor:pointer;color:var(--acc);font-size:13px;padding:4px 0}.ntie ul{margin:4px 0 0;padding-left:18px;font-size:13px}
 .ntnos{margin:0;padding:6px 14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
 .nthl{margin:16px 0 6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .ntc{border:1px solid #6B5A2E;border-radius:8px;overflow:hidden;margin-bottom:12px}.nth{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:rgb(229 173 69/.12)}.nth b{font-size:16px}.nts{font-weight:700;color:var(--yT)}
@@ -1940,7 +1944,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="111";
+const APPV="112";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2605,10 +2609,50 @@ function ntFull(R){const h=R.hdr;
    <div class="nthl"><b>Dangerous goods · ${R.items.length}</b></div>${R.items.length?R.items.map(ntItem).join(""):`<p class="xemp">Sem mercadorias perigosas neste NOTOC.</p>`}
    ${R.other.length?`<div class="nthl"><b>Other special loads</b></div><div class="dcsrc" style="border:1px solid var(--line);border-radius:8px">${esc(R.other.join("\n"))}</div>`:""}
    ${R.si.length?`<div class="nthl"><b>SI</b></div><div class="dcsrc" style="border:1px solid var(--line);border-radius:8px">${esc(R.si.join("\n"))}</div>`:""}`}
+/* --- NOTOC: impacto no voo (regras gerais; o manual da companhia e o IATA DGR prevalecem) --- */
+const ntHold=p=>{const m=String(p||"").toUpperCase().match(/^(\d)(\d)?([A-Z]*)$/);if(!m)return "";const h=+m[1];return h<=2?"porão dianteiro (FWD)":h<=4?"porão traseiro (AFT)":h===5?"porão de carga a granel (BULK)":""};
+const ntNum=q=>{const m=String(q||"").replace(",",".").match(/^(\d+(?:\.\d+)?)\s*(KG|L|G)?$/i);return m?{v:+m[1],u:(m[2]||"").toUpperCase()}:null};
+function ntImpact(R){const it=R.items;if(!it.length)return {lv:0,head:"Sem mercadorias perigosas a bordo.",sum:[],pts:[],emg:[]};
+  let lv=1;const pts=[],emg=new Set(),up=n=>{if(n>lv)lv=n},P=(n,t)=>{up(n);pts.push([n,t])};
+  const pax=!/F$/.test(String(R.hdr&&R.hdr.flt||""));
+  const by={};it.forEach(i=>{const k=i.imp||"?";(by[k]=by[k]||[]).push(i)});
+  const sum=Object.entries(by).map(([k,a])=>{const q=a.map(x=>ntNum(x.qty)).filter(Boolean),u=[...new Set(q.map(x=>x.u))];const tot=q.length===a.length&&u.length===1?+q.reduce((s,x)=>s+x.v,0).toFixed(2)+(u[0]?" "+u[0]:""):a.map(x=>x.qty||"?").join(" + ");
+    const im=ntImp(k),pos=[...new Set(a.map(x=>x.pos+(x.uld&&x.uld!=="BULK"?" · "+x.uld:"")))].join(", "),hold=[...new Set(a.map(x=>ntHold(x.pos)).filter(Boolean))].join(", ");
+    return `${a.length} × ${a[0].psn.replace(/,?\s*N\.?O\.?S\.?.*/i," n.o.s.")} (${k}${im?" · "+im[1]:""}) · ${tot} · posição ${pos}${hold?" · "+hold:""}`});
+  if(it.some(i=>i.cao==="Y"))P(3,"Carga CAO (só avião cargueiro): não pode seguir em voo de passageiros. Parar e confirmar com a carga e o handling.");
+  const ice=by.ICE;if(ice){const q=ice.map(x=>ntNum(x.qty)).filter(x=>x&&(x.u==="KG"||!x.u));const t=q.reduce((s,x)=>s+x.v,0);
+    P(1,`Gelo seco: ${t?+t.toFixed(2)+" kg a bordo. ":""}Liberta CO₂ — confirmar que está dentro do limite por porão e por avião (manual da companhia / AFM).`);
+    P(1,"Gelo seco: separar de animais vivos (AVI) e ovos para incubação (HEG). Ventilar o porão antes de o abrir no destino ou num divert.");
+    if(ice.some(x=>/^5/.test(x.pos)))P(1,"Gelo seco no porão BULK: o handling no destino deve abrir e ventilar o porão antes de entrar.")}
+  const lit=it.filter(i=>/^R(BI|LI|BM|LM)$/.test(i.imp)||["3480","3481","3090","3091"].includes(i.un));
+  if(lit.length)P(2,"Baterias de lítio: incêndio difícil de extinguir. Com fumo ou fogo no porão, a tripulação deve aterrar o mais rápido possível — ter alternantes adequados ao longo da rota.");
+  it.forEach(i=>{const e=ntErg(i.erc);const c=String(i.cl);
+    if(/^1/.test(c)&&!/^1\.4S$/.test(c))P(3,`${i.seq}: explosivo ${c} — normalmente não aceite em voo de passageiros. Confirmar a aprovação.`);
+    if(c==="2.3")P(3,`${i.seq}: gás tóxico (2.3) — confirmar aceitação.`);
+    if(c==="7"||/^RR[WY]$/.test(i.imp))P(2,`${i.seq}: radioativo${i.cat?" "+i.cat:""}${/TI|^\d/.test(i.qty)?" · TI "+i.qty.replace(/^TI\s*/,""):""} — respeitar distâncias de separação de passageiros, tripulação, animais e filme. Em incidente: não mexer e pedir pessoa qualificada no destino.`);
+    if(c==="6.2"||i.imp==="RIS")P(3,`${i.seq}: substância infecciosa — em caso de fuga pode haver quarentena (pessoas, animais, carga e avião).`);
+    if(c==="6.1")P(2,`${i.seq}: tóxico — separar de alimentos (EAT/PER) e animais (AVI).`);
+    if(["3","2.1","4.1","4.2","4.3","5.1","5.2","8","2.2"].includes(c.replace(/[A-S]$/,""))&&!lit.includes(i))up(2);
+    if(e){if(e.L.some(([l])=>l==="Z"))P(3,`${i.seq} (${i.erc}): a supressão de incêndio do porão pode não chegar — com fogo, considerar aterrar de imediato.`);
+      if(e.L.some(([l])=>l==="W"))emg.add(`${i.erc}: não usar água (liberta gás tóxico ou inflamável).`);
+      if(e.L.some(([l])=>l==="F"||l==="H"))emg.add(`${i.erc}: mínimo de equipamento elétrico.`);
+      const r=T41[e.n];if(r){emg.add(`Drill ${e.n} — derrame/fuga: ${r[3]}`);emg.add(`Drill ${e.n} — incêndio: ${r[4]}`);if(r[5]&&r[5]!=="None")emg.add(`Drill ${e.n} — ${r[5]}`)}}});
+  const env=it.filter(i=>["3082","3077"].includes(i.un));if(env.length&&lv===1)P(1,"Substância perigosa para o ambiente (UN3082/3077, drill 9L): risco baixo; sem restrições operacionais especiais além do transporte normal de mercadorias perigosas.");
+  if(it.some(i=>i.note&&i.note.length))P(1,"Overpacks usados (ver SI): as embalagens estão agrupadas numa sobre-embalagem — a informação de cada volume continua no NOTOC.");
+  P(1,"Divert: enviar o NOTOC ao alternante e ao handling, e informar o que vai a bordo e onde.");
+  if(R.phone)P(1,`Contacto de emergência de mercadorias perigosas: ${R.phone}.`);
+  const N=it.length,dests=[...new Set(it.map(i=>i.to).filter(Boolean))].join(", ");
+  return {lv,head:`${N} mercadoria${N>1?"s":""} perigosa${N>1?"s":""}${dests?" para "+dests:""} · ERC ${[...new Set(it.map(i=>i.erc).filter(Boolean))].join(", ")||"—"}`,sum,pts:pts.sort((a,b)=>b[0]-a[0]),emg:[...emg]}}
+function ntImpactHtml(R){const I=ntImpact(R),L=[["","SEM DG"],["k-ok","IMPACTO BAIXO"],["k-att","IMPACTO MODERADO"],["k-crit","IMPACTO ALTO"]][I.lv],cls=["s-info","","s-att","s-crit"][I.lv];
+  return `<section class="pn ntimp ${cls}"><h2 class="ph">IMPACTO NO VOO<span class="bdg ${L[0]}" style="margin-left:auto">${L[1]}</span></h2><div class="dpad">
+   <p class="ntih">${esc(I.head)}</p>${I.sum.length?`<ul class="ntis">${I.sum.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
+   ${I.pts.length?`<ul class="ntip">${I.pts.map(([n,t])=>`<li class="n${n}">${esc(t)}</li>`).join("")}</ul>`:""}
+   ${I.emg.length?`<details class="ntie"><summary>Em emergência a bordo (Table 4-1)</summary><ul>${I.emg.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>`:""}
+   <p class="dnote" style="margin:8px 0 0">Avaliação automática de referência. Prevalecem o manual de operações da companhia, o IATA DGR e a decisão do comandante.</p></div></section>`}
 function ntOut(){const R=ntDecode(ntTx);if(!ntTx.trim())return `<p class="xemp">Cole aqui o texto do NOTOC (ou parte dele) para ver o significado de cada código. Ou carregue em “Exemplo”.</p>`;
   const n=R.reduce((a,r)=>a+r.f.length,0),P0=ntParse(ntTx);if(!n&&!(P0&&(P0.items.length||P0.hdr)))return `<p class="xemp">Não reconheci nenhum código. Procure o código em baixo, em “Códigos IMP”.</p>`;
   const G=R.filter(r=>r.f.length).map(r=>`<div class="dcl"><div class="dcsrc xm">${esc(r.L)}</div>${r.f.map(x=>`<div class="dcf${x.w?" w":""}"><b class="xm">${esc(x.a)}</b><span>${esc(x.b)}</span></div>`).join("")}</div>`).join("");
-  const P=ntParse(ntTx);if(P&&(P.items.length||P.hdr))return ntFull(P)+`<details class="ntraw"><summary>Ver códigos linha a linha</summary>${G}</details>`;return G}
+  const P=ntParse(ntTx);if(P&&(P.items.length||P.hdr))return ntImpactHtml(P)+ntFull(P)+`<details class="ntraw"><summary>Ver códigos linha a linha</summary>${G}</details>`;return G}
 const NTEX="SPECIAL LOAD NOTIFICATION TO CAPTAIN\nFROM   FLIGHT     DATE      A/C REG    PREPARED BY\nLIS    TP089/19   19AUG25   CS-TUI     EXAMPLE\n*************************************************************\n*** DANGEROUS GOODS ***\nTO  AWB NR    CL/DV  UN/ID  SUB  PCS  QTY/TI  RRR  PCK  IMP   CAO   POS\n              COMP   NR     RSK               CAT  GRP  CODE        ULD/CODE\n-------------------------------------------------------------\n01 DRY ICE\nEMERGENCY RESPONSE CODE 9L\nGRU 32282541  9      UN          1    140kg             ICE   N     12P\n                     1845                                     PMC56204TP\n*************************************************************\n*** OTHER SPECIAL LOADS ***\nTO  AWB NR    CONTENTS            PCS  QTY  IMP   POS\n                                            CODE  ULD/CODE\n-------------------------------------------------------------\nNO SPECIAL LOAD UPLIFTED EX LIS\n*************************************************************\nSI **********************************************************\nTHERE IS NO EVIDENCE THAT ANY DAMAGED OR LEAKING PACKAGES\nCONTAINING DANGEROUS GOODS HAVE BEEN LOADED ON THE AIRCRAFT.\n*************************************************************\nLOADING SUPERVISOR                         CAPTAIN\n(NAME AND SIGNATURE)                       (NAME AND SIGNATURE)\nEMERGENCY TELEPHONE NUMBER 351 21 8383383";
 function ntV(){const T=(h,rows)=>`<table class="xt dct"><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
   return `<div class="row2"><div class="big dcol">
