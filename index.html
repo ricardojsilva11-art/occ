@@ -1944,7 +1944,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="112";
+const APPV="113";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2696,7 +2696,28 @@ const SWF=[["A","Aeródromo (indicador ICAO)"],["B","Data e hora da avaliação 
 const swRev=r=>{const m=String(r).match(/^(\d{2})([LCR]?)$/);if(!m)return "";const n=(+m[1]+17)%36+1;return String(n).padStart(2,"0")+({L:"R",R:"L",C:"C"}[m[2]]||"")};
 const swCov=v=>v==="NR"?"NR (menos de 10 % ou seca)":({"25":"10–25 %","50":"26–50 %","75":"51–75 %","100":"76–100 %"}[v]||v+" %");
 const swCnd=c=>{const x=SWC.find(y=>y[0]===c);return x?x[1]:c};
-function swParse(tx){const T=String(tx||"").toUpperCase().replace(/\r/g,"").replace(/\b[A-HJ-PR-T]\)\s*/g," ").replace(/[ \t]+/g," "),C=SWC.map(x=>x[0].replace(/ /g,"\\s+")).join("|");
+
+/* SNOWTAM no formato NAV CANADA (NOTAM com RSC por cabeceira, profundidades em polegadas) */
+const SWMON={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
+const swIn=s=>{s=String(s).trim();let m=s.match(/^(\d+)\/(\d+)$/);const v=m?+m[1]/+m[2]:(m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/))?+m[1]+(+m[2]/+m[3]):+s;return isFinite(v)?v:null};
+function swParseCA(tx){const raw=String(tx||"").toUpperCase().replace(/\r/g,""),T=raw.replace(/\s+/g," ");
+  const out={n:(T.match(/\b([A-Z]\d{3,4}\/\d{2})\s+NOTAM[NRC]?/)||[])[1]||"",loc:(T.match(/\bA\)\s*([A-Z]{4})\b/)||[])[1]||"",rw:[],rest:[],ca:1};
+  const b=T.match(/\bB\)\s*(\d{10})/);const B=b?b[1].slice(2,10):"";
+  const re=/\bRSC\s+(\d{2}[LCR]?)\s+([0-6])\/([0-6])\/([0-6])\s+([\s\S]*?)(?=\bRSC\s+\d{2}[LCR]?\s+[0-6]\/[0-6]\/[0-6]|\bADDN\b|\bRMK:|\)?\s*$)/g;let m;
+  while(m=re.exec(T)){const body=m[5].trim(),dot=body.indexOf(". "),desc=(dot>=0?body.slice(0,dot):body.replace(/\.$/,"")).trim(),rem=dot>=0?body.slice(dot+2).trim():"";
+    const th=desc.split(/,\s*/).slice(0,3);while(th.length<3)th.push(th[th.length-1]||"");
+    const r={tm:B,rwy:m[1],cc:[+m[2],+m[3],+m[4]],cov:[],dep:[],cnd:[],w:null,dir:1,txt:[],valid:""};
+    th.forEach(t=>{const p=t.match(/^(\d{1,3})\s*PCT\s*/);let s=t;r.cov.push(p?p[1]:"NR");if(p)s=s.slice(p[0].length);
+      const d=s.match(/^((?:\d+\s+)?\d+(?:\/\d+)?)\s*IN\s+/);if(d){const v=swIn(d[1]);r.dep.push(v!=null?String(Math.round(v*25.4)).padStart(2,"0"):"NR");s=s.slice(d[0].length)}else r.dep.push("NR");
+      const [main,...more]=s.split(/\s+AND\s+/);const c=SWC.find(x=>x[0]===main.trim());r.cnd.push(c?c[0]:main.trim()||"NR");r.txt.push(t.trim()+(more.length?"":""))});
+    const w=rem.match(/(\d+)\s*FT WIDTH/);if(w)r.w=String(Math.round(+w[1]*0.3048));
+    const v=rem.match(/VALID\s+([A-Z]{3})\s+(\d{1,2})\s+(\d{4})\s*-\s*([A-Z]{3})\s+(\d{1,2})\s+(\d{4})/);if(v){r.valid=`${v[2]} ${v[1]} ${v[3]} – ${v[5]} ${v[4]} ${v[6]} UTC`;if(SWMON[v[1]])r.tm=String(SWMON[v[1]]).padStart(2,"0")+v[2].padStart(2,"0")+v[3]}
+    if(!r.tm)r.tm="01010000";
+    out.rw.push(r);const rx=rem.replace(/VALID\s+[A-Z]{3}\s+\d{1,2}\s+\d{4}\s*-\s*[A-Z]{3}\s+\d{1,2}\s+\d{4}\.?/,"").trim();
+    const parts=[...new Set([...th.filter(t=>/\bAND\b/.test(t)).map(t=>`RWY ${m[1]}: ${t}`)])];if(rx)parts.push(`RWY ${m[1]}: ${rx.replace(/\.$/,"")}`);out.rest.push(...parts)}
+  const ad=raw.indexOf("ADDN");if(ad>=0)out.rest.push(raw.slice(ad).replace(/^ADDN NON-GRF\/TALPA INFO:\s*/,"").replace(/\s+/g," ").replace(/RMK:\s*/g,"\n").trim());
+  return out}
+function swParse(tx){if(/\bRSC\s+\d{2}[LCR]?\s+[0-6]\/[0-6]\/[0-6]/.test(String(tx||"").toUpperCase()))return swParseCA(tx);const T=String(tx||"").toUpperCase().replace(/\r/g,"").replace(/\b[A-HJ-PR-T]\)\s*/g," ").replace(/[ \t]+/g," "),C=SWC.map(x=>x[0].replace(/ /g,"\\s+")).join("|");
   const out={n:(T.match(/SNOWTAM\s*(\d{1,4})/)||[])[1]||"",loc:"",rw:[],rest:[]};
   const hr=/(\d{8})\s+(\d{2}[LCR]?)\s+([0-6])\/([0-6])\/([0-6])/g,H=[];let m;while(m=hr.exec(T))H.push({i:m.index,e:hr.lastIndex,m});
   const pre=H.length?T.slice(0,H[0].i):T;const lc=pre.match(/\b([A-Z]{4})\b(?![\s\S]*\b[A-Z]{4}\b)/)||pre.match(/\b([A-Z]{4})\b/);out.loc=(T.match(/\b([A-Z]{4})\s+\d{8}\b/)||[])[1]||(lc&&lc[1]!=="SNOW"?lc[1]:"");
@@ -2710,19 +2731,19 @@ const SWSIDE={LR:"L & R",L:"L side",R:"R side"};
 const swBank=(r,sd,d)=>`Snowbank RWY ${r}${sd?" · "+SWSIDE[sd]:""}${d?` · ${+d} m FM CL`:""}`;
 const SWS=[[/RWY\s*(\d{2}[LCR]?)\s+REDUCED TO\s+(\d+)/,m=>[`RWY ${m[1]} length reduced to ${m[2]} m`,2]],[/DRIFTING SNOW/,()=>["Drifting snow",1]],[/LOOSE SAND/,()=>["Loose sand on RWY",1]],
  [/CHEMICALLY TREATED/,()=>["RWY chemically treated",0]],[/(?:RWY\s*(\d{2}[LCR]?)\s+)?ADJ(?:ACENT)?\s+SNOW ?BANKS?/,m=>[`Snowbanks adjacent to RWY${m[1]?" "+m[1]:""}`,1]],[/TWY\s*([A-Z0-9]+)?[^.]*SNOW ?BANK|SNOW ?BANK[^.]*TWY\s*([A-Z0-9]+)?/,m=>[`Snowbank on TWY${m[1]||m[2]?" "+(m[1]||m[2]):""}`,1]],
- [/RWY\s*(\d{2}[LCR]?)\s+SNOW ?BANKS?(?!\s*TWY)\s*(LR|L|R)?\s?(\d+)?/,m=>[swBank(m[1],m[2],m[3]),2]],[/(TWY\s+[A-Z0-9]+(?:\s+[A-Z0-9]+)*?)\s+POOR/,m=>[`${m[1]} POOR`,2]],[/APRON[^.]*POOR/,()=>["APRON POOR",2]],[/\bMU\b|FRICTION/,()=>["Measured friction reported (info only)",0]]];
+ [/RWY\s*(\d{2}[LCR]?)\s+SNOW ?BANKS?(?!\s*TWY)\s*(LR|L|R)?\s?(\d+)?/,m=>[swBank(m[1],m[2],m[3]),2]],[/(TWY\s+[A-Z0-9]+(?:\s+[A-Z0-9]+)*?)\s+POOR/,m=>[`${m[1]} POOR`,2]],[/APRON[^.]*POOR/,()=>["APRON POOR",2]],[/\bMU\b|FRICTION/,()=>["Measured friction reported (info only)",0]],[/WINDROWS?/,()=>["Windrows (cordões de neve) presentes",1]],[/SLIPPERY/,()=>["Slippery conditions (TWY/APRON)",1]]];
 function swObs(tm){const n=new Date(),mo=+tm.slice(0,2)-1;let y=n.getUTCFullYear();if(mo>n.getUTCMonth()+1)y--;return new Date(Date.UTC(y,mo,+tm.slice(2,4),+tm.slice(4,6),+tm.slice(6,8)))}
 const swLv=v=>v>=5?["ok","Sem restrição de contaminação"]:v>=3?["att","Contaminada · confirmar performance de aterragem"]:v>=1?["crit","Travagem fraca · performance muito limitada"]:["crit","LESS THAN POOR · operações normalmente não permitidas"];
 const swAge=h=>h<0?"":h<1?Math.round(h*60)+" min":Math.floor(h)+" h "+String(Math.round(h%1*60)).padStart(2,"0");
 function swBox(v,c,d,cov,big){const r=RCAM.find(x=>x[0]===v),dd=d&&d!=="NR"?" "+(+d)+"mm":"",cv=cov&&cov!=="NR"&&cov!=="100"?" "+cov+"%":"";if(c==="DRY"||c==="NR")c="";
   return `<div class="swb${big?"":" sm"}" style="--b:${r[3]}" title="${esc(c?swCnd(c):"")}"><b>${v}</b><span>${esc(r[1]==="—"?"DRY":r[1])}</span>${big?`<small>${esc((c&&c!=="NR"?c:"")+dd+cv)||"&nbsp;"}</small>`:""}</div>`}
-function swOut(){if(!swTx.trim())return `<p class="xemp">Cole aqui o SNOWTAM (formato ICAO GRF). Ou carregue em “Exemplo”.</p>`;const P=swParse(swTx);
-  if(!P.rw.length)return `<p class="xemp">Não encontrei nenhuma pista no formato GRF (ex. <span class="xm">12180630 03 5/5/3 100/100/50 NR/NR/04 WET/WET/SLUSH</span>). SNOWTAM no formato antigo (antes de novembro de 2021) não é descodificado.</p>`;
-  const now=Date.now(),W=Math.min(...P.rw.flatMap(r=>r.cc)),wl=swLv(W),wr=RCAM.find(x=>x[0]===W),t=P.rest.join(" "),AL=[];SWS.forEach(([re,f])=>{const m=t.match(re);if(m)AL.push(f(m))});
-  return `<div class="swtop o-${wl[0]}"><div><b class="xm">${esc(P.loc||"SNOWTAM")}</b>${P.n?`<small>SNOWTAM ${esc(P.n)}</small>`:""}</div><div class="swv"><span class="swcc" style="background:${wr[3]}">${W}</span><span><b>${esc(wr[1]==="—"?"DRY":wr[1])}</b><small>${esc(wl[1])}</small>${(()=>{const r=P.rw.find(x=>x.cc.includes(W));if(!r||W>=6)return "";const i=r.cc.indexOf(W),T=["toque","meio","fim"],rv=swRev(r.rwy);return `<small>Pior pista: <b class="xm">RWY ${esc(r.rwy)}${rv?"/"+esc(rv):""}</b>${(r.cnd||[])[i]?" · "+esc(r.cnd[i])+((r.dep||[])[i]&&r.dep[i]!=="NR"?" "+(+r.dep[i])+"mm":""):""}</small>`})()}</span></div></div>`+
+function swOut(){if(!swTx.trim())return `<p class="xemp">Cole aqui o SNOWTAM (formato ICAO GRF ou NOTAM RSC da NAV CANADA). Ou carregue em “Exemplo”.</p>`;const P=swParse(swTx);
+  if(!P.rw.length)return `<p class="xemp">Não encontrei nenhuma pista no formato GRF (ex. <span class="xm">12180630 03 5/5/3 100/100/50 NR/NR/04 WET/WET/SLUSH</span>). Também lê o formato NAV CANADA (linhas <span class="xm">RSC 03 5/5/5 …</span>). SNOWTAM no formato antigo (antes de novembro de 2021) não é descodificado.</p>`;
+  const now=Date.now(),W=Math.min(...P.rw.flatMap(r=>r.cc)),wl=swLv(W),wr=RCAM.find(x=>x[0]===W),t=P.rest.join("\n"),AL=[];SWS.forEach(([re,f])=>{const m=t.match(re);if(m)AL.push(f(m))});
+  return `<div class="swtop o-${wl[0]}"><div><b class="xm">${esc(P.loc||"SNOWTAM")}</b>${P.n?`<small>SNOWTAM ${esc(P.n)}</small>`:""}</div><div class="swv"><span class="swcc" style="background:${wr[3]}">${W}</span><span><b>${esc(wr[1]==="—"?"DRY":wr[1])}</b><small>${esc(wl[1])}</small>${(()=>{const r=P.rw.find(x=>x.cc.includes(W));if(!r||W>=6)return "";const i=r.cc.indexOf(W),T=["toque","meio","fim"],rv=r.dir?"":swRev(r.rwy);return `<small>Pior pista: <b class="xm">RWY ${esc(r.rwy)}${rv?"/"+esc(rv):""}</b>${(r.cnd||[])[i]?" · "+esc(r.cnd[i])+((r.dep||[])[i]&&r.dep[i]!=="NR"?" "+(+r.dep[i])+"mm":""):""}</small>`})()}</span></div></div>`+
   (AL.length?`<div class="swal">${AL.map(([x,k])=>`<span class="swa k${k}">${k===2?"⚠ ":""}${esc(x)}</span>`).join("")}</div>`:"")+
-  P.rw.map(r=>{const o=swObs(r.tm),age=(now-o)/36e5,rv=swRev(r.rwy),cc=r.cc,cn=r.cnd||[],dp=r.dep||[],cv=r.cov||[];
-    return `<div class="swr"><div class="swrh">${(()=>{const w=Math.min(...cc),q=RCAM.find(x=>x[0]===w);return `<span class="swcc" style="background:${q[3]};min-width:26px;height:26px;font-size:14px">${w}</span>`})()}<b class="xm">RWY ${esc(r.rwy)}${rv?"/"+esc(rv):""}</b><span class="xm">${hz(o.toISOString())}</span><span class="${age>8?"t-crit":"xmu"}">${age>8?"⚠ mais de 8 h · procurar SNOWTAM mais recente":age>=0?"há "+swAge(age):""}</span>${r.w?`<span class="xmu">largura ${esc(r.w)} m</span>`:""}</div>
+  P.rw.map(r=>{const o=swObs(r.tm),age=(now-o)/36e5,rv=r.dir?"":swRev(r.rwy),cc=r.cc,cn=r.cnd||[],dp=r.dep||[],cv=r.cov||[];
+    return `<div class="swr"><div class="swrh">${(()=>{const w=Math.min(...cc),q=RCAM.find(x=>x[0]===w);return `<span class="swcc" style="background:${q[3]};min-width:26px;height:26px;font-size:14px">${w}</span>`})()}<b class="xm">RWY ${esc(r.rwy)}${rv?"/"+esc(rv):""}</b><span class="xm">${hz(o.toISOString())}</span><span class="${age>8?"t-crit":"xmu"}">${age>8?"⚠ mais de 8 h · procurar SNOWTAM mais recente":age>=0?"há "+swAge(age):""}</span>${r.w?`<span class="xmu">largura ${esc(r.w)} m</span>`:""}${r.valid?`<span class="xmu">válido ${esc(r.valid)}</span>`:""}</div>
      <div class="swd"><span class="swdl">Aterrar <b class="xm">${esc(r.rwy)}</b></span><div class="swbs">${[0,1,2].map(i=>swBox(cc[i],cn[i],dp[i],cv[i],1)).join("")}</div></div>
      ${rv?`<div class="swd"><span class="swdl">Aterrar <b class="xm">${esc(rv)}</b></span><div class="swbs">${[2,1,0].map(i=>swBox(cc[i],cn[i],dp[i],cv[i],1)).join("")}</div></div>`:""}
      <div class="swleg"><span>Toque</span><span>Meio</span><span>Fim</span></div></div>`}).join("")+
