@@ -1,5 +1,5 @@
 // OCC Diário — funciona sem rede
-const V = "occ-v116";
+const V = "occ-v117";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
   "icon-180.png", "icon-192.png", "icon-512.png",
