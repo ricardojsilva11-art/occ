@@ -721,7 +721,14 @@ IC.plane='<path d="M10.5 21l1.5-6-7-2 1-2 7 .5L17 4a1.5 1.5 0 0 1 2.5 1.5L16 12l
 IC.sys='<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 9l3 3-3 3M13 15h4"/>';
 IC.edit='<path d="M4 20h4L19 9l-4-4L4 16v4z"/>';
 const ICK=["list","plane","divert","wrench","clock","sun","moon","cloud","alert","plus","x"];
-const allT=()=>{const L=TPL.filter(t=>!(cfg.hidden||[]).includes(t.id)).concat(cfg.lists||[]),o=cfg.order||[];if(!o.length)return L;const r=t=>{const i=o.indexOf(t.id);return i<0?1e4+L.indexOf(t):i};return L.slice().sort((a,b)=>r(a)-r(b))};
+/* Dados internos da companhia (procedimentos FOOC e tabelas de frota): vivem na conta de cada pessoa (cfg.int) e não no repositório público */
+const INT_IDS=["div248","sys"],TPL0=JSON.parse(JSON.stringify(TPL));let intL;
+function intApply(){intL=cfg.int;TPL.forEach((t,i)=>{if(INT_IDS.includes(t.id))TPL[i]=(cfg.int&&cfg.int.tpl&&cfg.int.tpl[t.id])||TPL0.find(x=>x.id===t.id)})}
+const intOk=x=>!!(x&&x.tpl&&INT_IDS.every(i=>x.tpl[i]&&x.tpl[i].id===i&&Array.isArray(x.tpl[i].i))&&x.ref&&x.ref.sr&&x.ref.al&&x.ref.fu);
+function intKeep(){if(!INT_BUILT||intOk(cfg.int))return false;cfg.int={v:1,at:new Date().toISOString().slice(0,10),tpl:Object.fromEntries(INT_IDS.map(i=>[i,JSON.parse(JSON.stringify(TPL0.find(x=>x.id===i)))])),ref:JSON.parse(JSON.stringify(REF_DEF))};return true}
+const INT_BUILT=1;
+const intNote=()=>INT_BUILT||intOk(cfg.int)?"":`<p class="cw-note cw-warn" style="padding:10px 14px">⚠ Conteúdo interno por carregar nesta conta. Abra Administração → Dados internos → Carregar ficheiro.</p>`;
+const allT=()=>{if(cfg.int!==intL)intApply();const L=TPL.filter(t=>!(cfg.hidden||[]).includes(t.id)).concat(cfg.lists||[]),o=cfg.order||[];if(!o.length)return L;const r=t=>{const i=o.indexOf(t.id);return i<0?1e4+L.indexOf(t):i};return L.slice().sort((a,b)=>r(a)-r(b))};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const p2=n=>String(n).padStart(2,"0");
@@ -762,7 +769,7 @@ async function sync(){if(!KEY)return;if(syncing){syncAgain=true;return}
     let ch=false;
     (j.docs||[]).forEach(x=>{if(x.id.startsWith("f-")){fPut(x.id,x.data).catch(()=>{});return}if(dirty.has(x.id)||!x.data)return;const cur=docOf(x.id);if(cur&&upd(cur)>=x.updated)return;
       if(x.id==="cfg"){cfg=x.data;cfg.extra=cfg.extra||{};ch=true}else if(x.id.startsWith("d-")){days[x.id.slice(2)]=x.data;ch=true}});
-    since=j.now||since;lastSync=Date.now();if(ch)migrateHours();local();live=true;setSync(true,dirty.size?"A gravar…":"Sincronizado");
+    since=j.now||since;lastSync=Date.now();if(intKeep())saveCfg();if(ch)migrateHours();local();live=true;setSync(true,dirty.size?"A gravar…":"Sincronizado");
     if(ch){renderCal();const a=document.activeElement;if(!(a&&dp.contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT")))renderDay()}}
   catch(e){live=false;setSync(false,"Sem rede · guardado no dispositivo")}
   syncing=false;if(live&&fQ().length)fUpload();if(syncAgain||(live&&dirty.size))setTimeout(sync,800)}
@@ -855,26 +862,35 @@ const cwHM=m=>(m<0?"−":"+")+Math.floor(Math.abs(m)/60)+"h"+p2(Math.abs(m)%60);
 const cwLastSun=(y,mo)=>{const d=new Date(Date.UTC(y,mo+1,0));d.setUTCDate(d.getUTCDate()-d.getUTCDay());return key(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))};
 const cwAuto=k=>{const y=+k.slice(0,4);return k>=cwLastSun(y,2)&&k<cwLastSun(y,9)?"S":"W"};
 const cwSeason=()=>cwSE||cwAuto(sel);
-function cwCalc(fl,dv,SE,C){const s=fl[SE]||{},v=dv||{},std=cwT(v.etd)??cwT(s.std);if(std==null)return null;
-  const nx=x=>x==null?null:(x<std-720?x+1440:x);
+/* minutos UTC desde as 00:00 do dia em análise; só no dia em curso (no histórico não se projeta) */
+const cwNow=()=>sel===opDay()||sel===todayK?Math.floor((Date.now()-Date.UTC(+sel.slice(0,4),+sel.slice(5,7)-1,+sel.slice(8,10)))/6e4):null;
+const cwTaxiTol=15;
+function cwCalc(fl,dv,SE,C){const s=fl[SE]||{},v=dv||{},b0=cwT(s.std),e0=cwT(v.etd);if(e0==null&&b0==null)return null;
+  /* a hora programada é a referência do dia: uma ETD, ATD ou ETA depois da meia-noite passa para o dia seguinte */
+  const base=b0??(e0<360?e0+1440:e0),nx=x=>x==null?null:(x<base-720?x+1440:x),std=nx(e0??b0);
   const inbChg=v.inbd!=null&&v.inbd!==(fl.inb||""),ain=nx(cwT(v.ain)??(inbChg?null:cwT(s.sta))),mtt=+fl.mtt||0,turn=ain==null?null:std-ain,gap=turn==null?null:turn-mtt,dly=gap==null?0:Math.max(0,-gap);
   const rot=gap==null?null:gap<0?["#A32D2D","ROT SHORT −"+(-gap)+"′",0]:gap<=10?["#BA7517","ROT TIGHT +"+gap+"′",1]:["#3B6D11","ROT OK +"+gap+"′",2];
   const a=C.ap[fl.d],cf0=a?cwT(a[SE]):null,cf=cf0==null?null:(cf0<720?cf0+1440:cf0),ex0=a?cwT(a[SE+"X"]):null,ext=ex0==null?null:(ex0<720?ex0+1440:ex0);
   const xr0=v.xr?cwT(v.xt):null,req=xr0==null?null:(xr0<720?xr0+1440:xr0);
-  const air=cwT(v.atd)!=null;let w;
-  if(air)w=[nx(cwT(v.atd)),"ATD"];else{const c=[[ain==null?std:Math.max(ain+mtt,std),dly?"Ready":"ETD"]];const ts=nx(cwT(v.ts)),ct=nx(cwT(v.ct));if(ts!=null)c.push([ts,"TSAT"]);if(ct!=null)c.push([ct,"CTOT"]);w=c.reduce((p,q)=>q[0]>p[0]?q:p)}
-  const e=cwT(v.eet),o={s,v,std,ain,mtt,turn,gap,dly,rot,cf,ext,req,air,w,e,eta:null,m:null};
+  const air=cwT(v.atd)!=null,ata=air?nx(cwT(v.ata)):null,nw=air?null:cwNow();let w,over=0;
+  if(air)w=[nx(cwT(v.atd)),"ATD"];else{const c=[[ain==null?std:Math.max(ain+mtt,std),dly?"Ready":"ETD"]];const ts=nx(cwT(v.ts)),ct=nx(cwT(v.ct));if(ts!=null)c.push([ts,"TSAT"]);if(ct!=null)c.push([ct,"CTOT"]);w=c.reduce((p,q)=>q[0]>p[0]?q:p);
+    /* hora de saída ultrapassada e sem ATD: a margem conta a partir de agora */
+    if(nw!=null&&nw>w[0]+cwTaxiTol){over=nw-w[0];w=[nw,"NOW"]}}
+  const e=cwT(v.eet),o={s,v,std,ain,mtt,turn,gap,dly,rot,cf,ext,req,air,ata,over,w,e,eta:null,m:null};
   if(cf==null){o.st=["#5F5E5A","NO CURFEW",7];o.k=-1e6+1;return o}
   o.lat=e==null?null:cf-e;o.latx=e==null||(req??ext)==null?null:(req??ext)-e;
-  if(e==null){o.st=["#5F5E5A","NO EET",4];o.k=-1e6;return o}
-  o.eta=w[0]+e;o.m=cf-o.eta;o.mr=req==null?null:req-o.eta;o.mx=ext==null?null:ext-o.eta;o.k=o.m;
+  if(e==null&&ata==null){o.st=["#5F5E5A","NO EET",4];o.k=-1e6;return o}
+  o.eta=ata??w[0]+e;
+  /* chegada já de manhã, depois da noite de curfew: a app não tem a hora de abertura */
+  if(o.eta>=1440+(SE==="S"?240:300)){o.st=["#BA7517","NEXT DAY",8];o.k=0;return o}
+  o.m=cf-o.eta;o.mr=req==null?null:req-o.eta;o.mx=ext==null?null:ext-o.eta;o.k=o.m;
   if(o.m>=0)o.st=o.m<=20?["#A32D2D","CRITICAL",1]:o.m<60?["#BA7517","MONITOR",2]:["#3B6D11","OK",3];
   else if(o.mr!=null)o.st=o.mr>=0?["#3C3489","EXT REQUESTED",6]:["#791F1F","OUTSIDE EXT",0];
   else if(o.mx!=null&&o.mx>=0)o.st=["#534AB7","EXT REQUIRED",5];
   else o.st=["#791F1F","OUTSIDE CURFEW",0];
   return o}
 function cwAll(d){const C=cwC(),SE=cwSeason(),dv=(d.cw||{});return C.fl.map(fl=>({fl,c:cwCalc(fl,dv[fl.id],SE,C)})).filter(r=>r.c)}
-function cwBadge(d){return cwAll(d).filter(r=>!r.c.air&&[0,1,5].includes(r.c.st[2])).length}
+function cwBadge(d){return cwAll(d).filter(r=>STC(r.c)[0]==="crit").length}
 function cwPane(d){const SE=cwSeason(),S=CWS[SE],auto=!cwSE;
   return `<div style="--cwc:${S.c}"><div class="cw-top"><div class="cw-seg">${["fl","set"].map(k=>`<button data-cwv="${k}" class="${cwV===k?"on":""}">${k==="fl"?"✈ Flights":"⚙ Curfew table"}</button>`).join("")}</div>
   <div class="cw-seg" style="margin-inline-start:auto">${["W","S"].map(k=>`<button data-cwse="${k}" class="${SE===k?"on":""}" style="${SE===k?"background:"+CWS[k].c:""}">${SE===k?"✓ ":""}${CWS[k].n}</button>`).join("")}</div></div>
@@ -882,16 +898,18 @@ function cwPane(d){const SE=cwSeason(),S=CWS[SE],auto=!cwSE;
   ${cwC().sample?`<p class="cw-note cw-warn">⚠ Sample data from the old Excel. Replace flights and curfews in Curfew table before operational use.</p>`:""}
   ${cwV==="fl"?cwFlights(d,SE):cwTable(SE)}</div>`}
 function cwFlights(d,SE){const R=cwAll(d),G=R.filter(r=>!r.c.air),A=R.filter(r=>r.c.air).sort((a,b)=>a.c.eta-b.c.eta);
-  const n=k=>G.filter(r=>r.c.st[2]===k).length,nr=G.filter(r=>r.c.rot&&r.c.rot[2]===0).length;
-  const al=[[n(4),"#5F5E5A","EET MISSING"],[n(7),"#5F5E5A","NO CURFEW"],[n(0),"#791F1F","OUTSIDE CURFEW"],[n(5),"#534AB7","EXT REQUIRED"],[n(6),"#3C3489","EXT REQUESTED"],[n(1),"#A32D2D","CRITICAL"],[n(2),"#BA7517","MONITOR"],[nr,"#3C3489","ROT SHORT"],[A.length,"#0F6E56","AIRBORNE"]].filter(a=>a[0]).map(a=>`<span class="cw-ac" style="background:${a[1]}">${a[0]} ${a[2]}</span>`).join("")||`<span class="cw-ac" style="background:#3B6D11">ALL OK</span>`;
-  return `<div class="cw-al">${al}<button class="btn sec" data-cwpaste style="margin-left:auto;height:38px">📋 Paste flight list</button><button class="btn" data-cwqa style="height:38px">+ Add flight</button></div><div class="cw-sec">ON GROUND · ${G.length}</div>${G.map(r=>cwRow(r.fl,r.c,SE)).join("")||'<p class="cw-note">No flights.</p>'}
-  ${A.length?`<div class="cw-sec">AIRBORNE · ${A.length}</div>${A.map(r=>cwRow(r.fl,r.c,SE)).join("")}`:""}
+  const hot=r=>["crit","att"].includes(STC(r.c)[0]),L=A.filter(r=>r.c.ata!=null),AF=A.filter(r=>r.c.ata==null).sort((a,b)=>hot(b)-hot(a)||a.c.k-b.c.k),nh=AF.filter(hot).length;
+  const n=k=>G.filter(r=>r.c.st[2]===k).length,na=k=>AF.filter(r=>r.c.st[2]===k).length,nv=G.filter(r=>r.c.over&&r.c.e!=null).length,nr=G.filter(r=>r.c.rot&&r.c.rot[2]===0).length;
+  const al=[[na(0),"#791F1F","AIRBORNE OUTSIDE CURFEW"],[na(5),"#534AB7","AIRBORNE EXT REQUIRED"],[na(1),"#BA7517","AIRBORNE TIGHT"],[nv,"#A32D2D","ETD PASSED · NO ATD"],[n(8),"#BA7517","NEXT DAY"],[n(4),"#5F5E5A","EET MISSING"],[n(7),"#5F5E5A","NO CURFEW"],[n(0),"#791F1F","OUTSIDE CURFEW"],[n(5),"#534AB7","EXT REQUIRED"],[n(6),"#3C3489","EXT REQUESTED"],[n(1),"#A32D2D","CRITICAL"],[n(2),"#BA7517","MONITOR"],[nr,"#3C3489","ROT SHORT"],[AF.length,"#0F6E56","AIRBORNE"]].filter(a=>a[0]).map(a=>`<span class="cw-ac" style="background:${a[1]}">${a[0]} ${a[2]}</span>`).join("")||`<span class="cw-ac" style="background:#3B6D11">ALL OK</span>`;
+  const airH=AF.length?`<div class="cw-sec">AIRBORNE · ${AF.length}</div>${AF.map(r=>cwRow(r.fl,r.c,SE)).join("")}`:"";
+  return `<div class="cw-al">${al}<button class="btn sec" data-cwpaste style="margin-left:auto;height:38px">📋 Paste flight list</button><button class="btn" data-cwqa style="height:38px">+ Add flight</button></div>${nh?airH:""}<div class="cw-sec">ON GROUND · ${G.length}</div>${G.map(r=>cwRow(r.fl,r.c,SE)).join("")||'<p class="cw-note">No flights.</p>'}
+  ${nh?"":airH}${L.length?`<div class="cw-sec">LANDED · ${L.length}</div>${L.map(r=>cwRow(r.fl,r.c,SE)).join("")}`:""}
   <p class="cw-note">Times in UTC. Results are not operationally validated — confirm against approved company procedures.</p>`}
 function cwRow(fl,c,SE){const ne=c.st[2]===4,nc=c.st[2]===7,id=fl.id,v=c.v,big=c.m==null?"—":cwHM(c.m);
-  return `<div class="cw-row${c.air?" cw-air":""}" data-cwo="${id}"><div class="cw-bar" style="background:${c.air?"#888780":c.st[0]}"></div>
+  return `<div class="cw-row${c.air&&!["crit","att"].includes(STC(c)[0])?" cw-air":""}" data-cwo="${id}"><div class="cw-bar" style="background:${c.air&&!["crit","att"].includes(STC(c)[0])?"#888780":c.st[0]}"></div>
   <div><div class="cw-nm">${esc(fl.cs)}${v.reg?`<span class="cw-reg">${esc(v.reg)}</span>`:""} <span class="cw-sm">→ ${esc(fl.d)} · ETD ${esc(c.v.etd||c.s.std)}${c.v.etd&&c.v.etd!==c.s.std?` <s style="opacity:.6">${esc(c.s.std||"")}</s>`:""}</span>${c.air?` <span class="cw-pill" style="background:#0F6E56">ATD ${esc(v.atd)}</span>`:""}</div>
-  <div class="cw-sm">${c.air?"Airborne":"Departure "+cwF(c.w[0])+" ("+c.w[1]+")"} · EET ${ne?"<b style='color:var(--ink)'>tap to enter</b>":esc(v.eet||"—")} · ETA ${c.eta==null?"—":cwF(c.eta)} · curfew <b style="color:${CWS[SE].c}">${c.cf==null?"—":cwF(c.cf)}</b></div>
-  <div class="cw-tags">${!c.air&&c.ain!=null?`<span class="cw-tag cw-ib">↩ ${esc((v.inbd??fl.inb)||"Inbound")} ETA ${cwF(c.ain)}${cwT(v.ain)!=null&&cwT(c.s.sta)!=null&&v.inbd==null&&cwT(v.ain)-cwT(c.s.sta)>0?" +"+(cwT(v.ain)-cwT(c.s.sta))+"′":""}</span>`:""}
+  <div class="cw-sm">${c.ata!=null?"Landed "+esc(v.ata):c.air?"Airborne":"Departure "+cwF(c.w[0])+" ("+c.w[1]+")"} · EET ${ne?"<b style='color:var(--ink)'>tap to enter</b>":esc(v.eet||"—")} · ${c.ata!=null?"ATA":"ETA"} ${c.eta==null?"—":cwF(c.eta)} · curfew <b style="color:${CWS[SE].c}">${c.cf==null?"—":cwF(c.cf)}</b></div>
+  <div class="cw-tags">${c.over?`<span class="cw-tag" style="background:#A32D2D;color:#fff">⏱ ETD passed ${c.over}′ · no ATD${c.e!=null?" · margin from now":""}</span>`:""}${c.st[2]===8?`<span class="cw-tag" style="background:#BA7517;color:#fff">Arrives next morning · confirm airport opening time</span>`:""}${!c.air&&c.ain!=null?`<span class="cw-tag cw-ib">↩ ${esc((v.inbd??fl.inb)||"Inbound")} ETA ${cwF(c.ain)}${cwT(v.ain)!=null&&cwT(c.s.sta)!=null&&v.inbd==null&&cwT(v.ain)-cwT(c.s.sta)>0?" +"+(cwT(v.ain)-cwT(c.s.sta))+"′":""}</span>`:""}
   ${!c.air&&c.rot?`<span class="cw-tag" style="background:${c.rot[0]};color:#fff">${c.rot[1]}</span>`:""}
   ${v.hci?`<span class="cw-tag" style="background:#0F6E56;color:#fff">HIGH CI</span>`:""}
   ${refWarn(v.reg,fl.d,c.eta!=null?c.eta:(c.std!=null&&cwT(c.s.ref)!=null?c.std+cwT(c.s.ref):null),sel).filter(([cl,t])=>!/^(EXTRA|HLDDST|SR |CS-T.* not in SR)/.test(t)&&!/ if STA /.test(t)).map(([cl,t])=>`<span class="cw-tag" style="background:${cl};color:#fff">${esc(t)}</span>`).join("")}
@@ -908,7 +926,8 @@ function cwRow(fl,c,SE){const ne=c.st[2]===4,nc=c.st[2]===7,id=fl.id,v=c.v,big=c
   ${c.air?"":`<label>ETD today<input inputmode="numeric" data-cwf="${id}|etd" value="${esc(v.etd||"")}" placeholder="sched ${esc(c.s.std||"—")}"></label>`}<div class="cw-lf" style="${c.air?"grid-column:1/-1":""}"><div class="cw-lt"><label for="cwe-${id}">EET/TTOT</label><label class="cw-ci${v.hci?" on":""}"><input type="checkbox" data-cwh="${id}" ${v.hci?"checked":""}> High CI</label></div><input id="cwe-${id}" class="${ne?"cw-need":""}" inputmode="numeric" data-cwf="${id}|eet" value="${esc(v.eet||"")}" placeholder="${c.s.ref?"ref "+esc(c.s.ref):"hh:mm"}"></div>
   ${c.air?"":`<label>TSAT<input inputmode="numeric" data-cwf="${id}|ts" value="${esc(v.ts||"")}" placeholder="—"></label>
   <label>CTOT<input inputmode="numeric" data-cwf="${id}|ct" value="${esc(v.ct||"")}" placeholder="—"></label>`}
-  <label style="grid-column:1/-1">ATD${c.air?" · clear to undo":""}<input class="cw-atd" inputmode="numeric" data-cwf="${id}|atd" value="${esc(v.atd||"")}" placeholder="when airborne"></label>
+  <label style="${c.air?"":"grid-column:1/-1"}">ATD${c.air?" · clear to undo":""}<input class="cw-atd" inputmode="numeric" data-cwf="${id}|atd" value="${esc(v.atd||"")}" placeholder="when airborne"></label>
+  ${c.air?`<label>ATA${c.ata!=null?" · clear to undo":""}<input inputmode="numeric" data-cwf="${id}|ata" value="${esc(v.ata||"")}" placeholder="when landed"></label>`:""}
   <div class="cw-x${v.xr?" on":""}"><input type="checkbox" id="cwx-${id}" data-cwx="${id}" ${v.xr?"checked":""}><label for="cwx-${id}" class="cw-xl">Extension requested</label>
   ${v.xr?`<input class="cw-xt2" inputmode="numeric" data-cwf="${id}|xt" value="${esc(v.xt||"")}" placeholder="hh:mm" aria-label="Extension until">`:""}</div>
   ${v.xr&&c.req==null?`<div class="cw-err">Enter the extension time.</div>`:""}</div></div></div>`:"")}
@@ -1115,7 +1134,7 @@ const REF_DEF={
 const REF_AP={EGKK:["LGW","London Gatwick"],EGLL:["LHR","London Heathrow"],EGCC:["MAN","Manchester"],EHAM:["AMS","Amsterdam Schiphol"],EIDW:["DUB","Dublin"],ENGM:["OSL","Oslo Gardermoen"],ESSA:["ARN","Stockholm Arlanda"],BIKF:["KEF","Keflavik"],EFHK:["HEL","Helsinki Vantaa"],EGAA:["BFS","Belfast Aldergrove"],EGBB:["BHX","Birmingham"],EGGP:["LPL","Liverpool"],EGNM:["LBA","Leeds Bradford"],EGPF:["GLA","Glasgow"],EGPH:["EDI","Edinburgh"],EICK:["ORK","Cork"],EINN:["SNN","Shannon"],EKYT:["AAL","Aalborg"],ENZV:["SVG","Stavanger Sola"],ESGG:["GOT","Goteborg Landvetter"],ESKN:["NYO","Stockholm Skavsta"],FALE:["DUR","Durban King Shaka"],EDDF:["FRA","Frankfurt"],LFPO:["ORY","Paris Orly"],EDDB:["BER","Berlin"],EDDM:["MUC","Munich"],LSGG:["GVA","Geneva"],LSZH:["ZRH","Zurich"],EDDH:["HAM","Hamburg"]};
 const MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 let refM="reg",refQ="",refCache=null,refCacheK=null;
-const refD=()=>cfg.ref||REF_DEF;
+const refD=()=>cfg.ref||(cfg.int&&cfg.int.ref)||REF_DEF;
 function refIdx(){const R=refD();if(refCacheK===R)return refCache;
   const sr={},ap={};Object.entries(R.sr.t).forEach(([f,s])=>String(s).split(",").forEach(x=>{const p=x.trim().split(/\s+/);if(p[0])sr[p[0]]={f,l:+p[1],m:+p[2],n:p[3]==="N"}}));
   Object.entries(REF_AP).forEach(([i,[a,n]])=>ap[i]={i,a,n});
@@ -1147,7 +1166,7 @@ const refJ=(t,dest,reg)=>{const r=refReg(reg),a=refAp(dest);if(/^(SR |CS-T)/.tes
 const acChip=(c,t,dest,reg)=>{const j=refJ(t,dest,reg);return j?`<button data-acj="${esc(j)}" class="rf-c" style="--c:${c}" title="Abrir em Aircraft">${esc(t)} ›</button>`:refChip(c,t)};
 const refChip=(c,t,j)=>`<${j?`button data-refj="${esc(j)}"`:"span"} class="rf-c" style="--c:${c}">${esc(t)}</${j?"button":"span"}>`;
 function refPane(){const R=refD();
-  return `<div class="rf"><div class="cw-seg rf-seg">${[["reg","Matrícula"],["ap","Aeroporto"]].map(([k,n])=>`<button data-refm="${k}" class="${refM===k?"on":""}">${n}</button>`).join("")}</div>
+  return `${cfg.ref?"":intNote()}<div class="rf"><div class="cw-seg rf-seg">${[["reg","Matrícula"],["ap","Aeroporto"]].map(([k,n])=>`<button data-refm="${k}" class="${refM===k?"on":""}">${n}</button>`).join("")}</div>
   <label class="rf-q"><span aria-hidden="true">⌕</span><input id="refq" value="${esc(refQ)}" autocapitalize="characters" autocomplete="off" placeholder="${refM==="reg"?"CS-TNM ou TNM":"LHR ou EGLL"}" aria-label="${refM==="reg"?"Matrícula":"Aeroporto"}"></label>
   <div id="wxc">${refQ.trim()?"":wxCard()}</div><div id="refr">${refRes()}</div>
   ${refQ.trim()?"":fCard()}
@@ -1373,7 +1392,7 @@ function chkPane(d){
   if(chk){const t=inst(d,chk),B=t.base||t.id,it=items(t),N=pts(t).length,n=doneOf(d,t),c=(d.checks||{})[t.id]||[],pc=N?Math.round(n/N*100):0;
     return `<div class="cd" style="--k:${t.c}"><div class="cdh"><button class="cbk" data-back aria-label="Voltar">${svg("back")}</button><span class="cic">${svg(t.ic)}</span><div class="cdt"><b>${esc(t.t)}</b>${t.ref?`<span class="cref">${esc(t.ref)}</span>`:""}<span>${N&&n===N?"Concluída ✓":n+" de "+N+" feitos"}</span></div><div class="cact"><button class="crs${attOf(d).includes(t.id)?" on":""}" data-att="${t.id}" aria-pressed="${attOf(d).includes(t.id)}" title="Anexar ao RDO">📎${attOf(d).includes(t.id)?" No RDO":" RDO"}</button><button class="crs${editing?" on":""}" data-edit aria-pressed="${editing}">${editing?"OK":"Editar"}</button><button class="crs" data-reset="${t.id}">Reset</button>${(()=>{if(!isIr(t)||editing)return "";const ks=occKeys(d,allT().find(x=>x.id===B)),o=ocD(d,t.id);if(!(ks.length>1||Object.keys(o).length||n))return "";return `<button class="crs del" data-orm="${esc(t.id)}">🗑 ${t.rdo?"Delete flight"+(o.fl?" "+esc(o.fl):""):"Apagar ocorrência"+(o.lab?" "+esc(o.lab):"")}</button>`})()}</div></div>
     <div class="cpg"><i style="width:${pc}%"></i></div>
-    ${t.id==="rot"?rotBlock(d):""}${isIr(t)?occForm(d,t):""}
+    ${INT_IDS.includes(B)?intNote():""}${t.id==="rot"?rotBlock(d):""}${isIr(t)?occForm(d,t):""}
     <ol class="cit">${it.length?"":`<p class="empty" style="padding:8px 4px">Sem itens. Adicione o primeiro em baixo.</p>`}${it.map((i,ix)=>{const su=subsOf(t,i.id);
       if(editing)return `<li class="ce"><span class="cn">${ix+1}</span><input class="ein" data-ren="${B}|${i.id}" value="${esc(i.t)}" aria-label="Texto do item ${ix+1}"><button class="x" data-del="${B}|${i.id}" aria-label="Apagar item">✕</button></li>
         ${su.map(x=>x.bi?`<li class="ces"><span class="sbx"></span><span class="t" style="flex:1;font-size:13px;color:var(--mute)">${esc(x.t)}</span></li>`:`<li class="ces"><span class="sbx"></span><input class="ein" data-sren="${B}|${i.id}|${x.sid}" value="${esc(x.t)}" aria-label="Ponto"><button class="x" data-sdel="${B}|${i.id}|${x.sid}" aria-label="Apagar ponto">✕</button></li>`).join("")}
@@ -1402,13 +1421,15 @@ function setView(v,opt){if(!VIEWS[v])return;view=v;try{localStorage.setItem("occ
   if(v==="cf")tab="cur";else if(v==="ac")tab="ref";else if(v==="go"&&tab!=="rep"&&tab!=="chk")tab="rep";
   if(opt&&opt.chk){tab="chk";chk=opt.chk}
   render();scrollTo(0,0)}
-const STC=c=>c.air?["info","NO AR"]:({0:["crit",c.st[1]==="OUTSIDE EXT"?"FORA EXT":"FORA CURFEW"],1:["crit","CRÍTICO"],2:["att","ATENÇÃO"],3:["ok","NORMAL"],4:["mute","EET EM FALTA"],5:["crit","EXT NECESSÁRIA"],6:["info","EXT PEDIDA"],7:["mute","SEM CURFEW"]})[c.st[2]]||["mute",c.st[1]];
+const STC=c=>c.ata!=null?["info",c.st[2]===0||c.st[2]===5?"ATERROU · FORA":"ATERROU"]
+  :c.air?({0:["crit","NO AR · FORA"],5:["crit","NO AR · EXT"],1:["att","NO AR · JUSTO"],4:["mute","NO AR · SEM EET"],8:["att","NO AR · DIA SEG."]})[c.st[2]]||["info","NO AR"]
+  :c.over&&c.st[2]===3?["att","SEM ATD"]:({0:["crit",c.st[1]==="OUTSIDE EXT"?"FORA EXT":"FORA CURFEW"],1:["crit","CRÍTICO"],2:["att","ATENÇÃO"],3:["ok","NORMAL"],4:["mute","EET EM FALTA"],5:["crit","EXT NECESSÁRIA"],6:["info","EXT PEDIDA"],7:["mute","SEM CURFEW"],8:["att","DIA SEGUINTE"]})[c.st[2]]||["mute",c.st[1]];
 const dlyOf=(a,b)=>{const x=cwT(a),y=cwT(b);if(x==null||y==null)return 0;return((x-y+720)%1440+1440)%1440-720};
 function fwRows(R){return R.map(({fl,c})=>{const v=c.v,std=c.s.std||"",etd=v.etd||std,[k,lab]=STC(c);
   return {id:fl.id,cs:fl.cs||"",reg:v.reg||"",d:fl.d||"",inb:(v.inbd??fl.inb)||"",ain:c.ain!=null?cwF(c.ain):"",std,etd,dly:v.etd?dlyOf(v.etd,std):0,ts:v.ts||"",ct:v.ct||"",eet:v.eet||"",
-    eta:c.eta!=null?cwF(c.eta):"",cf:c.cf!=null?cwF(c.cf):"",m:c.m,mT:c.m==null?"—":cwHM(c.m),k,lab,air:c.air,atd:v.atd||"",srt:c.air?1e7+(c.eta||0):c.k,c,fl}})}
-const isCrit=r=>!r.air&&r.k==="crit";
-const tFil={all:()=>true,crit:r=>isCrit(r),att:r=>!r.air&&r.k==="att",dly:r=>r.dly>15,reg:r=>!!r.ct,eet:r=>!r.air&&r.c.st[2]===4,air:r=>r.air};
+    eta:c.eta!=null?cwF(c.eta):"",cf:c.cf!=null?cwF(c.cf):"",m:c.m,mT:c.m==null?"—":cwHM(c.m),k,lab,air:c.air,atd:v.atd||"",srt:c.air&&k!=="crit"&&k!=="att"?1e7+(c.eta||0):c.k,c,fl}})}
+const isCrit=r=>r.k==="crit";
+const tFil={all:()=>true,crit:r=>isCrit(r),att:r=>r.k==="att",dly:r=>r.dly>15,reg:r=>!!r.ct,eet:r=>!r.air&&r.c.st[2]===4,air:r=>r.air};
 const dash0=v=>v||'<span class="xmu">—</span>';
 function fwBody(rows){if(!rows.length)return `<tr><td colspan="15" class="xemp" style="text-align:center">${cwAll(getDay(sel)).length?"Nenhum voo corresponde aos filtros.":"Sem voos para este dia. Adicione-os no Curfew (colar lista ou + voo)."}</td></tr>`;
   return rows.map(r=>`<tr data-fwo="${esc(r.id)}" tabindex="0" class="${r.id===fwSel?"xsel ":""}r-${r.k}"><td class="xbar c-${r.k}"></td><td class="xm"><b>${esc(r.cs)}</b></td><td class="xm">${dash0(esc(r.reg))}</td><td class="xm">${esc(r.d)}</td>
@@ -1439,17 +1460,18 @@ function fwDet(x){const c=x.c,v=c.v,w=refWarn(v.reg,x.fl.d,c.eta!=null?c.eta:(c.
 function openIrops(d){return allInst(d).filter(isIr).map(t=>({t,n:doneOf(d,t),N:pts(t).length,o:ocD(d,t.id)})).filter(x=>x.n<x.N&&(x.n>0||x.t.oi>0||Object.keys(x.o).length))}
 function repCount(d,g){return g.f.filter(([k])=>repV(d,k)).length}
 function prevHo(){const k=key(addD(fromKey(sel),-1));return (getDay(k).hon||"").trim()}
-function dashV(d,R){const rows=fwRows(R),G=rows.filter(r=>!r.air),crit=G.filter(isCrit),dly=rows.filter(r=>r.dly>15),reg=G.filter(r=>r.ct),ir=openIrops(d);
+function dashV(d,R){const rows=fwRows(R),G=rows.filter(r=>!r.air),crit=rows.filter(isCrit),dly=rows.filter(r=>r.dly>15),reg=G.filter(r=>r.ct),ir=openIrops(d);
   const nct=reg.map(r=>r.ct).sort()[0];
   const kp=(cls,lab,val,sub,go,f)=>`<button class="kp ${cls}" data-go="${go}"${f?` data-fwf="${f}"`:""}><small>${lab}</small><b>${val}</b><span>${sub}</span></button>`;
-  const att=[...G.filter(r=>["crit","att","mute"].includes(r.k)||r.c.st[2]===6),...G.filter(r=>r.k==="ok"&&(r.ct||r.dly>15))];
+  const att=[...rows.filter(r=>["crit","att"].includes(r.k)||(!r.air&&(r.k==="mute"||r.c.st[2]===6))),...G.filter(r=>r.k==="ok"&&(r.ct||r.dly>15))];
   const sev={crit:0,att:1,info:2,mute:3,ok:4};att.sort((a,b)=>sev[a.k]-sev[b.k]||a.srt-b.srt);
-  const det=r=>r.c.st[2]===4?`STD ${esc(r.std)} · curfew ${esc(r.cf)} · introduzir EET/TTOT`:r.c.st[2]===7?`Sem curfew para ${esc(r.d)} nesta época`:`ETD ${esc(r.etd)}${r.dly>0?" (+"+r.dly+"′)":""}${r.ct?" · CTOT "+esc(r.ct):""} · ETA ${esc(r.eta)} · curfew ${esc(r.cf)}`;
-  const typ=r=>[r.k==="crit"||r.k==="att"?"Curfew":r.c.st[2]===4?"EET em falta":r.c.st[2]===6?"Extensão":"",r.ct?"CTOT":"",r.dly>15?"Atraso":""].filter(Boolean).join(" · ")||"—";
+  const det=r=>r.c.st[2]===4?`STD ${esc(r.std)} · curfew ${esc(r.cf)} · introduzir EET/TTOT`:r.c.st[2]===7?`Sem curfew para ${esc(r.d)} nesta época`:r.air?`ATD ${esc(r.atd)} · ETA ${esc(r.eta)} · curfew ${esc(r.cf)}`:r.c.st[2]===8?`ETA ${esc(r.eta)} do dia seguinte · confirmar abertura do aeroporto`:`ETD ${esc(r.etd)}${r.c.over?` ultrapassada há ${r.c.over}′ sem ATD`:""}${r.dly>0?" (+"+r.dly+"′)":""}${r.ct?" · CTOT "+esc(r.ct):""} · ETA ${esc(r.eta)} · curfew ${esc(r.cf)}`;
+  const typ=r=>[r.air?"No ar":"",r.c.over?"Sem ATD":"",r.k==="crit"||r.k==="att"?"Curfew":r.c.st[2]===4?"EET em falta":r.c.st[2]===6?"Extensão":"",r.ct?"CTOT":"",r.dly>15?"Atraso":""].filter(Boolean).join(" · ")||"—";
   const tr=att.map(r=>`<tr data-fwo="${esc(r.id)}" tabindex="0" class="r-${r.k}"><td><span class="bdg k-${r.k}">${r.lab}</span></td><td class="xm"><b>${esc(r.cs)}</b></td><td class="xm">${esc(r.d)}</td><td class="xmu">${typ(r)}</td><td style="white-space:normal">${det(r)}</td><td class="xm xr"><span class="mp m-${r.k}">${r.mT}</span></td></tr>`).join("")+
     ir.map(o=>`<tr data-go="go" data-chk="${esc(o.t.id)}" tabindex="0" style="cursor:pointer"><td><span class="bdg k-att">IROPS</span></td><td class="xm">—</td><td class="xm">—</td><td class="xmu">${esc(o.t.t)}</td><td>Checklist aberta · ${o.n} de ${o.N} itens</td><td class="xm xr xmu">—</td></tr>`).join("");
   const n=att.length+ir.length;
   const al=[...crit.map(r=>["crit",`${esc(r.cs)} ${esc(r.d)} — ${r.lab.toLowerCase()} · margem ${r.mT}`]),
+    ...G.filter(r=>r.c.over&&r.c.e!=null).map(r=>["att",`${esc(r.cs)}: ETD ultrapassada há ${r.c.over}′ sem ATD — margem calculada a partir de agora`]),
     ...(()=>{const e=G.filter(r=>r.c.st[2]===4);return e.length?[["",`${e.length} voo(s) sem EET: ${e.map(r=>esc(r.d)).join(", ")}`]]:[]})(),
     ...G.filter(r=>r.c.v.xr&&r.c.req==null).map(r=>["att",`${esc(r.cs)}: extensão pedida sem hora`]),
     ...reg.map(r=>["info",`${esc(r.cs)} regulado · CTOT ${esc(r.ct)}`]),
@@ -1471,13 +1493,13 @@ function dashV(d,R){const rows=fwRows(R),G=rows.filter(r=>!r.air),crit=G.filter(
     ${pendSec()}
     <section class="pn"><h2 class="ph">DO HANDOVER ANTERIOR</h2><p class="xemp" style="white-space:pre-line;${ph?"color:var(--ink)":""}">${ph?esc(ph):"Sem notas do dia anterior."}</p></section>
    </aside></div>`}
-function hoText(d,R){const rows=fwRows(R).filter(r=>!r.air),L=[];const dt=fromKey(sel).toLocaleDateString("pt-PT");L.push("HANDOVER "+dt+(SK[d.shift]?" · "+SK[d.shift].n:""),"");
-  const a=rows.filter(r=>r.k==="crit"||r.k==="att");L.push("VOOS CRÍTICOS / ATENÇÃO:",a.length?a.map(r=>`${r.cs} ${r.d} · ${r.lab} · margem ${r.mT}`).join("\n"):"nil","");
+function hoText(d,R){const all=fwRows(R),rows=all.filter(r=>!r.air),L=[];const dt=fromKey(sel).toLocaleDateString("pt-PT");L.push("HANDOVER "+dt+(SK[d.shift]?" · "+SK[d.shift].n:""),"");
+  const a=all.filter(r=>r.k==="crit"||r.k==="att");L.push("VOOS CRÍTICOS / ATENÇÃO:",a.length?a.map(r=>`${r.cs} ${r.d} · ${r.lab}${r.eta?" · ETA "+r.eta:""}${r.cf?" · curfew "+r.cf:""} · margem ${r.mT}`).join("\n"):"nil","");
   const e=rows.filter(r=>r.c.st[2]===4);{const m=pendL().map(p=>"- "+(p.u?"[URGENTE] ":"")+p.x);if(e.length)m.push("- Sem EET: "+e.map(r=>r.cs+" "+r.d).join(", "));L.push("PENDENTES:",m.length?m.join("\n"):"nil","")}
   const ir=openIrops(d);L.push("IROPS:",ir.length?ir.map(o=>`${o.t.t} ${o.n}/${o.N}`).join("\n"):"nil","");
-  const oc=[["sys","System failures"],["smoth","Others (Shift Manager)"],["oth","Others (ATC)"]].filter(([k])=>repV(d,k));L.push("OCORRÊNCIAS:",oc.length?oc.map(([k,l])=>l+": "+repV(d,k)).join("\n"):"nil","");
+  const oc=[["sys","System failures"],["smoth","Others (Shift Manager)"],["oth","Others (ATC)"]].filter(([k])=>repV(d,k));{const dv=repV(d,"div");L.push("DIVERTED FLIGHTS:",dv||"nil","")}L.push("OCORRÊNCIAS:",oc.length?oc.map(([k,l])=>l+": "+repV(d,k)).join("\n"):"nil","");
   L.push("NOTAS:",(d.hon||"").trim()||"nil");return L.join("\n")}
-function hoV(d,R){const rows=fwRows(R).filter(r=>!r.air),a=rows.filter(r=>r.k==="crit"||r.k==="att"),e=rows.filter(r=>r.c.st[2]===4||(r.c.v.xr&&r.c.req==null)),ir=openIrops(d);
+function hoV(d,R){const all=fwRows(R),rows=all.filter(r=>!r.air),a=all.filter(r=>r.k==="crit"||r.k==="att"),e=rows.filter(r=>r.c.st[2]===4||(r.c.v.xr&&r.c.req==null)),ir=openIrops(d);
   const oc=[["sys","System failures"],["smoth","Others · Shift Manager"],["oth","Others · ATC"],["div","Diverted Flights"]].filter(([k])=>repV(d,k));
   const fim=allT().find(t=>t.id==="fim"),fc=(d.checks||{}).fim||[],ph=prevHo();
   const sec=(dot,t,n,body)=>`<section class="pn ${({"var(--r)":"s-crit","var(--y)":"s-att","var(--b)":"s-info"})[dot]||""}"><h2 class="ph"><span class="dt" style="background:${dot}"></span>${t}${n!=null?`<span class="xn">${n}</span>`:""}</h2>${body}</section>`;
@@ -1500,18 +1522,19 @@ function admV(){const ls=lastSync?new Date(lastSync).toLocaleTimeString("pt-PT",
     <div><span class="xlb">Horários dos turnos</span><span class="xm">${ST.filter(x=>x.h).map(x=>x.k+" "+hoursOf(x.k).join("–")).join(" · ")}</span></div>
     <div><span class="xlb">Sincronização</span>${live?"Ligado":"Sem ligação"} · última ${ls} · ${dirty.size} por enviar</div>
     <div><span class="xlb">Servidor</span><span class="xm" style="word-break:break-all">${esc(API)}</span></div>
+    <div><span class="xlb">Dados internos (FOOC e frota)</span>${intOk(cfg.int)?`Guardados na sua conta · ${esc(cfg.int.at||"")}`:'<span class="t-att">Por carregar</span>'}<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${intOk(cfg.int)?`<button class="lnk" data-intx>Guardar ficheiro</button>`:""}<label class="lnk mfile">Carregar ficheiro<input type="file" id="intf" accept=".json,application/json" aria-label="Carregar dados internos"></label></div></div>
     <div><span class="xlb">Versão</span><span class="xm">${APPV}</span></div></div></section>
   <section class="pn" style="border-style:dashed"><h2 class="ph">UTILIZADORES · DEPARTAMENTOS · PERFIS · PERMISSÕES<span class="bdg k-att">REQUER AUTORIZAÇÃO</span></h2>
    <p class="xemp">Hoje cada pessoa entra só com o seu código pessoal e os dados ficam separados. Gerir utilizadores, perfis e permissões exige alterar o Worker e a base D1 — fica para uma fase própria, com a sua autorização.</p></section>`}
 function renderView(){const app=$("#app");if(!app)return;const pv=app.dataset.v;app.dataset.v=view;if(view==="esc"){if(pv!=="esc")toSel();else{const st=$("#days"),se=st.querySelector(".sel");if(se&&(se.offsetLeft-st.offsetLeft<st.scrollLeft||se.offsetLeft-st.offsetLeft+se.offsetWidth>st.scrollLeft+st.clientWidth))toSel()}}document.querySelectorAll("#dp [data-rep]").forEach(fit);
   document.querySelectorAll(".nv[data-v]").forEach(b=>{const on=b.dataset.v===view;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
   $("#vt").textContent=VIEWS[view][0];$("#vs").textContent=VIEWS[view][1];
-  const d=getDay(sel),R=cwAll(d),G=R.filter(r=>!r.c.air),nc=G.filter(r=>[0,1,5].includes(r.c.st[2])).length,ne=G.filter(r=>r.c.st[2]===2||(r.c.v.xr&&r.c.req==null)).length;
+  const d=getDay(sel),R=cwAll(d),G=R.filter(r=>!r.c.air),nc=R.filter(r=>STC(r.c)[0]==="crit").length,ne=R.filter(r=>r.c.ata==null&&STC(r.c)[0]!=="crit"&&(STC(r.c)[0]==="att"||(r.c.v.xr&&r.c.req==null))).length;
   const b=$("#nbCf");b.textContent=nc||"";b.hidden=!nc;{const m=$("#nbMel"),n=(cfg.mel||[]).filter(x=>!x.closed&&x.dl&&new Date(x.dl)-Date.now()<864e5).length;m.textContent=n||"";m.hidden=!n}const bn=$("#bellN");bn.textContent=nc+ne||"";bn.hidden=!(nc+ne);$("#bell").setAttribute("aria-label",`Notificações operacionais: ${nc} crítico(s), ${ne} em atenção`);
   const dt=fromKey(sel);$("#dlab").textContent=(sel===todayK?"Hoje · ":"")+dt.toLocaleDateString("pt-PT",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
   const s=SK[d.shift];$("#tshift").innerHTML=s?`<b>${esc(s.n)}</b>${d.start?` <span class="xm">${esc(d.start)}–${esc(d.end)}</span>`:""}`:"Sem turno";
   $("#uname").textContent=cfg.pname||"Utilizador";$("#uini").textContent=(cfg.pname||"·").trim().charAt(0).toUpperCase()||"·";
-  {const na=G.filter(r=>r.c.st[2]===2).length,nx=G.filter(r=>r.c.v.xr&&r.c.req==null).length,ch=(k,n,l,f)=>n?`<button class="sc s-${k}" data-tst="${f}">${n} ${l}</button>`:"";
+  {const na=R.filter(r=>STC(r.c)[0]==="att").length,nx=G.filter(r=>r.c.v.xr&&r.c.req==null).length,ch=(k,n,l,f)=>n?`<button class="sc s-${k}" data-tst="${f}">${n} ${l}</button>`:"";
    $("#tstat").innerHTML=(nc||na||ne||nx)?ch("crit",nc,"CRÍTICO","crit")+ch("att",na,"ATENÇÃO","att")+ch("att",nx,"EXT SEM HORA","all")+ch("mute",G.filter(r=>r.c.st[2]===4).length,"SEM EET","eet"):`<span class="sc s-ok">✓ SEM ALERTAS</span>`}
   const vw=$("#vw"),a=document.activeElement;if(lastV===view+sel&&a&&vw.contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"))return;lastV=view+sel;
   vw.innerHTML=view==="dash"?dashV(d,R):view==="fw"?fwV(d,R):view==="ho"?hoV(d,R):view==="adm"?admV():view==="mel"?melV():view==="nt"?ntV():view==="sw"?swV():"";
@@ -1549,8 +1572,11 @@ vwE.addEventListener("click",e=>{const g=s=>e.target.closest(s);let x;
   if(x=g("[data-go]")){const ri=x.dataset.rdo;if(ri!=null){tab="rep";rcol["s"+ri]=0;saveRc()}setView(x.dataset.go,{chk:x.dataset.chk});if(ri!=null)setTimeout(()=>document.querySelector(`#dp h3[data-rsec="${ri}"]`)?.scrollIntoView({block:"start",behavior:"smooth"}),60);return}
   if(x=g("[data-fws]")){const k=x.dataset.fws;fwD=fwS===k?-fwD:1;fwS=k;renderView();return}
   if(x=g("tr[data-fwo]")){fwPop(x.dataset.fwo);return}
+  if(g("[data-intx]")){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg.int)],{type:"application/json"}));a.download="oc-dados-internos.json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return}
   if(g("[data-set]")){settings();return}
   if(g("[data-hocopy]")){const d=getDay(sel);copyText(hoText(d,cwAll(d)),"Handover");return}});
+vwE.addEventListener("change",async e=>{if(e.target.id!=="intf")return;const f=e.target.files[0];if(!f)return;let x=null;try{x=JSON.parse(await f.text())}catch(_){}
+  if(!intOk(x)){toast("Ficheiro não reconhecido");e.target.value="";return}cfg.int=x;saveCfg();render();toast("Dados internos carregados")});
 vwE.addEventListener("submit",e=>{const f=e.target.closest("[data-pend]");if(!f)return;e.preventDefault();const i=f.querySelector("input"),v=i.value.trim();if(!v){i.focus();return}
   const u=f.querySelector("[data-pdu]")?.getAttribute("aria-pressed")==="true";cfg.pend=(cfg.pend||[]).concat({id:"p"+Date.now().toString(36),x:v.slice(0,300),u,at:new Date().toISOString(),done:null});saveCfg();i.blur();renderView();toast("Pendente adicionado");setTimeout(()=>document.querySelector("[data-pend] input")?.focus(),30)});
 vwE.addEventListener("keydown",e=>{const r=e.target.closest("tr[data-fwo],tr[data-go]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}});
@@ -1726,7 +1752,8 @@ function fwPopHtml(id){const R=cwAll(getDay(sel)),x=fwRows(R).find(r=>r.id===id)
   <div class="fpg">   ${c.air?"":tm("ETD hoje","etd","prog "+(c.s.std||"—"))}
    <div class="fpl">EET / TTOT<input inputmode="numeric" data-cwf="${esc(id)}|eet" class="${ne?"cw-need":""}" value="${esc(v.eet||"")}" placeholder="${c.s.ref?"ref "+esc(c.s.ref):"hh:mm"}" autocomplete="off" aria-label="EET / TTOT"><label class="fpc"><input type="checkbox" data-cwh="${esc(id)}" ${v.hci?"checked":""}> High CI</label></div>
    ${c.air?"":tm("TSAT","ts","—")+tm("CTOT","ct","—")}
-   ${tm("ATD"+(c.air?" · apagar para desfazer":""),"atd","quando descolar")}</div>
+   ${tm("ATD"+(c.air?" · apagar para desfazer":""),"atd","quando descolar")}${c.air?tm("ATA"+(c.ata!=null?" · apagar para desfazer":""),"ata","quando aterrar"):""}</div>
+  ${c.over?`<p class="cw-err" style="margin:6px 0 0">ETD ultrapassada há ${c.over}′ sem ATD${c.e!=null?" — margem calculada a partir de agora":""}.</p>`:""}${c.st[2]===8?`<p class="cw-err" style="margin:6px 0 0">Chegada já de manhã — confirmar a hora de abertura do aeroporto.</p>`:""}
   <div class="fpgh">EXTENSÃO DE CURFEW</div>
   <div class="fpg"><label class="fpc" style="align-self:end;min-height:38px"><input type="checkbox" data-cwx="${esc(id)}" ${v.xr?"checked":""}> Extensão pedida</label>${v.xr?tm("Extensão até","xt","hh:mm"):""}</div>
   ${v.xr&&c.req==null?`<p class="cw-err" style="margin:6px 0 0">Introduza a hora da extensão.</p>`:""}
@@ -1961,7 +1988,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="116";
+const APPV="117";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
@@ -2843,6 +2870,9 @@ if(KEY)startWith(KEY);else{render();showLogin()}
 function rollDay(){const nk=key(new Date()),op=opDay();if(lastOp==null)lastOp=op;if(nk===todayK&&op===lastOp){sbnUpd();if(view==="dash"&&!mod.classList.contains("on")){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName)))renderView()}return}
   const oT=todayK,oO=lastOp;todayK=nk;lastOp=op;if(sel===oO||sel===oT)sel=op;winStart=addD(fromKey(sel),-BACK);render();toSel()}
 setInterval(rollDay,60000);
+/* as margens de voos sem ATD mudam com o relógio: redesenha só quando algum estado ou margem muda */
+let cwSig="";setInterval(()=>{if(document.visibilityState!=="visible"||!["dash","fw","cf","ho"].includes(view))return;const S=sel+JSON.stringify(fwRows(cwAll(getDay(sel))).map(r=>[r.lab,r.mT,r.c.over]));if(S===cwSig)return;const first=!cwSig;cwSig=S;if(first)return;
+  const a=document.activeElement;if(mod.classList.contains("on")||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))renderView();else renderDay()},30000);
 setInterval(()=>{if(document.visibilityState==="visible")sync()},30000);
 addEventListener("online",sync);addEventListener("offline",()=>setSync(false,"Offline · guardado no dispositivo"));
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){rollDay();sync()}});
