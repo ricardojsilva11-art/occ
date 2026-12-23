@@ -902,7 +902,7 @@ function cwFlights(d,SE){const R=cwAll(d),G=R.filter(r=>!r.c.air),A=R.filter(r=>
   const n=k=>G.filter(r=>r.c.st[2]===k).length,na=k=>AF.filter(r=>r.c.st[2]===k).length,nv=G.filter(r=>r.c.over&&r.c.e!=null).length,nr=G.filter(r=>r.c.rot&&r.c.rot[2]===0).length;
   const al=[[na(0),"#791F1F","AIRBORNE OUTSIDE CURFEW"],[na(5),"#534AB7","AIRBORNE EXT REQUIRED"],[na(1),"#BA7517","AIRBORNE TIGHT"],[nv,"#A32D2D","ETD PASSED · NO ATD"],[n(8),"#BA7517","NEXT DAY"],[n(4),"#5F5E5A","EET MISSING"],[n(7),"#5F5E5A","NO CURFEW"],[n(0),"#791F1F","OUTSIDE CURFEW"],[n(5),"#534AB7","EXT REQUIRED"],[n(6),"#3C3489","EXT REQUESTED"],[n(1),"#A32D2D","CRITICAL"],[n(2),"#BA7517","MONITOR"],[nr,"#3C3489","ROT SHORT"],[AF.length,"#0F6E56","AIRBORNE"]].filter(a=>a[0]).map(a=>`<span class="cw-ac" style="background:${a[1]}">${a[0]} ${a[2]}</span>`).join("")||`<span class="cw-ac" style="background:#3B6D11">ALL OK</span>`;
   const airH=AF.length?`<div class="cw-sec">AIRBORNE · ${AF.length}</div>${AF.map(r=>cwRow(r.fl,r.c,SE)).join("")}`:"";
-  const und=cwUndo&&cwUndo.sel===sel?`<p class="cw-note" style="display:flex;align-items:center;gap:10px">${cwUndo.k==="all"?"All flights removed.":"Day data cleared."}<button class="btn sec" data-cwundo style="height:30px">↶ Undo</button></p>`:"";
+  const U=cwUndoGet(),und=U?`<p class="cw-note" style="display:flex;align-items:center;gap:10px">${U.k==="all"?"All flights removed":"Day data cleared"} (${U.sel}, ${new Date(U.at).toISOString().slice(11,16)}Z).<button class="btn sec" data-cwundo style="height:30px">↶ Undo</button></p>`:"";
   return `${und}<div class="cw-al">${al}<button class="btn sec" data-cwpaste style="margin-left:auto;height:38px">📋 Paste flight list</button><button class="btn" data-cwqa style="height:38px">+ Add flight</button><button class="btn sec" data-cwclr style="height:38px;color:#F09595;border-color:rgb(226 75 74/.5)" title="Clear all flights">🗑 Clear all</button></div>${nh?airH:""}<div class="cw-sec">ON GROUND · ${G.length}</div>${G.map(r=>cwRow(r.fl,r.c,SE)).join("")||'<p class="cw-note">No flights.</p>'}
   ${nh?"":airH}${L.length?`<div class="cw-sec">LANDED · ${L.length}</div>${L.map(r=>cwRow(r.fl,r.c,SE)).join("")}`:""}
   <p class="cw-note">Times in UTC. Results are not operationally validated — confirm against approved company procedures.</p>`}
@@ -1087,13 +1087,17 @@ function cwClear(){const d=getDay(sel),n=cwAll(d).length;
   <button class="btn" data-cwclr2="all" style="justify-content:flex-start;text-align:left;height:auto;padding:10px 12px;background:#A32D2D;border-color:#A32D2D"><span><b>Remove all flights</b><br><small>Empties the flight list (all days) and this day's data, ready for a new paste.</small></span></button></div>
   <div class="bar" style="justify-content:flex-end"><button class="btn sec" data-close>Cancel</button></div>`;
   document.body.style.overflow="hidden";mod.classList.add("on")}
-let cwUndo=null;
+/* cópia de segurança do último Clear all: fica na conta (sincroniza) durante 7 dias, sobrevive a recarregar */
+const cwUndoGet=()=>{const u=cfg.cwBak;return u&&Date.now()-u.at<7*864e5?u:null};
 function cwClear2(k){const d0=clone(getDay(sel).cw||{}),c0=clone(cwC());
+  cfg.cwBak={k,sel,d0,fl:c0.fl,at:Date.now()};
   edit(sel,d=>{d.cw={}});
-  if(k==="all"){const D=clone(cwC());D.fl=[];delete D.sample;cfg.cw=D;saveCfg()}
-  cwUndo={k,sel,d0,c0};closeM();renderDay();
+  if(k==="all"){const D=clone(cwC());D.fl=[];delete D.sample;D.rev40=D.ns41=D.xl42=1;cfg.cw=D}
+  saveCfg();closeM();renderDay();
   toast(k==="all"?"All flights removed · Undo in the Curfew tab":"Day data cleared · Undo in the Curfew tab")}
-function cwUndoDo(){const u=cwUndo;if(!u)return;edit(u.sel,d=>{d.cw=u.d0});if(u.k==="all"){cfg.cw=u.c0;saveCfg()}cwUndo=null;renderDay();toast("Restored")}
+function cwUndoDo(){const u=cwUndoGet();if(!u)return;edit(u.sel,d=>{d.cw=Object.assign({},u.d0,d.cw||{})});
+  if(u.k==="all"){const D=clone(cwC()),have=new Set(D.fl.map(f=>f.id)),hc=new Set(D.fl.map(f=>f.cs));u.fl.forEach(f=>{if(!have.has(f.id)&&!hc.has(f.cs))D.fl.push(f)});cfg.cw=D}
+  delete cfg.cwBak;saveCfg();renderDay();toast("Restored")}
 function cwClick(e){const g=s=>e.target.closest(s);let x;
   if(g("[data-cwclr]")){cwClear();return true}
   if(g("[data-cwundo]")){cwUndoDo();return true}
@@ -2007,7 +2011,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="118";
+const APPV="119";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
