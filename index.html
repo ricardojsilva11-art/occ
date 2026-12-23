@@ -519,6 +519,7 @@ input,textarea{font-size:14px;min-height:38px}
 .isCol>.colh .colc::before{transform:rotate(-90deg)}.colh:hover .colc{background:rgb(255 255 255/.06);color:var(--ink)}
 .isCol>*:not(.colh){display:none!important}.isCol>.colh{border-bottom:0}
 .swrh.colh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.swrh .colc{margin-left:auto}
+.xhci{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:#7C3AED;color:#fff;font:700 10.5px/1.5 Inter,system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;vertical-align:1px}
 /* telemóvel e tablet estreito: menu passa para barra inferior */
 @media(max-width:760px){
  .app{display:block}
@@ -1449,18 +1450,18 @@ const STC=c=>c.ata!=null?["info",c.st[2]===0||c.st[2]===5?"ATERROU · FORA":"ATE
 const dlyOf=(a,b)=>{const x=cwT(a),y=cwT(b);if(x==null||y==null)return 0;return((x-y+720)%1440+1440)%1440-720};
 function fwRows(R){return R.map(({fl,c})=>{const v=c.v,std=c.s.std||"",etd=v.etd||std,[k,lab]=STC(c);
   return {id:fl.id,cs:fl.cs||"",reg:v.reg||"",d:fl.d||"",inb:(v.inbd??fl.inb)||"",ain:c.ain!=null?cwF(c.ain):"",std,etd,dly:v.etd?dlyOf(v.etd,std):0,ts:v.ts||"",ct:v.ct||"",eet:v.eet||"",
-    eta:c.eta!=null?cwF(c.eta):"",cf:c.cf!=null?cwF(c.cf):"",m:c.m,mT:c.m==null?"—":cwHM(c.m),k,lab,air:c.air,atd:v.atd||"",srt:c.air&&k!=="crit"&&k!=="att"?1e7+(c.eta||0):c.k,c,fl}})}
+    eta:c.eta!=null?cwF(c.eta):"",cf:c.cf!=null?cwF(c.cf):"",m:c.m,mT:c.m==null?"—":cwHM(c.m),k,lab,air:c.air,atd:v.atd||"",hci:!!v.hci,srt:c.air&&k!=="crit"&&k!=="att"?1e7+(c.eta||0):c.k,c,fl}})}
 const isCrit=r=>r.k==="crit";
-const tFil={all:()=>true,crit:r=>isCrit(r),att:r=>r.k==="att",dly:r=>r.dly>15,reg:r=>!!r.ct,eet:r=>!r.air&&r.c.st[2]===4,air:r=>r.air};
+const tFil={all:()=>true,hci:r=>r.hci,crit:r=>isCrit(r),att:r=>r.k==="att",dly:r=>r.dly>15,reg:r=>!!r.ct,eet:r=>!r.air&&r.c.st[2]===4,air:r=>r.air};
 const dash0=v=>v||'<span class="xmu">—</span>';
 function fwBody(rows){if(!rows.length)return `<tr><td colspan="15" class="xemp" style="text-align:center">${cwAll(getDay(sel)).length?"Nenhum voo corresponde aos filtros.":"Sem voos para este dia. Adicione-os no Curfew (colar lista ou + voo)."}</td></tr>`;
-  return rows.map(r=>`<tr data-fwo="${esc(r.id)}" tabindex="0" class="${r.id===fwSel?"xsel ":""}r-${r.k}"><td class="xbar c-${r.k}"></td><td class="xm"><b>${esc(r.cs)}</b></td><td class="xm">${dash0(esc(r.reg))}</td><td class="xm">${esc(r.d)}</td>
+  return rows.map(r=>`<tr data-fwo="${esc(r.id)}" tabindex="0" class="${r.id===fwSel?"xsel ":""}r-${r.k}"><td class="xbar c-${r.k}"></td><td class="xm"><b>${esc(r.cs)}</b>${r.hci?` <span class="xhci" title="High Cost Index selecionado no Curfew">⚡ HIGH CI</span>`:""}</td><td class="xm">${dash0(esc(r.reg))}</td><td class="xm">${esc(r.d)}</td>
   <td class="xm xmu">${dash0(esc(r.inb))}${r.ain?` <span class="xmu">${esc(r.ain)}</span>`:""}</td><td class="xm xmu">${dash0(esc(r.std))}</td><td class="xm">${r.air?"ATD "+esc(r.atd):dash0(esc(r.etd))}</td>
   <td class="xm ${r.dly>=60?"t-crit":r.dly>15?"t-att":"xmu"}"><b>${r.dly>0?"+"+r.dly+"′":"—"}</b></td><td class="xm">${dash0(esc(r.ts))}</td><td class="xm ${r.ct?"t-info":""}">${dash0(esc(r.ct))}</td><td class="xm">${dash0(esc(r.eet))}</td>
   <td class="xm">${dash0(r.eta)}</td><td class="xm xmu">${dash0(r.cf)}</td><td class="xm xr"><span class="mp m-${r.k}">${r.mT}</span></td><td><span class="bdg k-${r.k}" title="${esc(r.c.st[1])}">${r.lab}</span></td></tr>`).join("")}
 function fwList(R){const q=fwQ.trim().toUpperCase();let rows=fwRows(R).filter(tFil[fwF]||tFil.all).filter(r=>!q||(r.cs+" "+r.reg+" "+r.d+" "+r.inb).toUpperCase().includes(q));
   const k=fwS,SV={crit:0,att:1,info:2,mute:3,ok:4};rows.sort((a,b)=>{if(k==="k")return((SV[a.k]-SV[b.k])||(a.srt-b.srt))*fwD;const x=a[k],y=b[k];if(x==null||x==="")return 1;if(y==null||y==="")return -1;return(x>y?1:x<y?-1:0)*fwD});return rows}
-function fwV(d,R){const all=fwRows(R),F=[["all","Todos"],["crit","Críticos"],["att","Atenção"],["dly","Atrasados"],["reg","Regulados"],["eet","Sem EET"],["air","No ar"]];
+function fwV(d,R){const all=fwRows(R),F=[["all","Todos"],["crit","Críticos"],["att","Atenção"],["dly","Atrasados"],["reg","Regulados"],["eet","Sem EET"],["hci","⚡ High CI"],["air","No ar"]];
   const C=[["cs","VOO"],["reg","MATR."],["d","DEST"],["inb","INBOUND · ETA"],["std","STD"],["etd","ETD"],["dly","DELAY"],["ts","TSAT"],["ct","CTOT"],["eet","EET"],["eta","ETA"],["cf","CURFEW"],["srt","MARGEM"],["k","ESTADO"]];
   return `<div class="tool"><label class="srch"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--mute)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="fwq" value="${esc(fwQ)}" placeholder="Voo, matrícula, destino" aria-label="Pesquisar voo, matrícula ou destino" autocomplete="off"></label>
     ${F.map(([id,l])=>`<button class="fb" data-fwf="${id}" aria-pressed="${fwF===id}">${l}<span class="xm">${all.filter(tFil[id]).length}</span></button>`).join("")}
@@ -1489,7 +1490,7 @@ function dashV(d,R){const rows=fwRows(R),G=rows.filter(r=>!r.air),crit=rows.filt
   const sev={crit:0,att:1,info:2,mute:3,ok:4};att.sort((a,b)=>sev[a.k]-sev[b.k]||a.srt-b.srt);
   const det=r=>r.c.st[2]===4?`STD ${esc(r.std)} · curfew ${esc(r.cf)} · introduzir EET/TTOT`:r.c.st[2]===7?`Sem curfew para ${esc(r.d)} nesta época`:r.air?`ATD ${esc(r.atd)} · ETA ${esc(r.eta)} · curfew ${esc(r.cf)}`:r.c.st[2]===8?`ETA ${esc(r.eta)} do dia seguinte · confirmar abertura do aeroporto`:`ETD ${esc(r.etd)}${r.c.over?` ultrapassada há ${r.c.over}′ sem ATD`:""}${r.dly>0?" (+"+r.dly+"′)":""}${r.ct?" · CTOT "+esc(r.ct):""} · ETA ${esc(r.eta)} · curfew ${esc(r.cf)}`;
   const typ=r=>[r.air?"No ar":"",r.c.over?"Sem ATD":"",r.k==="crit"||r.k==="att"?"Curfew":r.c.st[2]===4?"EET em falta":r.c.st[2]===6?"Extensão":"",r.ct?"CTOT":"",r.dly>15?"Atraso":""].filter(Boolean).join(" · ")||"—";
-  const tr=att.map(r=>`<tr data-fwo="${esc(r.id)}" tabindex="0" class="r-${r.k}"><td><span class="bdg k-${r.k}">${r.lab}</span></td><td class="xm"><b>${esc(r.cs)}</b></td><td class="xm">${esc(r.d)}</td><td class="xmu">${typ(r)}</td><td style="white-space:normal">${det(r)}</td><td class="xm xr"><span class="mp m-${r.k}">${r.mT}</span></td></tr>`).join("")+
+  const tr=att.map(r=>`<tr data-fwo="${esc(r.id)}" tabindex="0" class="r-${r.k}"><td><span class="bdg k-${r.k}">${r.lab}</span></td><td class="xm"><b>${esc(r.cs)}</b>${r.hci?` <span class="xhci" title="High Cost Index selecionado no Curfew">⚡ HIGH CI</span>`:""}</td><td class="xm">${esc(r.d)}</td><td class="xmu">${typ(r)}</td><td style="white-space:normal">${det(r)}</td><td class="xm xr"><span class="mp m-${r.k}">${r.mT}</span></td></tr>`).join("")+
     ir.map(o=>`<tr data-go="go" data-chk="${esc(o.t.id)}" tabindex="0" style="cursor:pointer"><td><span class="bdg k-att">IROPS</span></td><td class="xm">—</td><td class="xm">—</td><td class="xmu">${esc(o.t.t)}</td><td>Checklist aberta · ${o.n} de ${o.N} itens</td><td class="xm xr xmu">—</td></tr>`).join("");
   const n=att.length+ir.length;
   const al=[...crit.map(r=>["crit",`${esc(r.cs)} ${esc(r.d)} — ${r.lab.toLowerCase()} · margem ${r.mT}`]),
@@ -2011,7 +2012,7 @@ function genKey(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(1
 $("#lgen").onclick=()=>{$("#lk").value=genKey();$("#lk").type="text";$("#lerr").innerHTML="<span style='color:var(--ink)'>Código criado. <b>Guarde-o</b> (por exemplo nas Notas): vai precisar dele noutros dispositivos e não é possível recuperá-lo.</span>"};
 $("#lf").addEventListener("submit",e=>{e.preventDefault();const k=$("#lk").value.trim().toUpperCase().replace(/\s+/g,"");
   if(k.length<10){$("#lerr").textContent="O código tem de ter pelo menos 10 caracteres.";return}startWith(k)});
-const APPV="120";
+const APPV="121";
 async function rdoPdf(d){try{await loadJs("vendor/jspdf.umd.min.js")}catch(_){toast("Não foi possível criar o PDF");return}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=W-2*M;let y=0;
   /* as letras-padrão do PDF só têm o alfabeto latino: setas e outros símbolos estragavam o texto (ex.: "→" saía como "!'" e espaçado) */
